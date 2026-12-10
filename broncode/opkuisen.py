@@ -118,7 +118,7 @@ def zoek_foute_info(nummers):
         jaar = n["jaar"] or ""
         if jaar and not _geldig_jaar(jaar):
             nieuw, zeker = herstel_jaar(jaar)
-            stel_voor(n, tr("Fout jaartal"), {"jaar": nieuw}, zeker)
+            stel_voor(n, tr("text_wrong_year"), {"jaar": nieuw}, zeker)
 
         # titel
         titel, zeker = _tekens(n["titel"] or "")
@@ -131,27 +131,27 @@ def zoek_foute_info(nummers):
         if not n["artiest"] and " - " in titel:
             artiest, rest = (d.strip() for d in titel.split(" - ", 1))
             if artiest and rest and not artiest.isdigit():
-                stel_voor(n, tr("Artiest staat in de titel"),
+                stel_voor(n, tr("text_artist_is_in_the_title"),
                           {"artiest": artiest, "titel": rest, **extra}, False)
         elif voorloop:
             past = n["nummer"] in (None, int(voorloop.group(1)))
-            stel_voor(n, tr("Nummer voor de titel"), {"titel": titel, **extra}, zeker and past)
+            stel_voor(n, tr("text_number_before_the_title"), {"titel": titel, **extra}, zeker and past)
         elif titel and titel != n["titel"]:
-            stel_voor(n, tr("Vreemde tekens"), {"titel": titel}, zeker)
+            stel_voor(n, tr("text_strange_characters"), {"titel": titel}, zeker)
 
         # album (cd-nummers regelt 'Albums nakijken')
         album, zeker = _tekens(n["album"] or "")
         if album and album != n["album"]:
-            stel_voor(n, tr("Vreemde tekens"), {"album": album}, zeker)
+            stel_voor(n, tr("text_strange_characters"), {"album": album}, zeker)
 
         if (n["genre"] or "").strip().casefold() in LEGE_GENRES:
-            stel_voor(n, tr("Nietszeggend genre"), {"genre": ""}, True)
+            stel_voor(n, tr("text_meaningless_genre"), {"genre": ""}, True)
 
         for veld in ("artiest", "albumartiest", "genre", "componist"):
             waarde = n[veld] or ""
             nieuw, zeker = _tekens(waarde)
             if nieuw and nieuw != waarde:
-                stel_voor(n, tr("Vreemde tekens"), {veld: nieuw}, zeker)
+                stel_voor(n, tr("text_strange_characters"), {veld: nieuw}, zeker)
     return voorstellen
 
 
@@ -277,20 +277,20 @@ def zoek_dubbels(nummers, voortgang=lambda klaar, totaal: True):
         gehouden = []
         leden = []
         for n in groep:
-            weg, reden = False, tr("beste kwaliteit") if not gehouden else tr("ander of geen album")
+            weg, reden = False, tr("text_best_quality") if not gehouden else tr("text_other_or_no_album")
             for beter in gehouden:
                 if n["id"] in afdruk and afdruk[n["id"]] == afdruk.get(beter["id"]):
-                    weg, reden = True, tr("exact hetzelfde bestand")
+                    weg, reden = True, tr("text_exactly_the_same_file_2")
                     break
                 if n["album"] and sleutel("album", n["album"]) == sleutel("album", beter["album"]):
-                    weg, reden = True, tr("zelfde album")
+                    weg, reden = True, tr("text_same_album_2")
             if not weg:
                 gehouden.append(n)
             leden.append({"nummer": n, "weg": weg, "reden": reden})
         redenen = {lid["reden"] for lid in leden}
-        soort = (tr("Exact hetzelfde bestand") if tr("exact hetzelfde bestand") in redenen
-                 else tr("Zelfde album") if tr("zelfde album") in redenen
-                 else tr("Zelfde nummer, ander of geen album"))
+        soort = (tr("text_exactly_the_same_file") if tr("text_exactly_the_same_file_2") in redenen
+                 else tr("text_same_album") if tr("text_same_album_2") in redenen
+                 else tr("text_same_track_other_or_no"))
         n = groep[0]
         naam = " - ".join(filter(None, [n["artiest"], n["titel"]]))
         resultaat.append({"naam": naam, "soort": soort, "leden": leden})

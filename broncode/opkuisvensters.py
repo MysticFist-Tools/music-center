@@ -23,7 +23,7 @@ GEGEVEN = Qt.ItemDataRole.UserRole
 def _knoppen(venster, tekst):
     vak = QDialogButtonBox()
     vak.addButton(tekst, QDialogButtonBox.ButtonRole.AcceptRole).setAutoDefault(False)
-    vak.addButton(tr("Annuleren"), QDialogButtonBox.ButtonRole.RejectRole)
+    vak.addButton(tr("button_cancel"), QDialogButtonBox.ButtonRole.RejectRole)
     vak.accepted.connect(venster.accept)
     vak.rejected.connect(venster.reject)
     return vak
@@ -41,7 +41,7 @@ class SchrijfwijzenVenster(QDialog):
 
     def __init__(self, nummers, namen, titel, ouder=None):
         super().__init__(ouder)
-        self.setWindowTitle(tr("Schrijfwijzen gelijktrekken ({0})").format(titel))
+        self.setWindowTitle(tr("title_make_spellings_consistent").format(titel))
         self.resize(950, 620)
         self.groepen = {veld: schrijfwijzen(nummers, veld) for veld in TEKSTVELDEN}
         for groepen in self.groepen.values():
@@ -49,25 +49,24 @@ class SchrijfwijzenVenster(QDialog):
                 g["aan"] = len(g["varianten"]) > 1 or g.get("vast", False)
 
         opmaak = QVBoxLayout(self)
-        uitleg = QLabel(tr("Links wat er nu staat, rechts wat het wordt. Dubbelklik op 'Wordt' "
-                        "om zelf de juiste naam te typen."))
+        uitleg = QLabel(tr("label_left_what_it_is_now"))
         uitleg.setWordWrap(True)
         opmaak.addWidget(uitleg)
         rij = QHBoxLayout()
         self.veld = QComboBox()
         for veld in TEKSTVELDEN:
             aantal = sum(g["aan"] for g in self.groepen[veld])
-            self.veld.addItem(tr("{0} ({1} met verschillen)").format(namen[veld], aantal), veld)
+            self.veld.addItem(tr("text_with_differences").format(namen[veld], aantal), veld)
         rij.addWidget(self.veld)
         self.zoek = QLineEdit()
-        self.zoek.setPlaceholderText(tr("Zoek een naam ..."))
+        self.zoek.setPlaceholderText(tr("placeholder_search_a_name"))
         rij.addWidget(self.zoek, 1)
-        self.alles = QCheckBox(tr("Ook namen zonder verschillen tonen"))
+        self.alles = QCheckBox(tr("check_also_show_names_without_differences"))
         rij.addWidget(self.alles)
         opmaak.addLayout(rij)
 
         self.tabel = QTableWidget(0, 3)
-        self.tabel.setHorizontalHeaderLabels([tr("Nu (aantal nummers)"), tr("Wordt"), tr("Totaal")])
+        self.tabel.setHorizontalHeaderLabels([tr("item_now_number_of_tracks"), tr("item_becomes"), tr("item_total")])
         self.tabel.verticalHeader().setVisible(False)
         kop = self.tabel.horizontalHeader()
         kop.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -75,10 +74,10 @@ class SchrijfwijzenVenster(QDialog):
         opmaak.addWidget(self.tabel, 1)
 
         onder = QHBoxLayout()
-        _knop(tr("Alles hierin aanvinken"), lambda: self.vink(True), onder)
-        _knop(tr("Alles hierin uitvinken"), lambda: self.vink(False), onder)
+        _knop(tr("text_tick_everything_in_here"), lambda: self.vink(True), onder)
+        _knop(tr("text_untick_everything_in_here"), lambda: self.vink(False), onder)
         onder.addStretch()
-        onder.addWidget(_knoppen(self, tr("Gelijktrekken")))
+        onder.addWidget(_knoppen(self, tr("text_make_consistent")))
         opmaak.addLayout(onder)
 
         self.veld.currentIndexChanged.connect(lambda _: self.vul())
@@ -128,7 +127,7 @@ class SchrijfwijzenVenster(QDialog):
 class FoutenVenster(QDialog):
     """Voorstellen voor foute jaartallen, vreemde tekens enzovoort."""
 
-    def __init__(self, voorstellen, namen, titel, ouder=None, kop=tr("Foute info"), uitleg=None):
+    def __init__(self, voorstellen, namen, titel, ouder=None, kop=tr("title_faulty_info"), uitleg=None):
         super().__init__(ouder)
         self.setWindowTitle(f"{kop} ({titel})")
         self.resize(1300, 680)
@@ -137,31 +136,30 @@ class FoutenVenster(QDialog):
         self.namen = namen
         opmaak = QVBoxLayout(self)
         opmaak.addWidget(QLabel(
-            uitleg or tr("Aangevinkt = vrij zeker. De rest kijk je beter even na. Alleen de velden "
-                      "bij 'Wordt' veranderen, al het andere (zoals het tracknummer) blijft.")))
+            uitleg or tr("text_ticked_fairly_sure_better_check")))
         rij = QHBoxLayout()
         self.soort = QComboBox()
-        self.soort.addItem(tr("Alle soorten ({0})").format(len(voorstellen)), "")
+        self.soort.addItem(tr("text_all_kinds").format(len(voorstellen)), "")
         for soort in sorted({v["soort"] for v in voorstellen}):
             self.soort.addItem(
                 f"{soort} ({sum(v['soort'] == soort for v in voorstellen)})", soort)
         rij.addWidget(self.soort)
-        _knop(tr("Getoonde aanvinken"), lambda: self.vink(AAN), rij)
-        _knop(tr("Getoonde uitvinken"), lambda: self.vink(UIT), rij)
+        _knop(tr("text_tick_those_shown"), lambda: self.vink(AAN), rij)
+        _knop(tr("text_untick_those_shown"), lambda: self.vink(UIT), rij)
         rij.addStretch()
         opmaak.addLayout(rij)
 
         self.boom = QTreeWidget()
         self.boom.setRootIsDecorated(False)
         self.boom.setUniformRowHeights(True)
-        self.boom.setHeaderLabels([tr("Bestand"), tr("Map"), tr("Soort"), tr("Nu"), tr("Wordt")])
+        self.boom.setHeaderLabels([tr("item_file"), tr("item_folder"), tr("item_kind"), tr("item_now"), tr("item_becomes")])
         for kolom, breedte in enumerate([260, 200, 170, 300, 320]):
             self.boom.setColumnWidth(kolom, breedte)
         self.regels = []
         for nummer, v in enumerate(voorstellen):
             def tekst(waarden):
                 return ", ".join(
-                    f"{namen[veld]}: {tr('(leeg)') if w in (None, '') else w}"
+                    f"{namen[veld]}: {tr("text_empty") if w in (None, '') else w}"
                     for veld, w in waarden.items())
             korte_map = os.sep.join(v["map"].split(os.sep)[-2:])
             regel = QTreeWidgetItem([v["bestand"], korte_map, v["soort"], tekst(v["oud"]),
@@ -174,7 +172,7 @@ class FoutenVenster(QDialog):
             self.regels.append(regel)
         self.boom.addTopLevelItems(self.regels)
         opmaak.addWidget(self.boom, 1)
-        opmaak.addWidget(_knoppen(self, tr("Aanpassen")))
+        opmaak.addWidget(_knoppen(self, tr("text_change")))
         self.soort.currentIndexChanged.connect(lambda _: self.filter())
 
     def filter(self):
@@ -205,33 +203,30 @@ class AlbumsVenster(QDialog):
 
     def __init__(self, albums, namen, titel, ouder=None):
         super().__init__(ouder)
-        self.setWindowTitle(tr("Albums nakijken ({0})").format(titel))
+        self.setWindowTitle(tr("title_check_albums_2").format(titel))
         self.resize(1300, 700)
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
         self.albums = albums
         opmaak = QVBoxLayout(self)
         uitleg = QLabel(
-            tr("Je ziet hoe het album eruit gaat zien. Geel verandert (hou je muis erop voor "
-            "de oude waarde). Dubbelklik op een vakje om zelf te verbeteren, of klik met de "
-            "rechtermuisknop om die waarde aan het hele album te geven. Vink de albums aan "
-            "die je wilt aanpassen."))
+            tr("label_you_see_what_the_album"))
         uitleg.setWordWrap(True)
         opmaak.addWidget(uitleg)
         rij = QHBoxLayout()
         self.zoek = QLineEdit()
-        self.zoek.setPlaceholderText(tr("Zoek een album, artiest of map ..."))
+        self.zoek.setPlaceholderText(tr("placeholder_search_an_album_artist_or"))
         rij.addWidget(self.zoek, 1)
-        _knop(tr("Getoonde zonder ⚠ aanvinken"), self.vink_veilige, rij)
-        _knop(tr("Alle getoonde aanvinken"), self.vink_alles, rij)
-        _knop(tr("Getoonde uitvinken"), self.uitvinken, rij)
-        _knop(tr("Openklappen"), lambda: self.klap(True), rij)
-        _knop(tr("Dichtklappen"), lambda: self.klap(False), rij)
+        _knop(tr("text_tick_those_shown_without"), self.vink_veilige, rij)
+        _knop(tr("text_tick_all_shown"), self.vink_alles, rij)
+        _knop(tr("text_untick_those_shown"), self.uitvinken, rij)
+        _knop(tr("text_expand"), lambda: self.klap(True), rij)
+        _knop(tr("text_collapse"), lambda: self.klap(False), rij)
         opmaak.addLayout(rij)
 
         self.boom = QTreeWidget()
         self.boom.setUniformRowHeights(True)
-        self.boom.setHeaderLabels([tr("Album / bestand")] + [
-            "CD" if v == "schijf" else tr("Nr") if v == "nummer" else namen[v] for v in VELDEN])
+        self.boom.setHeaderLabels([tr("item_album_file")] + [
+            "CD" if v == "schijf" else tr("item_no") if v == "nummer" else namen[v] for v in VELDEN])
         for kolom, breedte in enumerate([340, 40, 40, 180, 240, 150, 200, 50]):
             self.boom.setColumnWidth(kolom, breedte)
         self.boom.setEditTriggers(QTreeWidget.EditTrigger.NoEditTriggers)
@@ -243,7 +238,7 @@ class AlbumsVenster(QDialog):
             if album["opmerking"]:
                 tekst += f"   ({album['opmerking']})"
             if album["ook_elders"]:
-                tekst += tr("   (staat ook in een andere map: dubbel?)")
+                tekst += tr("text_also_in_another_folder_duplicate")
             tekst += f"   —   {album['map']}"
             boven = QTreeWidgetItem([tekst])
             boven.setToolTip(0, tekst)
@@ -265,12 +260,11 @@ class AlbumsVenster(QDialog):
             self.klap(True)
         opmaak.addWidget(self.boom, 1)
 
-        self.schrijven = QCheckBox(tr("Daarna meteen in de bestanden zelf schrijven "
-                                   "(je krijgt eerst nog een voorbeeld)"))
+        self.schrijven = QCheckBox(tr("check_then_write_straight_into_the"))
         onder = QHBoxLayout()
         onder.addWidget(self.schrijven)
         onder.addStretch()
-        onder.addWidget(_knoppen(self, tr("Aanpassen")))
+        onder.addWidget(_knoppen(self, tr("text_change")))
         opmaak.addLayout(onder)
 
         self.boom.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -283,7 +277,7 @@ class AlbumsVenster(QDialog):
         veranderd = kind.text(kolom) != str(oud or "")
         kind.setBackground(kolom, self.GEEL if veranderd else QBrush())
         kind.setForeground(kolom, self.ZWART if veranderd else QBrush())
-        kind.setToolTip(kolom, tr("was: {0}").format(oud or tr('(leeg)')) if veranderd else kind.text(kolom))
+        kind.setToolTip(kolom, tr("tip_was").format(oud or tr("text_empty")) if veranderd else kind.text(kolom))
 
     def _rechtermuis(self, punt):
         item = self.boom.itemAt(punt)
@@ -294,7 +288,7 @@ class AlbumsVenster(QDialog):
             return
         menu = QMenu(self)
         waarde = item.text(kolom)
-        menu.addAction(tr("'{0}' voor heel dit album").format(waarde or tr('(leeg)')),
+        menu.addAction(tr("action_for_this_whole_album").format(waarde or tr("text_empty")),
                        lambda: self.voor_heel_album(item, kolom))
         menu.exec(self.boom.viewport().mapToGlobal(punt))
 
@@ -376,31 +370,29 @@ class DubbelsVenster(QDialog):
 
     def __init__(self, groepen, beluister, titel, ouder=None):
         super().__init__(ouder)
-        self.setWindowTitle(tr("Dubbele nummers ({0})").format(titel))
+        self.setWindowTitle(tr("title_duplicate_tracks_2").format(titel))
         self.resize(1150, 660)
         self.groepen = groepen
         opmaak = QVBoxLayout(self)
         uitleg = QLabel(
-            tr("Aangevinkt gaat weg. Er wordt niets gewist: de bestanden verhuizen naar de map "
-            "'_Verwijderde dubbels' in je muziekmap. Dubbelklik om te beluisteren.\n"
-            "Hetzelfde lied op een ander album (verzamel-cd) staat niet aangevinkt."))
+            tr("label_ticked_ones_go_away_nothing"))
         uitleg.setWordWrap(True)
         opmaak.addWidget(uitleg)
         rij = QHBoxLayout()
         self.soort = QComboBox()
-        self.soort.addItem(tr("Alle groepen ({0})").format(len(groepen)), "")
+        self.soort.addItem(tr("text_all_groups").format(len(groepen)), "")
         for soort in sorted({g["soort"] for g in groepen}):
             self.soort.addItem(f"{soort} ({sum(g['soort'] == soort for g in groepen)})", soort)
         rij.addWidget(self.soort)
-        _knop(tr("Getoonde: hou alleen de beste"), lambda: self.vink(True), rij)
-        _knop(tr("Getoonde: niets wegdoen"), lambda: self.vink(False), rij)
+        _knop(tr("text_shown_keep_only_the_best"), lambda: self.vink(True), rij)
+        _knop(tr("text_shown_remove_nothing"), lambda: self.vink(False), rij)
         rij.addStretch()
         opmaak.addLayout(rij)
 
         self.boom = QTreeWidget()
         self.boom.setUniformRowHeights(True)
-        self.boom.setHeaderLabels([tr("Nummer / bestand"), tr("Waarom"), "Album", tr("Type"),
-                                   "kbps", tr("Duur")])
+        self.boom.setHeaderLabels([tr("item_track_file"), tr("item_why"), "Album", tr("item_type"),
+                                   "kbps", tr("item_length")])
         for kolom, breedte in enumerate([560, 170, 220, 50, 50, 50]):
             self.boom.setColumnWidth(kolom, breedte)
         self.koppen = []
@@ -423,7 +415,7 @@ class DubbelsVenster(QDialog):
         opmaak.addWidget(self.boom, 1)
         self.telling = QLabel()
         opmaak.addWidget(self.telling)
-        opmaak.addWidget(_knoppen(self, tr("Aangevinkte wegdoen")))
+        opmaak.addWidget(_knoppen(self, tr("text_remove_ticked")))
 
         self.soort.currentIndexChanged.connect(lambda _: self.filter())
         self.boom.itemDoubleClicked.connect(
@@ -453,19 +445,19 @@ class DubbelsVenster(QDialog):
     def tel(self):
         gekozen = self.gekozen()
         mb = sum(n["grootte"] or 0 for n in gekozen) / 1048576
-        self.telling.setText(tr("{0} bestand(en) aangevinkt, samen {1:.0f} MB.").format(len(gekozen), mb))
+        self.telling.setText(tr("text_file_s_ticked_1_0f").format(len(gekozen), mb))
 
     def accept(self):
         for kop in self.koppen:
             if all(kop.child(i).checkState(0) == AAN for i in range(kop.childCount())):
                 self.boom.scrollToItem(kop)
                 QMessageBox.warning(
-                    self, tr("Dubbele nummers"),
-                    tr("Bij '{0}' staat alles aangevinkt. Laat er minstens een staan.").format(kop.text(0)))
+                    self, tr("title_duplicate_tracks"),
+                    tr("msg_for_everything_is_ticked_leave").format(kop.text(0)))
                 return
         gekozen = self.gekozen()
         if gekozen and QMessageBox.question(
-                self, tr("Dubbele nummers"),
-                tr("{0} bestand(en) naar '_Verwijderde dubbels' verplaatsen?").format(len(gekozen))
+                self, tr("title_duplicate_tracks"),
+                tr("msg_move_file_s_to_verwijderde").format(len(gekozen))
         ) == QMessageBox.StandardButton.Yes:
             super().accept()

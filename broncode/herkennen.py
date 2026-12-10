@@ -85,18 +85,17 @@ def download_fpcalc(hulpmap, openen=urllib.request.urlopen, adres=FPCALC_ADRES,
                     timeout=60) as antwoord:
             inhoud = antwoord.read()
     except (OSError, http.client.HTTPException) as fout:
-        raise HerkenFout(tr("downloaden mislukt ({0})").format(getattr(fout, 'reason', fout))) from fout
+        raise HerkenFout(tr("text_download_failed").format(getattr(fout, 'reason', fout))) from fout
     if hashlib.sha256(inhoud).hexdigest() != zip_sha:
-        raise HerkenFout(tr("het gedownloade bestand is niet wat ik verwachtte, daarom heb ik "
-                         "het niet gebruikt"))
+        raise HerkenFout(tr("text_the_downloaded_file_is_not"))
     try:
         with zipfile.ZipFile(io.BytesIO(inhoud)) as z:
             naam = next(n for n in z.namelist() if n.lower().endswith("/fpcalc.exe"))
             exe = z.read(naam)
     except (zipfile.BadZipFile, StopIteration) as fout:
-        raise HerkenFout(tr("fpcalc zit niet in het gedownloade bestand")) from fout
+        raise HerkenFout(tr("text_fpcalc_is_not_in_the")) from fout
     if hashlib.sha256(exe).hexdigest() != exe_sha:
-        raise HerkenFout(tr("fpcalc.exe is niet wat ik verwachtte, daarom heb ik het niet gebruikt"))
+        raise HerkenFout(tr("text_fpcalc_exe_is_not_what"))
     os.makedirs(hulpmap, exist_ok=True)
     doel = os.path.join(hulpmap, "fpcalc.exe")
     with open(doel + ".deel", "wb") as f:  # eerst helemaal schrijven, dan pas de naam geven
@@ -182,19 +181,19 @@ class Herkenner:
                     if fout.code in (429, 500, 502, 503) and poging < 3:
                         time.sleep((2, 5, 10)[poging])  # te druk: steeds langer wachten
                         continue
-                    raise HerkenFout(tr("de dienst antwoordde met fout {0}").format(fout.code)) from fout
+                    raise HerkenFout(tr("text_the_service_answered_with_error").format(fout.code)) from fout
             except (OSError, http.client.HTTPException, ValueError) as fout:
                 if poging < 2:
                     time.sleep(self.pauze * 2)
                     continue
-                raise HerkenFout(tr("geen verbinding ({0})").format(getattr(fout, 'reason', fout))) from fout
+                raise HerkenFout(tr("text_no_connection").format(getattr(fout, 'reason', fout))) from fout
             if inhoud.get("status") == "ok":
                 return inhoud.get("results") or []
             fout = inhoud.get("error") or {}
             if fout.get("code") in (4, 6):  # 4 = ongeldige sleutel, 6 = ongeldige gebruiker
-                raise SleutelFout(fout.get("message") or tr("ongeldige API-sleutel"))
-            raise HerkenFout(fout.get("message") or tr("onverwacht antwoord van de dienst"))
-        raise HerkenFout(tr("de dienst bleef druk"))
+                raise SleutelFout(fout.get("message") or tr("text_invalid_api_key"))
+            raise HerkenFout(fout.get("message") or tr("text_unexpected_answer_from_the_service"))
+        raise HerkenFout(tr("text_the_service_stayed_busy"))
 
     @staticmethod
     def _foutantwoord(fout):
@@ -274,11 +273,11 @@ def voorstellen(nummer, gevonden):
     if not ingevuld(titel) or GEEN_ECHTE_TITEL.match(titel):
         wijzigingen["titel"] = gevonden["titel"]
     if wijzigingen:
-        uit.append({"soort": tr("Herkend ({0})").format(schijf), "wijzigingen": wijzigingen,
+        uit.append({"soort": tr("text_recognised").format(schijf), "wijzigingen": wijzigingen,
                     "zeker": zeker})
     if gevonden["album"] and leeg(nummer["album"]):
         # een album is een gok: dit nummer staat vaak op meer dan een album
-        uit.append({"soort": tr("Album bij herkend nummer ({0})").format(schijf),
+        uit.append({"soort": tr("text_album_for_recognised_track").format(schijf),
                     "wijzigingen": {"album": gevonden["album"]}, "zeker": False})
     return uit
 
@@ -356,13 +355,13 @@ def herken_nummers(bib, ids, fpcalc, herkenner, voortgang=None, gestopt=lambda: 
         try:
             gevonden = kies(herkenner.zoek(*afdruk))
         except SleutelFout as fout:
-            telling["reden"] = tr("AcoustID weigert je API-sleutel: {0}").format(fout)
+            telling["reden"] = tr("text_acoustid_rejects_your_api_key").format(fout)
             break
         except HerkenFout as fout:
             mislukt += 1
             logging.warning("Herkennen mislukt (%s): %s", rij["pad"], fout)
             if mislukt >= 5:
-                telling["reden"] = tr("Gestopt: vijf keer op rij mislukt ({0})").format(fout)
+                telling["reden"] = tr("text_stopped_failed_five_times_in").format(fout)
                 break
             continue
         mislukt = 0

@@ -40,21 +40,21 @@ from vensters import NaamVenster, TagVenster, voortgangsvenster
 import taal
 from taal import tr
 
-VERSIE = "1.0.1"
+VERSIE = "1.1"
 if getattr(sys, "frozen", False):          # de versie met Python erin (MusicCenter.exe)
     PROGRAMMAMAP = Path(sys.executable).resolve().parent
 else:                                       # de map boven 'broncode'
     PROGRAMMAMAP = Path(__file__).resolve().parent.parent
 DATAMAP = PROGRAMMAMAP / "data"
 
-KOLOMMEN = [(tr("Titel"), "titel"), (tr("Artiest"), "artiest"), ("Album", "album"),
-            (tr("Nr"), "nummer"), (tr("Jaar"), "jaar"), (tr("Genre"), "genre"),
-            (tr("Duur"), "duur"), (tr("Type"), "formaat")]
+KOLOMMEN = [(tr("text_title_2"), "titel"), (tr("text_artist"), "artiest"), ("Album", "album"),
+            (tr("item_no"), "nummer"), (tr("text_year"), "jaar"), (tr("text_genre"), "genre"),
+            (tr("item_length"), "duur"), (tr("item_type"), "formaat")]
 BREEDTES = [220, 160, 180, 40, 50, 100, 55, 55]
 
-NAMEN = {"titel": tr("Titel"), "artiest": tr("Artiest"), "albumartiest": tr("Albumartiest"),
-         "album": "Album", "nummer": tr("Nummer"), "schijf": tr("Schijf"), "jaar": tr("Jaar"),
-         "genre": tr("Genre"), "componist": tr("Componist"), "opmerking": tr("Opmerking")}
+NAMEN = {"titel": tr("text_title_2"), "artiest": tr("text_artist"), "albumartiest": tr("text_album_artist"),
+         "album": "Album", "nummer": tr("text_track"), "schijf": tr("text_disc_2"), "jaar": tr("text_year"),
+         "genre": tr("text_genre"), "componist": tr("text_composer"), "opmerking": tr("text_comment")}
 
 
 def tijd(seconden):
@@ -190,8 +190,8 @@ class BewerkVenster(QDialog):
 
     def __init__(self, nummers, ouder=None):
         super().__init__(ouder)
-        self.setWindowTitle(tr("Bewerken") if len(nummers) == 1
-                            else tr("{0} nummers bewerken").format(len(nummers)))
+        self.setWindowTitle(tr("text_edit") if len(nummers) == 1
+                            else tr("text_edit_tracks").format(len(nummers)))
         self.setMinimumWidth(460)
         velden = BEWERKBAAR if len(nummers) == 1 else [
             v for v in BEWERKBAAR if v not in ("titel", "nummer")]
@@ -204,16 +204,15 @@ class BewerkVenster(QDialog):
             if len(waarden) == 1:
                 vak.setText(waarden.pop())
             else:
-                vak.setPlaceholderText(tr("(verschillend, leeg laten = niet aanpassen)"))
+                vak.setPlaceholderText(tr("placeholder_different_leave_empty_do_not"))
             self.invoer[veld] = vak
             self.begin[veld] = vak.text()
             formulier.addRow(NAMEN[veld], vak)
-        uitleg = QLabel(tr("De aanpassing wordt in de database bewaard. Wil je ze ook in de "
-                        "bestanden zelf, kies dan daarna 'Naar bestanden schrijven'."))
+        uitleg = QLabel(tr("label_the_change_is_saved_in"))
         uitleg.setWordWrap(True)
         knoppen = QDialogButtonBox()
-        knoppen.addButton(tr("Bewaren"), QDialogButtonBox.ButtonRole.AcceptRole)
-        knoppen.addButton(tr("Annuleren"), QDialogButtonBox.ButtonRole.RejectRole)
+        knoppen.addButton(tr("button_save"), QDialogButtonBox.ButtonRole.AcceptRole)
+        knoppen.addButton(tr("button_cancel"), QDialogButtonBox.ButtonRole.RejectRole)
         knoppen.accepted.connect(self.controleer)
         knoppen.rejected.connect(self.reject)
         opmaak = QVBoxLayout(self)
@@ -226,7 +225,7 @@ class BewerkVenster(QDialog):
             if veld in self.invoer:
                 tekst = self.invoer[veld].text().strip()
                 if tekst and not (tekst.isascii() and tekst.isdigit() and len(tekst) < 6):
-                    QMessageBox.warning(self, tr("Bewerken"), tr("{0} moet een getal zijn.").format(NAMEN[veld]))
+                    QMessageBox.warning(self, tr("text_edit"), tr("msg_must_be_a_number").format(NAMEN[veld]))
                     return
         self.accept()
 
@@ -252,7 +251,7 @@ class Hoes(QLabel):
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumSize(240, 240)
 
-    def toon(self, data, leeg=tr("Geen afbeelding")):
+    def toon(self, data, leeg=tr("text_no_image")):
         self.beeld = QPixmap()
         if data:
             self.beeld.loadFromData(data)
@@ -296,32 +295,11 @@ class SleutelVenster(QDialog):
     """Uitleg + invulveld voor de gratis AcoustID-sleutel (stap 11)."""
 
     UITLEG = (
-        tr("<p><b>Waarvoor?</b> Om nummers op geluid te herkennen (actie 7) gebruikt Music Center een "
-        "sleutel van AcoustID. Er wordt er <b>één meegeleverd</b>, dus normaal hoef je hier niets "
-        "te doen. Werkt het herkennen niet (bijvoorbeeld \"invalid API key\") of wil je liever je "
-        "eigen sleutel, dan vraag je er gratis één aan; dat duurt ongeveer twee minuten. "
-        "Een eigen sleutel gaat altijd voor.</p>"
-        "<p><b>Zo doe je dat:</b></p>"
-        "<ol>"
-        "<li>Klik op de knop <b>Website van AcoustID openen</b> hieronder.</li>"
-        "<li>Meld je aan. Er is <i>geen apart wachtwoord</i>: kies <b>Continue with Google</b>, "
-        "of vul je e-mailadres in en klik op de link in de mail die je krijgt "
-        "(<b>Continue with MusicBrainz</b> kan ook, als je daar een account hebt).</li>"
-        "<li>Je komt op een formulier om <b>je toepassing te registreren</b>. Vul een naam in "
-        "(bijvoorbeeld <i>Music Center</i>) en een versie (bijvoorbeeld <i>1.0</i>) en bevestig.</li>"
-        "<li>Je krijgt nu een <b>Application key</b> te zien: een korte rij letters en cijfers. "
-        "Kopieer die en plak ze in het vak hieronder.</li>"
-        "</ol>"
-        "<p><b>Let op:</b> AcoustID toont ook een sleutel op de pagina <i>Your account</i> "
-        "(\"API key\"). Dat is <b>een andere sleutel</b> en die werkt hier <b>niet</b> "
-        "(je krijgt dan \"invalid API key\"). Je hebt de <b>Application key</b> nodig.</p>"
-        "<p style='color:#666'>Alleen de vingerafdruk van het geluid gaat naar AcoustID, geen "
-        "bestandsnaam of tags. De sleutel wordt bewaard in data\\instellingen.ini. "
-        "Het vak leeg laten en op OK klikken wist de sleutel.</p>"))
+        tr("text_p_b_what_for_b"))
 
     def __init__(self, huidig="", ouder=None):
         super().__init__(ouder)
-        self.setWindowTitle(tr("AcoustID-sleutel instellen"))
+        self.setWindowTitle(tr("title_set_acoustid_key"))
         opmaak = QVBoxLayout(self)
         opmaak.setSizeConstraint(QVBoxLayout.SizeConstraint.SetFixedSize)  # past zich aan de tekst aan
         uitleg = QLabel(self.UITLEG)
@@ -329,12 +307,12 @@ class SleutelVenster(QDialog):
         uitleg.setTextFormat(Qt.TextFormat.RichText)
         uitleg.setMinimumWidth(560)
         opmaak.addWidget(uitleg)
-        web = QPushButton(tr("🌐 Website van AcoustID openen"))
+        web = QPushButton(tr("button_open_the_acoustid_website"))
         web.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(ACOUSTID_AANVRAAG)))
         opmaak.addWidget(web)
-        opmaak.addWidget(QLabel(tr("<b>Application key:</b>")))
+        opmaak.addWidget(QLabel(tr("label_b_application_key_b")))
         self.veld = QLineEdit(huidig)
-        self.veld.setPlaceholderText(tr("Plak hier de sleutel"))
+        self.veld.setPlaceholderText(tr("placeholder_paste_the_key_here"))
         opmaak.addWidget(self.veld)
         knoppen = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
@@ -365,7 +343,7 @@ class MusicCenter(QMainWindow):
         self.wachtrij = []       # id's in de volgorde waarin ze spelen
         self.speelt_id = None
 
-        self.setWindowTitle(tr("Music Center {0}").format(VERSIE))
+        self.setWindowTitle(tr("title_music_center_2").format(VERSIE))
         self.resize(1250, 760)
 
         self.speler = QMediaPlayer(self)
@@ -415,38 +393,38 @@ class MusicCenter(QMainWindow):
         balk = QToolBar()
         balk.setMovable(False)
         self.addToolBar(balk)
-        self.actie_toevoegen = self._actie(tr("➕ Map toevoegen"), self.map_toevoegen)
-        self.actie_inlezen = self._actie(tr("🔄 Opnieuw inlezen"), self.inlezen, "F5")
-        self.actie_verwijderen = self._actie(tr("➖ Map verwijderen"), self.map_verwijderen)
-        self.actie_bewerken = self._actie(tr("✏️ Bewerken"), self.bewerken, "F2")
-        self.actie_weg = self._actie(tr("🗑 Verwijderen"), self.nummers_verwijderen)
-        self.actie_albums = self._actie(tr("1. Albums nakijken en vervolledigen ..."), self.albums_nakijken)
-        self.actie_fouten = self._actie(tr("2. Foute info zoeken ..."), self.foute_info)
-        self.actie_schrijfwijzen = self._actie(tr("3. Schrijfwijzen gelijktrekken ..."),
+        self.actie_toevoegen = self._actie(tr("action_add_folder"), self.map_toevoegen)
+        self.actie_inlezen = self._actie(tr("action_rescan"), self.inlezen, "F5")
+        self.actie_verwijderen = self._actie(tr("action_remove_folder"), self.map_verwijderen)
+        self.actie_bewerken = self._actie(tr("action_edit"), self.bewerken, "F2")
+        self.actie_weg = self._actie(tr("action_delete"), self.nummers_verwijderen)
+        self.actie_albums = self._actie(tr("action_1_check_and_complete_albums"), self.albums_nakijken)
+        self.actie_fouten = self._actie(tr("action_2_find_faulty_info"), self.foute_info)
+        self.actie_schrijfwijzen = self._actie(tr("action_3_make_spellings_consistent"),
                                                self.gelijktrekken)
-        self.actie_dubbels = self._actie(tr("4. Dubbele nummers zoeken ..."), self.dubbels)
-        self.actie_schrijven = self._actie(tr("9. Naar bestanden schrijven ..."), self.schrijven)
-        self.actie_namen = self._actie(tr("10. Namen en mappen ..."), self.namen_en_mappen)
-        self.actie_uithalen = self._actie(tr("5. Hoezen uit de bestanden halen ..."),
+        self.actie_dubbels = self._actie(tr("action_4_find_duplicate_tracks"), self.dubbels)
+        self.actie_schrijven = self._actie(tr("action_9_write_to_files"), self.schrijven)
+        self.actie_namen = self._actie(tr("action_10_names_and_folders"), self.namen_en_mappen)
+        self.actie_uithalen = self._actie(tr("action_5_extract_covers_from_the"),
                                           self.hoezen_uithalen)
-        self.actie_online = self._actie(tr("6. Info en hoezen online zoeken ..."),
+        self.actie_online = self._actie(tr("action_6_look_up_info_and"),
                                         self.online_zoeken)
-        self.actie_herkennen = self._actie(tr("7. Nummers herkennen op geluid (AcoustID) ..."),
+        self.actie_herkennen = self._actie(tr("action_7_recognise_tracks_by_sound"),
                                            self.herkennen_starten)
-        self.actie_herkend = self._actie(tr("8. Herkende nummers nakijken ..."),
+        self.actie_herkend = self._actie(tr("action_8_check_recognised_tracks"),
                                          self.herkende_nakijken)
-        self.actie_sleutel = self._actie(tr("11. AcoustID-sleutel instellen ..."),
+        self.actie_sleutel = self._actie(tr("action_11_set_acoustid_key"),
                                          self.acoustid_sleutel_instellen)
-        self.actie_ongedaan = self._actie(tr("↩ Ongedaan maken"), self.ongedaan)
-        self.actie_stop_inlezen = self._actie(tr("✋ Stoppen"), self.stop_inlezen)
+        self.actie_ongedaan = self._actie(tr("action_undo"), self.ongedaan)
+        self.actie_stop_inlezen = self._actie(tr("action_stop"), self.stop_inlezen)
         self.actie_stop_inlezen.setVisible(False)
-        self.actie_handleiding = self._actie(tr("📖 Handleiding"), self.handleiding_openen, "F1")
-        self.actie_over = self._actie(tr("ℹ️ About Music Center"), self.over_tonen)
-        self.actie_nieuw = self._actie(tr("⬆ Nieuwe versie beschikbaar"), self.nieuwe_openen)
+        self.actie_handleiding = self._actie(tr("action_manual"), self.handleiding_openen, "F1")
+        self.actie_over = self._actie(tr("action_about_music_center"), self.over_tonen)
+        self.actie_nieuw = self._actie(tr("action_new_version_available"), self.nieuwe_openen)
         self.actie_nieuw.setVisible(False)
-        self.actie_controle = self._actie(tr("Nu op een nieuwe versie controleren"),
+        self.actie_controle = self._actie(tr("action_check_for_a_new_version"),
                                           self.nu_controleren)
-        self.actie_auto = QAction(tr("Automatisch controleren (hooguit 1 keer per dag)"), self)
+        self.actie_auto = QAction(tr("action_check_automatically_at_most_once"), self)
         self.actie_auto.setCheckable(True)
         self.actie_auto.setChecked(
             str(self.instellingen.value("bijwerken_automatisch", "true")).lower() != "false")
@@ -455,38 +433,38 @@ class MusicCenter(QMainWindow):
         self.melder = UpdateMelder(self)
         self.melder.klaar.connect(self._controle_klaar)
         self.donatie_url = donatie_adres(PROGRAMMAMAP)
-        self.actie_steun = self._actie(tr("❤ Steun Music Center (vrijwillig)"), self.steun_openen)
+        self.actie_steun = self._actie(tr("action_support_music_center_voluntary"), self.steun_openen)
         # links: Bestand (de mappen van je collectie) en Liedjes (de gekozen nummers)
         bestandmenu = QMenu(self)
         bestandmenu.addActions([self.actie_toevoegen, self.actie_verwijderen])
         bestandmenu.addSeparator()
         bestandmenu.addAction(self.actie_inlezen)
         self.knop_bestand = QToolButton()
-        self.knop_bestand.setText(tr("📁 Bestand"))
+        self.knop_bestand.setText(tr("text_file"))
         self.knop_bestand.setMenu(bestandmenu)
         self.knop_bestand.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_bestand)
         liedjesmenu = QMenu(self)
         liedjesmenu.addActions([self.actie_bewerken, self.actie_weg])
         self.knop_liedjes = QToolButton()
-        self.knop_liedjes.setText(tr("🎵 Liedjes"))
+        self.knop_liedjes.setText(tr("text_songs"))
         self.knop_liedjes.setMenu(liedjesmenu)
         self.knop_liedjes.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_liedjes)
         menu = QMenu(self)
         # rubrieken; een nieuwe actie krijgt gewoon het volgende nummer in zijn rubriek
-        menu.addSection(tr("Opkuisen"))
+        menu.addSection(tr("text_clean_up"))
         menu.addActions([self.actie_albums, self.actie_fouten,
                          self.actie_schrijfwijzen, self.actie_dubbels])
-        menu.addSection(tr("Aanvullen"))
+        menu.addSection(tr("text_complete"))
         menu.addActions([self.actie_uithalen, self.actie_online,
                          self.actie_herkennen, self.actie_herkend])
-        menu.addSection(tr("Naar je bestanden"))
+        menu.addSection(tr("text_to_your_files"))
         menu.addActions([self.actie_schrijven, self.actie_namen])
-        menu.addSection(tr("Instellingen"))
+        menu.addSection(tr("text_settings"))
         menu.addAction(self.actie_sleutel)
         self.knop_acties = QToolButton()
-        self.knop_acties.setText(tr("🧰 Acties"))
+        self.knop_acties.setText(tr("text_actions"))
         self.knop_acties.setMenu(menu)
         self.knop_acties.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_acties)
@@ -503,22 +481,33 @@ class MusicCenter(QMainWindow):
         if self.donatie_url:  # zonder link in hulp\\donatie.txt is er geen knop
             helpmenu.addSeparator()
             helpmenu.addAction(self.actie_steun)
-        if len(taal.beschikbaar()) > 1:  # de taalkeuze staat naast Help
+        # opvallende knop als er een nieuwere versie is (blijft weg zolang je de nieuwste hebt)
+        self.knop_nieuw = QToolButton()
+        self.knop_nieuw.setStyleSheet(
+            "QToolButton { background-color: #f28c28; color: white; font-weight: bold;"
+            " border-radius: 4px; padding: 3px 10px; }"
+            "QToolButton:hover { background-color: #d97a1c; }")
+        self.knop_nieuw.setToolTip(tr("tip_open_the_download_page"))
+        self.knop_nieuw.clicked.connect(self.nieuwe_openen)
+        self.actie_knop_nieuw = balk.addWidget(self.knop_nieuw)
+        self.actie_knop_nieuw.setVisible(False)
+        namen = taal.talennamen()
+        if len(namen) > 1:  # de taalkeuze staat naast Help; de talen komen uit de map 'talen'
             taalmenu = QMenu(self)
             self.taalacties = {}
-            for code in taal.beschikbaar():
-                actie = taalmenu.addAction(taal.TALEN[code])
+            for code, taalnaam in namen.items():
+                actie = taalmenu.addAction(taalnaam)
                 actie.setCheckable(True)
                 actie.setChecked(code == taal.taal())
                 actie.triggered.connect(lambda _=False, c=code: self.taal_kiezen(c))
                 self.taalacties[code] = actie
             self.knop_taal = QToolButton()
-            self.knop_taal.setText("🌐 " + taal.TALEN[taal.taal()])
+            self.knop_taal.setText("🌐 " + namen.get(taal.taal(), taal.taal()))
             self.knop_taal.setMenu(taalmenu)
             self.knop_taal.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
             balk.addWidget(self.knop_taal)
         self.knop_help = QToolButton()
-        self.knop_help.setText(tr("❓ Help"))
+        self.knop_help.setText(tr("text_help"))
         self.knop_help.setMenu(helpmenu)
         self.knop_help.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_help)
@@ -526,14 +515,14 @@ class MusicCenter(QMainWindow):
     def _maak_filters(self):
         rij = QHBoxLayout()
         self.zoekvak = QLineEdit()
-        self.zoekvak.setPlaceholderText(tr("🔍 Zoeken op titel, artiest, album, genre, jaar, map ..."))
+        self.zoekvak.setPlaceholderText(tr("placeholder_search_by_title_artist_album"))
         self.zoekvak.setClearButtonEnabled(True)
         self.zoekvak.setMinimumWidth(220)
         self.zoekvak.textChanged.connect(lambda _: self.filter_toepassen())
         rij.addWidget(self.zoekvak, 2)
         self.keuzes = {}
-        for veld, tekst in [("artiest", tr("Alle artiesten")), ("album", tr("Alle albums")),
-                            ("genre", tr("Alle genres")), ("jaar", tr("Alle jaren"))]:
+        for veld, tekst in [("artiest", tr("item_all_artists")), ("album", tr("item_all_albums")),
+                            ("genre", tr("item_all_genres")), ("jaar", tr("item_all_years"))]:
             keuze = QComboBox()
             keuze.setSizeAdjustPolicy(
                 QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
@@ -542,7 +531,7 @@ class MusicCenter(QMainWindow):
             keuze.activated.connect(lambda _, v=veld: self.filter_gekozen(v))
             self.keuzes[veld] = keuze
             rij.addWidget(keuze, 1)
-        wis = QPushButton(tr("Wissen"))
+        wis = QPushButton(tr("button_clear"))
         wis.clicked.connect(self.filters_wissen)
         rij.addWidget(wis)
         return rij
@@ -583,10 +572,10 @@ class MusicCenter(QMainWindow):
         self.tabbladen = QTabWidget()
         self.hoes_voor = Hoes()
         self.hoes_achter = Hoes()
-        self.tabbladen.addTab(self.hoes_voor, tr("Voorkant"))
-        self.tabbladen.addTab(self.hoes_achter, tr("Achterkant"))
+        self.tabbladen.addTab(self.hoes_voor, tr("tab_front"))
+        self.tabbladen.addTab(self.hoes_achter, tr("tab_back"))
         opmaak.addWidget(self.tabbladen, 1)
-        self.knop_hoes = QPushButton(tr("Eigen scan kiezen ..."))
+        self.knop_hoes = QPushButton(tr("button_choose_your_own_scan"))
         self.knop_hoes.clicked.connect(self.kies_hoes)
         opmaak.addWidget(self.knop_hoes)
         self.details = QTextEdit()
@@ -596,7 +585,7 @@ class MusicCenter(QMainWindow):
 
     def _maak_speelbalk(self):
         buiten = QVBoxLayout()
-        self.nu_speelt = QLabel(tr("Dubbelklik op een nummer om het te beluisteren"))
+        self.nu_speelt = QLabel(tr("label_double_click_a_track_to"))
         self.nu_speelt.setTextFormat(Qt.TextFormat.PlainText)
         buiten.addWidget(self.nu_speelt)
         rij = QHBoxLayout()
@@ -610,11 +599,11 @@ class MusicCenter(QMainWindow):
             rij.addWidget(k)
             return k
 
-        knop(QStyle.StandardPixmap.SP_MediaSkipBackward, tr("Vorige"), self.vorige)
-        self.knop_speel = knop(QStyle.StandardPixmap.SP_MediaPlay, tr("Afspelen / pauze"),
+        knop(QStyle.StandardPixmap.SP_MediaSkipBackward, tr("text_previous"), self.vorige)
+        self.knop_speel = knop(QStyle.StandardPixmap.SP_MediaPlay, tr("text_play_pause"),
                                self.speel_pauze)
-        knop(QStyle.StandardPixmap.SP_MediaStop, tr("Stoppen"), self.speler.stop)
-        knop(QStyle.StandardPixmap.SP_MediaSkipForward, tr("Volgende"), self.volgende)
+        knop(QStyle.StandardPixmap.SP_MediaStop, tr("text_stop"), self.speler.stop)
+        knop(QStyle.StandardPixmap.SP_MediaSkipForward, tr("text_next"), self.volgende)
         self.balk = QSlider(Qt.Orientation.Horizontal)
         self.balk.setRange(0, 0)
         self.balk.actionTriggered.connect(
@@ -688,9 +677,9 @@ class MusicCenter(QMainWindow):
     def toon_aantal(self):
         totaal = sum(n["duur"] or 0 for n in self.model.zichtbaar)
         if not self.bib.mappen():
-            tekst = tr("Begin met Bestand → 'Map toevoegen' en kies de map waar je muziek staat.")
+            tekst = tr("text_start_with_file_add_folder")
         else:
-            tekst = (tr("{0} van {1} nummers   |   speelduur {2}").format(len(self.model.zichtbaar), len(self.model.alles), tijd(totaal) or '0:00'))
+            tekst = (tr("text_of_tracks_playing_time").format(len(self.model.zichtbaar), len(self.model.alles), tijd(totaal) or '0:00'))
         self.statusBar().showMessage(tekst)
 
     def selectie(self):
@@ -735,12 +724,12 @@ class MusicCenter(QMainWindow):
         self.hoes_achter.toon(self.bib.zoek_hoes(nummer, "achter"))
 
         regels = [(NAMEN[v], nummer[v]) for v in BEWERKBAAR]
-        regels += [(tr("Duur"), tijd(nummer["duur"])),
-                   (tr("Bitrate"), tr("{0} kbps").format(nummer['bitrate']) if nummer["bitrate"] else ""),
-                   (tr("Samplerate"), f"{nummer['samplerate']} Hz" if nummer["samplerate"] else ""),
-                   (tr("Grootte"), f"{(nummer['grootte'] or 0) / 1048576:.1f} MB")]
+        regels += [(tr("item_length"), tijd(nummer["duur"])),
+                   (tr("item_bitrate"), tr("text_kbps").format(nummer['bitrate']) if nummer["bitrate"] else ""),
+                   (tr("item_sample_rate"), f"{nummer['samplerate']} Hz" if nummer["samplerate"] else ""),
+                   (tr("item_size"), f"{(nummer['grootte'] or 0) / 1048576:.1f} MB")]
         regels += list(json.loads(nummer["extra"] or "{}").items())
-        regels.append((tr("Bestand"), nummer["pad"]))
+        regels.append((tr("item_file"), nummer["pad"]))
         self.details.setPlainText("\n".join(
             f"{naam}: {waarde}" for naam, waarde in regels if waarde not in (None, "")))
 
@@ -750,7 +739,7 @@ class MusicCenter(QMainWindow):
             return
         kant = "voor" if self.tabbladen.currentIndex() == 0 else "achter"
         bestand, _ = QFileDialog.getOpenFileName(
-            self, tr("Scan van de {0}kant").format(kant), "", tr("Afbeeldingen (*.jpg *.jpeg *.png)"))
+            self, tr("text_scan_of_the_side").format(kant), "", tr("text_images_jpg_jpeg_png"))
         if bestand:
             try:
                 album = online.groepeer(gekozen[:1], self.model.alles)[0]
@@ -761,8 +750,7 @@ class MusicCenter(QMainWindow):
                 if map_:
                     aanpassen.bewaar_in_albummap(self.bib, actie, map_, kant, bron, True)
             except OSError as fout:
-                QMessageBox.warning(self, tr("Hoes"), tr(("Kon de afbeelding niet bewaren:\n"
-                    "{0}")).format(fout))
+                QMessageBox.warning(self, tr("title_cover"), tr(("msg_could_not_save_the_image")).format(fout))
             self.toon_details()
 
     # ---------- bewerken ----------
@@ -772,18 +760,18 @@ class MusicCenter(QMainWindow):
         if rij < 0:
             return
         menu = QMenu(self)
-        menu.addAction(tr("▶ Afspelen"), lambda: self.speel_vanaf(rij))
-        bewerken = menu.addAction(tr("✏️ Bewerken"), self.bewerken)
-        herstel = menu.addAction(tr("↩ Gegevens uit het bestand terugzetten"), self.herstellen)
-        schrijven = menu.addAction(tr("💾 Naar bestanden schrijven"), self.schrijven_selectie)
-        namen = menu.addAction(tr("🗂 Namen en mappen"), self.namen_en_mappen_selectie)
-        uithalen = menu.addAction(tr("🖼 Hoezen uit de bestanden halen"), self.hoezen_uithalen_selectie)
-        zoek_online = menu.addAction(tr("🌐 Info en hoezen online zoeken"), self.online_zoeken_selectie)
-        herken = menu.addAction(tr("🎧 Herkennen op geluid (AcoustID)"), self.herkennen_selectie)
-        weg = menu.addAction(tr("🗑 Verwijderen (Delete)"), self.nummers_verwijderen)
+        menu.addAction(tr("action_play"), lambda: self.speel_vanaf(rij))
+        bewerken = menu.addAction(tr("action_edit"), self.bewerken)
+        herstel = menu.addAction(tr("action_restore_data_from_the_file"), self.herstellen)
+        schrijven = menu.addAction(tr("action_write_to_files"), self.schrijven_selectie)
+        namen = menu.addAction(tr("action_names_and_folders"), self.namen_en_mappen_selectie)
+        uithalen = menu.addAction(tr("action_extract_covers_from_the_files"), self.hoezen_uithalen_selectie)
+        zoek_online = menu.addAction(tr("action_look_up_info_and_covers"), self.online_zoeken_selectie)
+        herken = menu.addAction(tr("action_recognise_by_sound_acoustid"), self.herkennen_selectie)
+        weg = menu.addAction(tr("action_delete_delete"), self.nummers_verwijderen)
         for keuze in (bewerken, herstel, schrijven, namen, uithalen, zoek_online, herken, weg):
             keuze.setEnabled(not self.bezig())
-        menu.addAction(tr("📂 Map openen"), self.open_map)
+        menu.addAction(tr("action_open_folder"), self.open_map)
         menu.exec(self.tabel.viewport().mapToGlobal(punt))
 
     def bewerken(self):
@@ -800,14 +788,14 @@ class MusicCenter(QMainWindow):
         if not gekozen or self.bezig():
             return
         antwoord = QMessageBox.question(
-            self, tr("Terugzetten"),
-            tr("Je eigen aanpassingen van {0} nummer(s) wissen?").format(len(gekozen)))
+            self, tr("title_restore"),
+            tr("msg_delete_your_own_changes_to").format(len(gekozen)))
         if antwoord == QMessageBox.StandardButton.Yes:
             mislukt = self.bib.herstel([n["id"] for n in gekozen])
             self.herlaad()
             if mislukt:
-                QMessageBox.warning(self, tr("Terugzetten"),
-                                    tr("{0} bestand(en) niet bereikbaar.").format(mislukt))
+                QMessageBox.warning(self, tr("title_restore"),
+                                    tr("msg_file_s_not_reachable").format(mislukt))
 
     # ---------- de bestanden zelf aanpassen ----------
 
@@ -815,8 +803,8 @@ class MusicCenter(QMainWindow):
         gekozen = self.selectie()
         if not gekozen and not self.bezig():
             QMessageBox.information(
-                self, tr("Music Center"),
-                tr("Selecteer eerst een of meer nummers.\n(Ctrl+A kiest alles wat in de lijst staat.)"))
+                self, tr("title_music_center"),
+                tr("msg_please_select_one_or_more"))
         return [] if self.bezig() else gekozen
 
     def nummers_verwijderen(self):
@@ -825,16 +813,10 @@ class MusicCenter(QMainWindow):
             return
         lijst = "\n".join(os.path.basename(n["pad"]) for n in gekozen[:10])
         if len(gekozen) > 10:
-            lijst += tr(("\n"
-                "... en nog {0}")).format(len(gekozen) - 10)
+            lijst += tr(("text_and_more")).format(len(gekozen) - 10)
         antwoord = QMessageBox.question(
-            self, tr("Verwijderen"),
-            tr(("{0} nummer(s) verwijderen?\n"
-                "\n"
-                "{1}\n"
-                "\n"
-                "Ze gaan naar de map '{2}' in je muziekmap. Met 'Ongedaan maken' haal je ze "
-                "terug.")).format(len(gekozen), lijst, VERWIJDERDMAP),
+            self, tr("title_delete"),
+            tr(("msg_delete_track_s_they_go")).format(len(gekozen), lijst, VERWIJDERDMAP),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No)
         if antwoord != QMessageBox.StandardButton.Yes:
@@ -842,10 +824,10 @@ class MusicCenter(QMainWindow):
         if self.speelt_id in {n["id"] for n in gekozen}:
             self._speler_loslaten()
         plaats = self.tabel.verticalScrollBar().value()
-        venster, stap = voortgangsvenster(self, tr("Verwijderen ..."), len(gekozen))
+        venster, stap = voortgangsvenster(self, tr("text_deleting"), len(gekozen))
         gelukt, fouten = aanpassen.zet_dubbels_opzij(self.bib, gekozen, stap, VERWIJDERDMAP)
         venster.close()
-        self._meld(tr("{0} nummer(s) verwijderd.").format(gelukt), fouten)
+        self._meld(tr("text_track_s_deleted").format(gelukt), fouten)
         self.tabel.verticalScrollBar().setValue(plaats)  # blijf waar je was
 
     def _speler_loslaten(self):
@@ -859,7 +841,7 @@ class MusicCenter(QMainWindow):
         self.herlaad()
         self.statusBar().showMessage(tekst)
         if fouten:
-            QMessageBox.warning(self, tr("Niet alles is gelukt"),
+            QMessageBox.warning(self, tr("title_not_everything_worked"),
                                 tekst + "\n\n" + "\n".join(fouten[:15]))
 
     def schrijven(self):
@@ -875,7 +857,7 @@ class MusicCenter(QMainWindow):
 
     def _nog_te_schrijven(self, nummers):
         """Het plan om weg te schrijven, of None als je op Stoppen klikte."""
-        venster, stap = voortgangsvenster(self, tr("Bestanden vergelijken ..."), len(nummers))
+        venster, stap = voortgangsvenster(self, tr("text_comparing_files"), len(nummers))
         plan = aanpassen.plan_tags(nummers, stap)
         gestopt = venster.wasCanceled()
         venster.close()
@@ -894,11 +876,11 @@ class MusicCenter(QMainWindow):
         actie = aanpassen.nieuwe_actie(self.bib)  # samen een stap om terug te draaien
         meldingen, fouten = [], []
         for taken, schrijver, wat in (
-                (plan, aanpassen.schrijf_tags, tr("bestand(en) bijgewerkt")),
-                (dialoog.hoezen, aanpassen.schrijf_hoezen, tr("voorkant(en) toegevoegd"))):
+                (plan, aanpassen.schrijf_tags, tr("item_file_s_updated")),
+                (dialoog.hoezen, aanpassen.schrijf_hoezen, tr("item_front_cover_s_added"))):
             if not taken:
                 continue
-            venster, stap = voortgangsvenster(self, tr("Bestanden schrijven ..."), len(taken))
+            venster, stap = voortgangsvenster(self, tr("text_writing_files"), len(taken))
             gelukt, mislukt = schrijver(self.bib, taken, stap, actie)
             gestopt = venster.wasCanceled()
             venster.close()
@@ -911,7 +893,7 @@ class MusicCenter(QMainWindow):
 
     def _hoezen_te_schrijven(self, ouder, nummers):
         """Welke bestanden een voorkant kunnen krijgen, of None bij Stoppen."""
-        venster, stap = voortgangsvenster(ouder, tr("Kijken waar nog geen hoes in zit ..."),
+        venster, stap = voortgangsvenster(ouder, tr("text_checking_where_there_is_no"),
                                           len(nummers))
         plan = aanpassen.plan_hoezen(self.bib, nummers, stap)
         gestopt = venster.wasCanceled()
@@ -930,36 +912,30 @@ class MusicCenter(QMainWindow):
     def _hoezen_uithalen(self, gekozen):
         if not gekozen:
             return
-        venster, stap = voortgangsvenster(self, tr("Kijken waar een hoes in zit ..."), len(gekozen))
+        venster, stap = voortgangsvenster(self, tr("text_checking_where_there_is_a"), len(gekozen))
         plan = aanpassen.plan_uithalen(self.bib, gekozen, stap)
         gestopt = venster.wasCanceled()
         venster.close()
         if gestopt:
             return
         if not plan:
-            QMessageBox.information(self, tr("Music Center"),
-                                    tr("In deze bestanden zit geen afbeelding."))
+            QMessageBox.information(self, tr("title_music_center"),
+                                    tr("msg_these_files_contain_no_image"))
             return
         in_map = sum(len(r["in_map"]) for r in plan)
         in_programma = sum(len(r["in_programma"]) for r in plan)
         mb = sum(r["bytes"] for r in plan) / 1048576
         antwoord = QMessageBox.question(
-            self, tr("Hoezen uit de bestanden halen"),
-            tr(("Uit {0} bestand(en) de afbeelding halen? Samen {1:.1f} MB.\n"
-                "\n"
-                "Eerst bewaar ik wat nog nergens anders staat:\n"
-                "- {2} afbeelding(en) in de albummap (folder.jpg / back.jpg)\n"
-                "- {3} alleen in Music Center (nummers in verzamelmappen)\n"
-                "\n"
-                "Met Ongedaan maken komen ze terug in de bestanden.")).format(len(plan), mb, in_map, in_programma))
+            self, tr("title_extract_covers_from_the_files"),
+            tr(("msg_extract_the_image_from_file")).format(len(plan), mb, in_map, in_programma))
         if antwoord != QMessageBox.StandardButton.Yes:
             return
         self._speler_loslaten()
-        venster, stap = voortgangsvenster(self, tr("Afbeeldingen uit de bestanden halen ..."),
+        venster, stap = voortgangsvenster(self, tr("text_extracting_images_from_the_files"),
                                           len(plan))
         gelukt, fouten = aanpassen.haal_beelden_uit(self.bib, plan, stap)
         venster.close()
-        self._meld(tr("{0} bestand(en) zonder afbeelding gemaakt.").format(gelukt), fouten)
+        self._meld(tr("text_file_s_made_without_image").format(gelukt), fouten)
 
     def _op_id(self, ids):
         ids = set(ids)
@@ -983,11 +959,8 @@ class MusicCenter(QMainWindow):
             return
         if plan:
             antwoord = QMessageBox.question(
-                self, tr("Eerst wegschrijven"),
-                tr(("Bij {0} bestand(en) staan je aanpassingen nog niet in het bestand zelf. Die "
-                    "schrijven we eerst weg, anders raak je bij het hernoemen info kwijt.\n"
-                    "\n"
-                    "Doorgaan?")).format(len(plan)),
+                self, tr("title_write_first"),
+                tr(("msg_for_file_s_your_changes")).format(len(plan)),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel)
             if antwoord != QMessageBox.StandardButton.Yes or not self._schrijf(gekozen):
                 return
@@ -1000,10 +973,10 @@ class MusicCenter(QMainWindow):
         if not dialoog.exec():
             return
         self._speler_loslaten()
-        venster, stap = voortgangsvenster(self, tr("Hernoemen ..."), len(dialoog.plan))
+        venster, stap = voortgangsvenster(self, tr("text_renaming"), len(dialoog.plan))
         gelukt, fouten = aanpassen.voer_namen_uit(self.bib, dialoog.plan, stap)
         venster.close()
-        self._meld(tr("{0} bestand(en) hernoemd of verplaatst.").format(gelukt), fouten)
+        self._meld(tr("text_file_s_renamed_or_moved").format(gelukt), fouten)
 
     # ---------- opkuisen ----------
 
@@ -1011,8 +984,8 @@ class MusicCenter(QMainWindow):
         """Twee of meer geselecteerd = die nummers, anders alles."""
         gekozen = self.selectie()
         if len(gekozen) > 1:
-            return gekozen, tr("{0} geselecteerde nummers").format(len(gekozen))
-        return list(self.model.alles), tr("alle {0} nummers").format(len(self.model.alles))
+            return gekozen, tr("item_selected_tracks").format(len(gekozen))
+        return list(self.model.alles), tr("item_all_tracks").format(len(self.model.alles))
 
     def _pas_database_aan(self, per_nummer, melden=True):
         if not per_nummer:
@@ -1023,15 +996,12 @@ class MusicCenter(QMainWindow):
             self.herlaad()
         finally:
             QApplication.restoreOverrideCursor()
-        self.statusBar().showMessage(tr("{0} nummer(s) aangepast.").format(aantal))
+        self.statusBar().showMessage(tr("status_track_s_changed").format(aantal))
         if not melden:
             return
         QMessageBox.information(
-            self, tr("Music Center"),
-            tr(("{0} nummer(s) aangepast in de database.\n"
-                "\n"
-                "Wil je dit ook in de bestanden zelf? Selecteer ze (Ctrl+A) en kies Acties > "
-                "Naar bestanden schrijven.")).format(aantal))
+            self, tr("title_music_center"),
+            tr(("msg_track_s_changed_in_the")).format(aantal))
 
     def albums_nakijken(self):
         if self.bezig():
@@ -1044,7 +1014,7 @@ class MusicCenter(QMainWindow):
         finally:
             QApplication.restoreOverrideCursor()
         if not venster:
-            QMessageBox.information(self, tr("Albums nakijken"), tr("Niets aan te vullen."))
+            QMessageBox.information(self, tr("title_check_albums"), tr("msg_nothing_to_complete"))
             return
         if not venster.exec():
             return
@@ -1068,11 +1038,8 @@ class MusicCenter(QMainWindow):
         contact = str(self.instellingen.value("contact", "") or "")
         if not contact:
             contact, ok = QInputDialog.getText(
-                self, tr("Eenmalig: contactadres"),
-                tr("MusicBrainz vraagt bij elke aanvraag een e-mailadres of website, zodat ze\n"
-                "je kunnen bereiken als er iets misloopt. Het gaat alleen naar MusicBrainz\n"
-                "en het Cover Art Archive en staat bij jou in data\\instellingen.ini.\n\n"
-                "E-mailadres of website:"))
+                self, tr("text_one_time_contact_address"),
+                tr("text_musicbrainz_asks_for_an_e"))
             contact = contact.strip()
             if not ok or not contact:
                 return
@@ -1085,10 +1052,8 @@ class MusicCenter(QMainWindow):
                 return
             if not groepen:
                 QMessageBox.information(
-                    self, tr("Music Center"),
-                    tr(("Alle {0} albums hebben hun hoezen al.\n"
-                        "Wil je er toch een opnieuw opzoeken, klik dan met de rechtermuisknop op dat "
-                        "album.")).format(weggelaten))
+                    self, tr("title_music_center"),
+                    tr(("msg_all_albums_already_have_their")).format(weggelaten))
                 return
         venster = OnlineVenster(self.bib, online.Zoeker(contact, VERSIE), groepen, NAMEN, self)
         venster.weggelaten = weggelaten
@@ -1098,15 +1063,14 @@ class MusicCenter(QMainWindow):
         self.herlaad()
         if venster.nog_niet_in_map:
             QMessageBox.information(
-                self, tr("Hoezen"),
-                tr(("Bij {0} album(s) staat de hoes nog niet in de map, omdat daar ook andere muziek "
-                    "staat. Dat gebeurt bij 10. Namen en mappen.")).format(venster.nog_niet_in_map))
+                self, tr("title_covers"),
+                tr(("msg_for_album_s_the_cover")).format(venster.nog_niet_in_map))
         if venster.schrijven.isChecked() and venster.aangepast:
             self._schrijf(self._op_id(venster.aangepast))
 
     def _zonder_hoezen_in_orde(self, groepen):
         """(albums waar nog een hoes voor te zoeken is, aantal weggelaten)."""
-        venster, stap = voortgangsvenster(self, tr("Kijken welke hoezen er al zijn ..."),
+        venster, stap = voortgangsvenster(self, tr("text_checking_which_covers_already_exist"),
                                           len(groepen))
         gevonden = aanpassen.online_gevonden(self.bib)
         over = []
@@ -1125,7 +1089,7 @@ class MusicCenter(QMainWindow):
         nummers, titel = self._bereik()
         voorstellen = opkuisen.zoek_foute_info(nummers)
         if not voorstellen:
-            QMessageBox.information(self, tr("Foute info"), tr("Niets verdachts gevonden."))
+            QMessageBox.information(self, tr("title_faulty_info"), tr("msg_nothing_suspicious_found"))
             return
         venster = FoutenVenster(voorstellen, NAMEN, titel, self)
         if venster.exec():
@@ -1143,7 +1107,7 @@ class MusicCenter(QMainWindow):
         if self.bezig():
             return
         nummers, titel = self._bereik()
-        venster, stap = voortgangsvenster(self, tr("Bestanden vergelijken ..."), 100)
+        venster, stap = voortgangsvenster(self, tr("text_comparing_files"), 100)
         groepen = opkuisen.zoek_dubbels(
             nummers, lambda klaar, totaal: stap(int(klaar * 100 / totaal)))
         gestopt = venster.wasCanceled()
@@ -1151,17 +1115,17 @@ class MusicCenter(QMainWindow):
         if gestopt:
             return
         if not groepen:
-            QMessageBox.information(self, tr("Dubbele nummers"), tr("Geen dubbels gevonden."))
+            QMessageBox.information(self, tr("title_duplicate_tracks"), tr("msg_no_duplicates_found"))
             return
         dialoog = DubbelsVenster(groepen, self.beluister, titel, self)
         akkoord = dialoog.exec()
         self._speler_loslaten()
         if akkoord:
             weg = dialoog.gekozen()
-            venster, stap = voortgangsvenster(self, tr("Opzij zetten ..."), len(weg))
+            venster, stap = voortgangsvenster(self, tr("text_setting_aside"), len(weg))
             gelukt, fouten = aanpassen.zet_dubbels_opzij(self.bib, weg, stap)
             venster.close()
-            self._meld(tr("{0} dubbel(s) verplaatst naar '_Verwijderde dubbels'.").format(gelukt), fouten)
+            self._meld(tr("text_duplicate_s_moved_to_verwijderde").format(gelukt), fouten)
 
     def beluister(self, pad):
         nummer = next((n for n in self.model.alles if n["pad"] == pad), None)
@@ -1174,33 +1138,32 @@ class MusicCenter(QMainWindow):
             return
         laatste = aanpassen.laatste_actie(self.bib)
         if not laatste:
-            QMessageBox.information(self, tr("Ongedaan maken"), tr("Er is niets om terug te draaien."))
+            QMessageBox.information(self, tr("title_undo"), tr("msg_there_is_nothing_to_undo"))
             return
-        wanneer = time.strftime(tr("%d/%m/%Y om %H:%M"), time.localtime(laatste["tijd"]))
+        wanneer = time.strftime(tr("text_d_m_y_at_h"), time.localtime(laatste["tijd"]))
         wat = []
         if laatste["verplaatst"]:
-            wat.append(tr("{0} bestand(en) hernoemd of verplaatst").format(laatste['verplaatst']))
+            wat.append(tr("text_file_s_renamed_or_moved_2").format(laatste['verplaatst']))
         if laatste["opgekuist"]:
-            wat.append(tr("{0} nummer(s) opgekuist").format(laatste['opgekuist']))
+            wat.append(tr("text_track_s_cleaned_up").format(laatste['opgekuist']))
         if laatste["dubbels"]:
-            wat.append(tr("{0} nummer(s) verwijderd of als dubbel opzij gezet").format(laatste['dubbels']))
+            wat.append(tr("text_track_s_deleted_or_set").format(laatste['dubbels']))
         if laatste["hoezen"]:
-            wat.append(tr("hoes(zen) toegevoegd"))
+            wat.append(tr("text_cover_s_added"))
         if laatste["geschreven"]:
-            wat.append(tr("gegevens geschreven in {0} bestand(en)").format(laatste['geschreven']))
+            wat.append(tr("text_data_written_in_file_s").format(laatste['geschreven']))
         if laatste["uitgehaald"]:
-            wat.append(tr("afbeelding gehaald uit {0} bestand(en)").format(laatste['uitgehaald']))
+            wat.append(tr("text_image_extracted_from_file_s").format(laatste['uitgehaald']))
         if laatste["beelden"]:
-            wat.append(tr("voorkant gezet in {0} bestand(en)").format(laatste['beelden']))
+            wat.append(tr("text_front_cover_set_in_file").format(laatste['beelden']))
         antwoord = QMessageBox.question(
-            self, tr("Ongedaan maken"),
-            tr(("Deze actie van {0} terugdraaien?\n"
-                "\n")).format(wanneer) + (", ".join(wat) or "restant"))
+            self, tr("title_undo"),
+            tr(("msg_undo_this_action_from")).format(wanneer) + (", ".join(wat) or "restant"))
         if antwoord != QMessageBox.StandardButton.Yes:
             return
         self._speler_loslaten()
         gelukt, fouten = aanpassen.maak_ongedaan(self.bib)
-        self._meld(tr("{0} nummer(s) teruggezet.").format(gelukt) if gelukt else tr("Teruggezet."), fouten)
+        self._meld(tr("text_track_s_restored").format(gelukt) if gelukt else tr("text_restored"), fouten)
 
     def open_map(self):
         gekozen = self.selectie()
@@ -1218,7 +1181,7 @@ class MusicCenter(QMainWindow):
         return getattr(self, "scanner", None) is not None
 
     def map_toevoegen(self):
-        pad = QFileDialog.getExistingDirectory(self, tr("Kies je muziekmap"))
+        pad = QFileDialog.getExistingDirectory(self, tr("text_choose_your_music_folder"))
         if pad:
             self.bib.voeg_map_toe(pad)
             self.inlezen()
@@ -1228,8 +1191,8 @@ class MusicCenter(QMainWindow):
         if not mappen:
             return
         pad, ok = QInputDialog.getItem(
-            self, tr("Map verwijderen"),
-            tr("Welke map uit de database halen?\n(De bestanden zelf blijven staan.)"),
+            self, tr("text_remove_folder"),
+            tr("text_which_folder_should_be_removed"),
             mappen, 0, False)
         if ok:
             self.bib.verwijder_map(pad)
@@ -1255,10 +1218,10 @@ class MusicCenter(QMainWindow):
         self.scanner.voortgang.connect(self._scan_voortgang)
         self.scanner.klaar.connect(self._scan_klaar)
         self.scanner.mislukt.connect(
-            lambda t: QMessageBox.warning(self, tr("Inlezen mislukt"), t))
+            lambda t: QMessageBox.warning(self, tr("title_scanning_failed"), t))
         self.scanner.finished.connect(self._scan_einde)
         self._knoppen_bij_scan(True)
-        self.statusBar().showMessage(tr("Muziek zoeken ..."))
+        self.statusBar().showMessage(tr("status_searching_for_music"))
         self.scanner.start()
 
     def stop_inlezen(self):
@@ -1266,16 +1229,16 @@ class MusicCenter(QMainWindow):
             self.scanner.requestInterruption()
 
     def _scan_voortgang(self, klaar, totaal, pad):
-        self.statusBar().showMessage(tr("Inlezen {0}/{1}: {2}").format(klaar, totaal, os.path.basename(pad)))
+        self.statusBar().showMessage(tr("status_scanning").format(klaar, totaal, os.path.basename(pad)))
 
     def _scan_klaar(self, r):
         self.herlaad()
-        tekst = (tr("{0}: {1} nieuw, {2} gewijzigd, {3} verdwenen. Totaal {4} nummers.").format(tr('Gestopt') if r['gestopt'] else tr('Klaar'), r['nieuw'], r['aangepast'], r['verwijderd'], len(self.model.alles)))
+        tekst = (tr("text_new_changed_gone_tracks_in").format(tr("text_stopped") if r['gestopt'] else tr("text_done"), r['nieuw'], r['aangepast'], r['verwijderd'], len(self.model.alles)))
         self.statusBar().showMessage(tekst)
         if r["onbereikbaar"]:
             QMessageBox.information(
-                self, tr("Niet alles was bereikbaar"),
-                tr("Deze mappen kon ik niet lezen (de nummers blijven in de database):\n\n")
+                self, tr("title_not_everything_was_reachable"),
+                tr("msg_i_could_not_read_these")
                 + "\n".join(r["onbereikbaar"][:10]))
 
     # ---------- nummers herkennen op geluid ----------
@@ -1296,27 +1259,18 @@ class MusicCenter(QMainWindow):
         fpcalc = herkennen.zoek_fpcalc(str(PROGRAMMAMAP))
         if not fpcalc:
             antwoord = QMessageBox.question(
-                self, tr("Nog één hulpprogramma nodig"),
-                tr(("Om een nummer aan zijn geluid te herkennen maak ik een 'vingerafdruk' met het "
-                    "gratis programmaatje fpcalc (van Chromaprint, de makers van AcoustID).\n"
-                    "\n"
-                    "Zal ik het nu downloaden (1,5 MB, van github.com/acoustid/chromaprint)? Het "
-                    "komt in de map:\n"
-                    "{0}\n"
-                    "en wordt eerst gecontroleerd.")).format(hulpmap),
+                self, tr("title_one_more_helper_program_needed"),
+                tr(("msg_to_recognise_a_track_by")).format(hulpmap),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if antwoord != QMessageBox.StandardButton.Yes:
                 return
             try:
-                fpcalc = op_achtergrond(self, tr("fpcalc downloaden ..."),
+                fpcalc = op_achtergrond(self, tr("text_downloading_fpcalc"),
                                         lambda: herkennen.download_fpcalc(str(hulpmap)))
             except herkennen.HerkenFout as fout:
                 QMessageBox.warning(
-                    self, tr("Downloaden mislukt"),
-                    tr(("{0}\n"
-                        "\n"
-                        "Je kan fpcalc.exe ook zelf downloaden (github.com/acoustid/chromaprint/releases, het windows-x86_64 zipje) en in deze map zetten:\n"
-                        "{1}")).format(fout, hulpmap))
+                    self, tr("title_download_failed"),
+                    tr(("msg_you_can_also_download_fpcalc")).format(fout, hulpmap))
                 return
             if not fpcalc:  # je klikte op Stoppen
                 return
@@ -1324,10 +1278,8 @@ class MusicCenter(QMainWindow):
         opnieuw = len(herkennen.te_proberen(self.bib, gekozen, opnieuw=True)) - len(te_doen)
         if not te_doen and not opnieuw:
             QMessageBox.information(
-                self, tr("Herkennen"),
-                tr("Geen enkel van deze nummers heeft nog iets nodig (artiest en titel staan er, "
-                "en ze staan niet in ---ONBEKEND---), of ze zijn al herkend.\n"
-                "Heb je al herkend? Kijk de resultaten na met 8."))
+                self, tr("title_recognise"),
+                tr("msg_none_of_these_tracks_needs"))
             return
         sleutel_ = (str(self.instellingen.value("acoustid_sleutel", "") or "")
                     or herkennen.standaard_sleutel(str(PROGRAMMAMAP)))
@@ -1338,9 +1290,8 @@ class MusicCenter(QMainWindow):
         ook_opnieuw = False
         if opnieuw:
             antwoord = QMessageBox.question(
-                self, tr("Herkennen"),
-                tr(("{0} nummer(s) gaven vorige keer niets op.\n"
-                    "Ook opnieuw proberen? (Zinvol als AcoustID er intussen meer bij heeft.)")).format(opnieuw),
+                self, tr("title_recognise"),
+                tr(("msg_track_s_gave_nothing_last")).format(opnieuw),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No)
             ook_opnieuw = antwoord == QMessageBox.StandardButton.Yes
@@ -1349,12 +1300,8 @@ class MusicCenter(QMainWindow):
             return
         minuten = max(1, round(len(ids) * 1.5 / 60))
         antwoord = QMessageBox.question(
-            self, tr("Herkennen"),
-            tr(("{0} nummer(s) herkennen? Dat duurt ongeveer {1} min.\n"
-                "\n"
-                "Het loopt op de achtergrond: je kan intussen zoeken en luisteren, maar niets "
-                "aanpassen. Er verandert niets aan je nummers: je krijgt daarna eerst een lijst "
-                "om na te kijken (8). Je kan altijd stoppen en later verder gaan.")).format(len(ids), minuten),
+            self, tr("title_recognise"),
+            tr(("msg_recognise_track_s_that_takes")).format(len(ids), minuten),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if antwoord != QMessageBox.StandardButton.Yes:
             return
@@ -1362,10 +1309,10 @@ class MusicCenter(QMainWindow):
         self.scanner = Herkenwerker(ids, fpcalc, sleutel_, self)
         self.scanner.voortgang.connect(self._herken_voortgang)
         self.scanner.klaar.connect(lambda r: setattr(self, "_herken_uitslag", r))
-        self.scanner.mislukt.connect(lambda t: QMessageBox.warning(self, tr("Herkennen mislukt"), t))
+        self.scanner.mislukt.connect(lambda t: QMessageBox.warning(self, tr("title_recognising_failed"), t))
         self.scanner.finished.connect(self._herken_einde)
         self._knoppen_bij_scan(True)
-        self.statusBar().showMessage(tr("Herkennen ..."))
+        self.statusBar().showMessage(tr("status_recognising"))
         self.scanner.start()
 
     def acoustid_sleutel_instellen(self):
@@ -1376,36 +1323,31 @@ class MusicCenter(QMainWindow):
             return ""
         tekst = tekst.strip()
         self.instellingen.setValue("acoustid_sleutel", tekst)
-        self.statusBar().showMessage(tr("AcoustID-sleutel bewaard.") if tekst
-                                     else tr("AcoustID-sleutel gewist."))
+        self.statusBar().showMessage(tr("text_acoustid_key_saved") if tekst
+                                     else tr("text_acoustid_key_deleted"))
         return tekst
 
     def _herken_voortgang(self, klaar, totaal, pad, telling):
         self.statusBar().showMessage(
-            tr("Herkennen {0}/{1}: {2}  ({3} herkend, {4} niets gevonden)").format(klaar, totaal, os.path.basename(pad), telling['gevonden'], telling['geen']))
+            tr("status_recognising_recognised_nothing_found").format(klaar, totaal, os.path.basename(pad), telling['gevonden'], telling['geen']))
 
     def _herken_einde(self):
         self._scan_einde()
         r, self._herken_uitslag = self._herken_uitslag, None
         if not r:
             return
-        tekst = (tr("{0}: {1} herkend, {2} niets gevonden, {3} bestand(en) onleesbaar.").format(tr('Gestopt') if r['gestopt'] else tr('Klaar'), r['gevonden'], r['geen'], r['fout']))
+        tekst = (tr("text_recognised_nothing_found_file_s").format(tr("text_stopped") if r['gestopt'] else tr("text_done"), r['gevonden'], r['geen'], r['fout']))
         if r.get("beveiligd"):
-            tekst += (tr(("\n"
-                "{0} bestand(en) zijn kopieerbeveiligd (DRM, meestal oude Windows Media "
-                "Player-rips). Die kunnen niet herkend worden; zoek ze op met 6 en vink daar 'Ik "
-                "ben zeker' aan.")).format(r['beveiligd']))
+            tekst += (tr(("text_file_s_are_copy_protected")).format(r['beveiligd']))
         self.statusBar().showMessage(tekst)
         if r["reden"]:
-            QMessageBox.warning(self, tr("Herkennen"), f"{r['reden']}\n\n{tekst}")
+            QMessageBox.warning(self, tr("title_recognise"), f"{r['reden']}\n\n{tekst}")
         if not r["gevonden"]:
             if not r["reden"]:
-                QMessageBox.information(self, tr("Herkennen"), tekst)
+                QMessageBox.information(self, tr("title_recognise"), tekst)
             return
         antwoord = QMessageBox.question(
-            self, tr("Herkennen"), tr(("{0}\n"
-                "\n"
-                "Nu de herkende nummers nakijken?")).format(tekst),
+            self, tr("title_recognise"), tr(("msg_check_the_recognised_tracks_now")).format(tekst),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if antwoord == QMessageBox.StandardButton.Yes:
             self.herkende_nakijken()
@@ -1417,15 +1359,12 @@ class MusicCenter(QMainWindow):
         lijst = herkennen.nakijklijst(self.bib, nummers)
         if not lijst:
             QMessageBox.information(
-                self, tr("Herkende nummers"),
-                tr("Niets na te kijken: er is niets herkend dat nog iets invult.\n"
-                "(Eerst herkennen met 7, of alles is al aangepast.)"))
+                self, tr("title_recognised_tracks"),
+                tr("msg_nothing_to_check_nothing_was"))
             return
         venster = FoutenVenster(
-            lijst, NAMEN, titel, self, kop=tr("Herkende nummers"),
-            uitleg=tr("Gevonden aan het geluid (AcoustID). Aangevinkt = score van 90% of meer. "
-                   "Alleen lege velden worden ingevuld; een album is altijd een gok, dus dat "
-                   "vink je zelf aan."))
+            lijst, NAMEN, titel, self, kop=tr("title_recognised_tracks"),
+            uitleg=tr("text_found_by_sound_acoustid_ticked"))
         if venster.exec():
             self._pas_database_aan(venster.gekozen())
 
@@ -1439,11 +1378,10 @@ class MusicCenter(QMainWindow):
             return
         vraag = QMessageBox(self)
         vraag.setIcon(QMessageBox.Icon.Question)
-        vraag.setWindowTitle(taal.tr_in(code, "Taal wisselen"))
-        vraag.setText(taal.tr_in(code, "Music Center moet opnieuw opstarten om de taal te wisselen. "
-                                       "Nu opnieuw opstarten?"))
-        ja = vraag.addButton(taal.tr_in(code, "Opnieuw opstarten"), QMessageBox.ButtonRole.AcceptRole)
-        vraag.addButton(taal.tr_in(code, "Annuleren"), QMessageBox.ButtonRole.RejectRole)
+        vraag.setWindowTitle(taal.tr_in(code, "title_switch_language"))
+        vraag.setText(taal.tr_in(code, "msg_restart_to_switch_language"))
+        ja = vraag.addButton(taal.tr_in(code, "button_restart_now"), QMessageBox.ButtonRole.AcceptRole)
+        vraag.addButton(taal.tr_in(code, "button_cancel"), QMessageBox.ButtonRole.RejectRole)
         vraag.exec()
         if vraag.clickedButton() is not ja:
             return
@@ -1452,8 +1390,7 @@ class MusicCenter(QMainWindow):
         os.environ.pop("MUSIC_CENTER_TAAL", None)
         argumenten = sys.argv[1:] if getattr(sys, "frozen", False) else list(sys.argv)
         if not QProcess.startDetached(sys.executable, argumenten):
-            QMessageBox.warning(self, "Music Center", taal.tr_in(code, "Opnieuw opstarten lukte niet. "
-                                "Sluit Music Center en start het zelf opnieuw: de taal is bewaard."))
+            QMessageBox.warning(self, "Music Center", taal.tr_in(code, "msg_restart_failed_language_saved"))
             return
         self.close()
         QApplication.quit()
@@ -1496,7 +1433,7 @@ class MusicCenter(QMainWindow):
 
     def nu_controleren(self):
         self._handmatig = True
-        self.statusBar().showMessage(tr("Controleren op een nieuwe versie ..."))
+        self.statusBar().showMessage(tr("status_checking_for_a_new_version"))
         self._vraag_github(True)
 
     def _controle_klaar(self, versie, adres, fout):
@@ -1505,28 +1442,32 @@ class MusicCenter(QMainWindow):
         if fout:
             if handmatig:
                 QMessageBox.information(
-                    self, tr("Nieuwe versie"), tr(("Ik kon niet controleren (geen internet of GitHub antwoordt niet).\n"
-                        "\n"
-                        "Je kan altijd kijken op:\n"
-                        "{0}")).format(bijwerken.RELEASES))
+                    self, tr("title_new_version"), tr(("msg_i_could_not_check_no")).format(bijwerken.RELEASES))
             if handmatig:
                 self.statusBar().clearMessage()
             return
         self.instellingen.setValue("bijwerken_laatst", date.today().isoformat())
         if versie:
             self.nieuwe_url = adres
-            self.actie_nieuw.setText(tr("⬆ Nieuwe versie beschikbaar: {0}").format(versie))
+            self.actie_nieuw.setText(tr("text_new_version_available").format(versie))
             self.actie_nieuw.setVisible(True)
+            self.knop_nieuw.setText(tr("button_version_available").format(versie))
+            self.actie_knop_nieuw.setVisible(True)
             self.statusBar().showMessage(
-                tr("Music Center {0} is beschikbaar (zie het Help-menu).").format(versie))
+                tr("status_music_center_is_available_see").format(versie))
             if handmatig:
-                self.nieuwe_openen()
+                # alleen een melding: de browser gaat pas open als je zelf op de regel in het
+                # Help-menu klikt
+                QMessageBox.information(
+                    self, tr("title_new_version"),
+                    tr(("msg_there_is_a_newer_version")).format(versie))
         else:
             self.actie_nieuw.setVisible(False)
+            self.actie_knop_nieuw.setVisible(False)
             if handmatig:
                 self.statusBar().clearMessage()
-                QMessageBox.information(self, tr("Nieuwe versie"),
-                                        tr("Je hebt de nieuwste versie ({0}).").format(VERSIE))
+                QMessageBox.information(self, tr("title_new_version"),
+                                        tr("msg_you_have_the_latest_version").format(VERSIE))
 
     def nieuwe_openen(self):
         """Opent de downloadpagina in je browser. Er wordt niets geinstalleerd."""
@@ -1560,7 +1501,7 @@ class MusicCenter(QMainWindow):
         self.speelt_id = nummer_id
         self.speler.stop()
         if not os.path.isfile(nummer["pad"]):
-            self.nu_speelt.setText(tr("⚠ Bestand niet gevonden: {0}").format(nummer['pad']))
+            self.nu_speelt.setText(tr("text_file_not_found_2").format(nummer['pad']))
             return
         self.speler.setSource(QUrl.fromLocalFile(nummer["pad"]))
         self.speler.play()
@@ -1607,7 +1548,7 @@ class MusicCenter(QMainWindow):
 
     def _speelfout(self, _fout, tekst):
         logging.warning("Afspelen mislukt: %s", tekst)
-        self.nu_speelt.setText(tr("⚠ Kan dit nummer niet afspelen: {0}").format(tekst))
+        self.nu_speelt.setText(tr("text_cannot_play_this_track").format(tekst))
 
     # ---------- afsluiten ----------
 
@@ -1646,11 +1587,8 @@ def main():
 
     def onverwachte_fout(soort, fout, spoor):
         logging.error("Onverwachte fout", exc_info=(soort, fout, spoor))
-        QMessageBox.critical(None, tr("Music Center"),
-                             tr(("Er ging iets mis:\n"
-                                 "{0}\n"
-                                 "\n"
-                                 "Details staan in {1}")).format(fout, DATAMAP / 'music_center.log'))
+        QMessageBox.critical(None, tr("title_music_center"),
+                             tr(("msg_something_went_wrong_details_are")).format(fout, DATAMAP / 'music_center.log'))
 
     sys.excepthook = onverwachte_fout
     venster = MusicCenter()

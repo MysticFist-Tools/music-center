@@ -113,8 +113,8 @@ def lees_bestand(pad):
 
     extra = {sleutel: "; ".join(str(w) for w in waarden)
              for sleutel, waarden in tag.other.items()}
-    for sleutel, waarde in [(tr("totaal aantal nummers"), tag.track_total),
-                            (tr("totaal aantal schijven"), tag.disc_total),
+    for sleutel, waarde in [(tr("item_total_number_of_tracks"), tag.track_total),
+                            (tr("item_total_number_of_discs"), tag.disc_total),
                             ("kanalen", tag.channels),
                             ("bitdiepte", tag.bitdepth)]:
         if waarde:

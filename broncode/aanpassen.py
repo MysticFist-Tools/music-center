@@ -127,7 +127,7 @@ ASF_SLEUTELS = {"titel": "Title", "artiest": "Author", "albumartiest": "WM/Album
 def _open(pad):
     audio = mutagen.File(pad)
     if audio is None:
-        raise ValueError(tr("onbekend of beschadigd bestand"))
+        raise ValueError(tr("text_unknown_or_damaged_file"))
     if audio.tags is None:
         audio.add_tags()
     return audio
@@ -238,7 +238,7 @@ def plan_tags(nummers, voortgang=lambda i: True):
             continue
         regel = {"id": nummer["id"], "pad": nummer["pad"], "wijzigingen": {}, "fout": ""}
         if not os.path.isfile(nummer["pad"]):
-            regel["fout"] = tr("bestand niet gevonden")
+            regel["fout"] = tr("text_file_not_found")
         else:
             in_bestand = lees_bestand(nummer["pad"])
             for veld in aangepast:
@@ -430,7 +430,7 @@ def schrijf_hoezen(bib, plan, voortgang=lambda i: True, actie=None):
             with open(regel["bron"], "rb") as bestand:
                 data = bestand.read()
             if not data.startswith((b"\x89PNG", b"\xff\xd8")):
-                raise ValueError(tr("de hoes is geen jpg of png"))
+                raise ValueError(tr("text_the_cover_is_not_a"))
             audio = _open(pad)
             if _beelden(audio):
                 continue
@@ -587,7 +587,7 @@ def haal_beelden_uit(bib, plan, voortgang=lambda i: True):
                             or zet_hoes(bib, actie, [nummer], kant, data))
                     bewaar_in_albummap(bib, actie, albummap, kant, bron)
                     if not _kant_in_map(albummap, kant):
-                        raise OSError(tr("de hoes kon niet in de map bewaard worden"))
+                        raise OSError(tr("text_the_cover_could_not_be"))
                 elif not albummap and not _bewaarde_hoes(bib, nummer, kant):
                     zet_hoes(bib, actie, [nummer], kant, data)
             lijst = []
@@ -630,7 +630,7 @@ def vul_patroon(patroon, nummer, onbekend=False):
         veld = treffer.group(1).strip().lower()
         veld = PATROON_ALIAS.get(veld, veld)
         if veld not in PATROONVELDEN:
-            raise ValueError(tr("Onbekend veld: {{{0}}}").format(treffer.group(1)))
+            raise ValueError(tr("text_unknown_field").format(treffer.group(1)))
         if veld == "cd":  # alleen bij een album met meerdere cd's, anders niets
             return nummer.get("_cd", "")
         waarde = nummer[veld]
@@ -686,8 +686,7 @@ def plan_namen(bib, nummers, bestandspatroon, mappatroon="", onbekend=False,
     doelwortel = os.path.normpath(doelwortel.strip()) if (doelwortel or "").strip() else ""
     if doelwortel and mappatroon.strip() and not any(
             valt_onder(doelwortel, m) for m in muziekmappen):
-        raise ValueError(tr("De doelmap moet je muziekmap zijn of daarin liggen, anders vindt "
-                         "Music Center de nummers niet terug."))
+        raise ValueError(tr("text_the_target_folder_must_be"))
     bezet = set()
     plan = []
     meerdere_cds, gemengd = _albumkenmerken(bib)
@@ -699,10 +698,10 @@ def plan_namen(bib, nummers, bestandspatroon, mappatroon="", onbekend=False,
                                key=len, default=os.path.dirname(oud))}
         plan.append(regel)
         if not os.path.isfile(oud):
-            regel["status"] = tr("bestand niet gevonden")
+            regel["status"] = tr("text_file_not_found")
             continue
         if nummer["id"] in niet_in_bestand:
-            regel["status"] = tr("overgeslagen, gegevens staan nog niet in het bestand")
+            regel["status"] = tr("text_skipped_the_data_is_not")
             continue
 
         ontbreekt = []
@@ -714,7 +713,7 @@ def plan_namen(bib, nummers, bestandspatroon, mappatroon="", onbekend=False,
         if "{cd}" in in_mappen:
             if _eigenaar_album(nummer) in meerdere_cds:
                 if not nummer["schijf"]:
-                    regel["status"] = tr("overgeslagen, cd-nummer onbekend")
+                    regel["status"] = tr("text_skipped_disc_number_unknown")
                     continue
                 nummer = {**nummer, "_cd": f"CD {int(nummer['schijf'])}"}
         # een album met meerdere artiesten en geen albumartiest: weten we niet wie de
@@ -755,10 +754,10 @@ def plan_namen(bib, nummers, bestandspatroon, mappatroon="", onbekend=False,
             doelmap = os.path.join(doelwortel or regel["wortel"], *delen)
 
         if ontbreekt and not onbekend:
-            regel["status"] = tr("overgeslagen, ontbreekt: ") + ", ".join(sorted(patroonnaam(v) for v in set(ontbreekt)))
+            regel["status"] = tr("text_skipped_missing") + ", ".join(sorted(patroonnaam(v) for v in set(ontbreekt)))
             continue
         if not stam:
-            regel["status"] = tr("overgeslagen, lege naam")
+            regel["status"] = tr("text_skipped_empty_name")
             continue
 
         nieuw = os.path.join(doelmap, stam + extensie)
@@ -769,8 +768,8 @@ def plan_namen(bib, nummers, bestandspatroon, mappatroon="", onbekend=False,
                 stam = origineel
                 nieuw = os.path.join(doelmap, stam + extensie)
             elif kwijt and (bestandspatroon.strip() or mappatroon.strip()):
-                regel["status"] = (tr("overgeslagen, eerst 'Albums nakijken': ") +
-                                   ", ".join(kwijt) + tr(" staat alleen in de naam"))
+                regel["status"] = (tr("text_skipped_first_use_check_albums") +
+                                   ", ".join(kwijt) + tr("text_is_only_in_the_name"))
                 continue
         volgnummer = 1
         while nieuw != oud and (nieuw.casefold() in bezet or (
@@ -780,19 +779,19 @@ def plan_namen(bib, nummers, bestandspatroon, mappatroon="", onbekend=False,
         bezet.add(nieuw.casefold())
 
         if nieuw == oud:
-            regel["status"] = tr("al goed")
+            regel["status"] = tr("text_already_fine")
         elif len(nieuw) > MAXIMUM_PAD:
-            regel["status"] = tr("overgeslagen, pad te lang")
+            regel["status"] = tr("text_skipped_path_too_long")
         else:
             regel.update(nieuw=nieuw, doen=True,
-                         status=tr("naam bestond al, genummerd") if volgnummer > 1 else "ok")
+                         status=tr("text_name_already_existed_numbered") if volgnummer > 1 else "ok")
     return plan
 
 
 def _verplaats(bron, doel):
     """Hernoem zonder ooit een ander bestand te overschrijven."""
     if os.path.exists(doel) and not os.path.samefile(bron, doel):
-        raise FileExistsError(tr("er bestaat al een bestand {0}").format(doel))
+        raise FileExistsError(tr("text_a_file_already_exists").format(doel))
     os.makedirs(os.path.dirname(doel), exist_ok=True)
     os.rename(bron, doel)
 

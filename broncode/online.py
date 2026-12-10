@@ -74,7 +74,7 @@ class Zoeker:
                 if fout.code == 404:
                     return None
                 if fout.code != 503 or poging == 4:
-                    raise OnlineFout(tr("de dienst antwoordde met fout {0}").format(fout.code)) from fout
+                    raise OnlineFout(tr("text_the_service_answered_with_error").format(fout.code)) from fout
                 wacht = (2, 5, 10, 20)[poging] * self.pauze  # te druk: steeds langer wachten
                 logging.warning("Dienst heeft het druk (503), %.0f s wachten", wacht)
                 time.sleep(wacht)
@@ -82,7 +82,7 @@ class Zoeker:
                 if poging < 2:  # een verbroken verbinding lukt meestal bij een nieuwe poging
                     time.sleep(self.pauze)
                     continue
-                raise OnlineFout(tr("geen verbinding ({0})").format(getattr(fout, 'reason', fout))) from fout
+                raise OnlineFout(tr("text_no_connection").format(getattr(fout, 'reason', fout))) from fout
 
     def _gegevens(self, adres):
         inhoud = self._haal(adres)
@@ -91,7 +91,7 @@ class Zoeker:
         try:
             return json.loads(inhoud)
         except ValueError as fout:
-            raise OnlineFout(tr("onleesbaar antwoord van de dienst")) from fout
+            raise OnlineFout(tr("text_unreadable_answer_from_the_service")) from fout
 
     def zoek(self, artiest, album, aantal_nummers=0):
         """Uitgaven die op deze artiest en dit album lijken, de beste eerst."""
@@ -126,7 +126,7 @@ class Zoeker:
         r = self._gegevens(f"{MUSICBRAINZ}/release/{urllib.parse.quote(mbid)}"
                            "?inc=recordings+artist-credits+release-groups+genres&fmt=json")
         if not r:
-            raise OnlineFout(tr("deze uitgave bestaat niet meer"))
+            raise OnlineFout(tr("text_this_release_no_longer_exists"))
         groep = r.get("release-group") or {}
         genres = groep.get("genres") or r.get("genres") or []
         genre = max(genres, key=lambda g: g.get("count", 0))["name"].title() if genres else ""
@@ -370,13 +370,13 @@ def zoek_vanzelf(zoeker, leden, kanten, hoogstens=5, ook_los=False, met_hoezen=T
 
     if not album or not any(ingevuld(n["artiest"]) or ingevuld(n["albumartiest"])
                             for n in leden):
-        niet_zeker(tr("geen albumnaam of artiest"))
+        niet_zeker(tr("text_no_album_name_or_artist"))
         return None  # zonder albumnaam of artiest valt er niets te controleren
     passend = [t for t in zoeker.zoek(artiest, zoekalbum, verwacht_aantal(leden))
                if _zelfde_album(t["titel"], album)
                and (not t["nummers"] or t["nummers"] >= BIJNA * len(leden))]
     if not passend:
-        niet_zeker(tr("niets gevonden met die naam en genoeg nummers"))
+        niet_zeker(tr("text_nothing_found_with_that_name"))
         return None
     aantallen = [t["nummers"] for t in passend if t["nummers"]]
     if not ook_los and aantallen and losse_liedjes(leden, min(aantallen)):
@@ -398,7 +398,7 @@ def zoek_vanzelf(zoeker, leden, kanten, hoogstens=5, ook_los=False, met_hoezen=T
         if rang == (0, False) or i > gevonden_bij:  # hoogstens nog een persing erna
             break
     if beste is None:
-        niet_zeker(tr("gevonden, maar hoogstens {0} nummers kloppen").format(meeste))
+        niet_zeker(tr("text_found_but_at_most_tracks").format(meeste))
         return None
     return beste, haal_hoezen(zoeker, beste, kanten) if met_hoezen else {}
 

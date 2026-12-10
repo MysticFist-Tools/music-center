@@ -244,8 +244,8 @@ def _vul_uit_map(leden, info):
             nu = (sleutel("artiest", nieuw["album"]), sleutel("artiest", nieuw["artiest"]))
             if nu == wissel and wissel[0] != wissel[1]:
                 nieuw["artiest"], nieuw["album"] = nieuw["album"], nieuw["artiest"]
-                if tr("artiest en album stonden omgewisseld") not in opmerkingen:
-                    opmerkingen.append(tr("artiest en album stonden omgewisseld"))
+                if tr("text_artist_and_album_were_swapped") not in opmerkingen:
+                    opmerkingen.append(tr("text_artist_and_album_were_swapped"))
     misschien = info.get("misschien_artiest")
     if misschien:
         bekend = collections.Counter(
@@ -266,7 +266,7 @@ def _vul_uit_map(leden, info):
             elif kaal and info.get("artiest"):
                 nieuw[veld], gebruikt = f"{info['artiest']} {nieuw[veld]}", True
     if gebruikt:
-        opmerkingen.append(tr("iets ingevuld uit de mapnaam, kijk even na"))
+        opmerkingen.append(tr("text_something_was_filled_in_from"))
     return opmerkingen
 
 
@@ -442,38 +442,37 @@ def zoek_albums(nummers, wortels=()):
 
         waarschuwingen = list(opmerkingen[mapsleutel])
         if verzameling:
-            waarschuwingen.append(tr("album met veel verschillende artiesten: Albumartiest "
-                                  "'Various Artists' voorgesteld"))
+            waarschuwingen.append(tr("text_album_with_many_different_artists"))
         if uit_titel:
-            waarschuwingen.append(tr("artiest uit de titel gehaald, kijk even na"))
+            waarschuwingen.append(tr("text_artist_taken_from_the_title"))
         plaatsen = collections.Counter(
             (r["nieuw"]["schijf"] or 1, r["nieuw"]["nummer"])
             for r in regels if r["nieuw"]["nummer"])
         if albumsleutel and any(a > 1 for a in plaatsen.values()):
-            waarschuwingen.append(tr("hetzelfde tracknummer komt twee keer voor"))
+            waarschuwingen.append(tr("text_the_same_track_number_appears"))
         zonder = sum(not r["nieuw"]["nummer"] for r in regels)
         verbeterd = sum(bool(r["oud"]["schijf"]) and r["oud"]["schijf"] != r["nieuw"]["schijf"]
                         for r in regels)
         opmerking = []
         if verbeterd:
-            opmerking.append(tr("bij {0} stond een ander cd-nummer dan in de albumnaam").format(verbeterd))
+            opmerking.append(tr("text_had_a_different_disc_number").format(verbeterd))
         if albumsleutel and zonder:
-            opmerking.append(tr("{0} zonder tracknummer").format(zonder))
+            opmerking.append(tr("text_without_track_number").format(zonder))
         if any(r["anders"] for r in regels):
-            waarschuwingen.append(tr("bestandsnaam of albumnaam spreekt de gegevens tegen"))
+            waarschuwingen.append(tr("text_file_name_or_album_name"))
 
         schijven = collections.Counter(r["nieuw"]["schijf"] for r in regels)
         if any(schijven):
             verdeling = " · ".join(
-                tr("cd {0}: {1}").format(s, a) if s else tr("zonder cd-nummer: {0}").format(a)
+                tr("text_disc").format(s, a) if s else tr("text_without_disc_number").format(a)
                 for s, a in sorted(schijven.items(), key=lambda p: p[0] or 99))
         else:
-            verdeling = tr("{0} nummer(s)").format(len(regels))
+            verdeling = tr("text_track_s").format(len(regels))
 
         if albumsleutel:
             titel = " – ".join(filter(None, [artiest or gedeeld, albumnaam]))
         else:
-            titel = tr("(zonder album) {0}").format(os.path.basename(map_))
+            titel = tr("text_no_album").format(os.path.basename(map_))
         albums.append({"titel": titel, "map": map_, "verdeling": verdeling,
                        "waarschuwingen": waarschuwingen, "regels": regels,
                        # geen risico, wel goed om te weten
@@ -493,12 +492,12 @@ def verloren_bij_hernoemen(nummer, patroon, mappatroon=""):
     _, map_schijf = map_en_schijf(nummer["pad"])
     beide = (patroon + mappatroon).lower()
     kwijt = []
-    for veld, woord in [("nummer", tr("tracknummer")), ("schijf", tr("cd-nummer")),
-                        ("album", tr("album")), ("artiest", tr("artiest"))]:
+    for veld, woord in [("nummer", tr("item_track_number")), ("schijf", tr("item_disc_number")),
+                        ("album", tr("item_album")), ("artiest", tr("item_artist"))]:
         in_naam = naam.get(veld) or (map_schijf if veld == "schijf" and mappatroon else None)
         if in_naam and not nummer[veld] and "{" + veld + "}" not in beide:
             kwijt.append(woord)
     stam = os.path.splitext(os.path.basename(nummer["pad"]))[0]
     if nummer["titel"] == stam and naam.get("titel") not in (None, stam):
-        kwijt.append(tr("titel"))  # er zit nog geen echte titel in het bestand
+        kwijt.append(tr("text_title"))  # er zit nog geen echte titel in het bestand
     return kwijt
