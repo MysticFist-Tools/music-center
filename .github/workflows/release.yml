@@ -28,17 +28,16 @@ jobs:
           python -m pip install -r requirements.txt pyinstaller
 
       - name: Build the version with Python included
-        env:
-          PYTHONPATH: broncode
-        run: python -m PyInstaller --noconfirm --windowed --icon hulp/Music-Center.ico --name MusicCenter --paths broncode --collect-submodules talen broncode/music_center.py
-        
+        run: python -m PyInstaller --noconfirm --windowed --icon hulp/Music-Center.ico --name MusicCenter --paths broncode broncode/music_center.py
+
       - name: Assemble the folders
         shell: pwsh
         run: |
-          $mee = "hulp","LICENSE","NOTICE.txt","THIRD-PARTY-NOTICES.txt","LEESMIJ.txt","READ-ME.txt"
+          # talen = the language files and manuals; they stay loose next to the program so anyone can add a language
+          $mee = "hulp","talen","LICENSE","NOTICE.txt","THIRD-PARTY-NOTICES.txt","LEESMIJ.txt","READ-ME.txt"
           foreach ($m in $mee) { Copy-Item $m "dist/MusicCenter/" -Recurse }
           New-Item -ItemType Directory -Force "uit/MusicCenter" | Out-Null
-          $bron = "broncode","hulp","requirements.txt","Start Music Center.bat","LICENSE","NOTICE.txt","THIRD-PARTY-NOTICES.txt","LEESMIJ.txt","READ-ME.txt"
+          $bron = "broncode","hulp","talen","requirements.txt","Start Music Center.bat","LICENSE","NOTICE.txt","THIRD-PARTY-NOTICES.txt","LEESMIJ.txt","READ-ME.txt"
           foreach ($b in $bron) { Copy-Item $b "uit/MusicCenter/" -Recurse }
           Compress-Archive -Path "dist/MusicCenter" -DestinationPath "MusicCenter_Python_Included.zip"
           Compress-Archive -Path "uit/MusicCenter" -DestinationPath "MusicCenter_No_Python.zip"
