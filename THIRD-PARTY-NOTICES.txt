@@ -1,0 +1,16 @@
+Onderdelen van derden die Music Center gebruikt
+(ze worden niet meegeleverd, behalve waar vermeld; Start Music Center.bat installeert ze)
+
+PySide6 (Qt for Python)  LGPL-3.0 (of GPL)      https://doc.qt.io/qtforpython-6/
+mutagen                  GPL-2.0 of later        https://github.com/quodlibet/mutagen
+tinytag                  MIT                     https://github.com/tinytag/tinytag
+Chromaprint (fpcalc)     broncode MIT en LGPL-2.1 of later; de gebouwde programma's kunnen
+                         onder de GPL vallen, afhankelijk van hoe ze gebouwd zijn.
+                         https://github.com/acoustid/chromaprint
+                         Wordt bij het eerste gebruik van "Herkennen" gedownload van de
+                         officiële pagina en niet met Music Center meegeleverd.
+
+Diensten
+MusicBrainz              gegevens vrij beschikbaar, zie musicbrainz.org/doc/About/Data_License
+Cover Art Archive        hoezen blijven eigendom van hun makers
+AcoustID                 zie acoustid.org voor de voorwaarden

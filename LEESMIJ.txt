@@ -1,0 +1,153 @@
+﻿MUSIC CENTER 1.0   (English: see READ-ME.txt)
+
+STARTEN
+  Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te
+  installeren. Heb je de versie zonder Python (of de losse bestanden):
+  dubbelklik op "Start Music Center.bat".
+  De eerste keer worden PySide6 (scherm en geluid) en tinytag (muziekgegevens)
+  gedownload, en mutagen (gegevens schrijven). Dat duurt enkele minuten.
+
+GEBRUIK (menu's Bestand en Liedjes)
+  Bestand > Map toevoegen   kies de map met je muziek (submappen tellen mee)
+  Bestand > Opnieuw inlezen (F5) zoekt nieuwe, gewijzigde en verdwenen bestanden
+  Dubbelklik           speelt het nummer, daarna de rest van de lijst
+  Kolomkop             sorteren
+  Liedjes > Bewerken (F2)   selecteer er een of meer (Ctrl of Shift)
+  Liedjes > Verwijderen (Delete) naar de map "_Verwijderde nummers"; pas weg van je schijf
+                       als je die map zelf leegmaakt
+  Eigen scan kiezen    kies eerst het tabblad Voorkant of Achterkant
+
+ACTIES (knop Acties, in rubrieken en liefst in deze volgorde)
+  Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Instellingen: 11.
+  1. Albums nakijken   een album als geheel (ook 2 cd's): cd-nummer, tracknummer,
+                       titel en artiest aanvullen, ook uit bestands- en
+                       mapnamen. Heeft een album veel verschillende artiesten
+                       (zonder hoofdrol), dan stelt hij Albumartiest 'Various
+                       Artists' voor. In het venster vink je alles aan, enkel de
+                       albums zonder ⚠, of alles weer uit. Begin hiermee.
+  2. Foute info        jaartallen, underscores, '&amp', nummer in de titel ...
+  3. Schrijfwijzen     'adele' en 'Adele', 'AC-DC' en 'ACDC' worden een
+                       'Various', 'VA', 'V.A.' en 'Diverse artiesten' (artiest of
+                       albumartiest) worden 'Various Artists'.
+  4. Dubbele nummers   gaan naar de map "_Verwijderde dubbels", niets wordt gewist
+  5. Hoezen uit de    het omgekeerde van het vinkje bij 9: de hoes uit de
+     bestanden halen   bestanden. Eerst wordt hij in de albummap (of in Music
+                       Center) bewaard.
+  6. Online zoeken     zoekt bij MusicBrainz en het Cover Art Archive. Via
+                       Acties: de hele lijst. Via de rechtermuisknop: alleen wat
+                       je koos (bij een nummer gaat het hele album mee).
+                       Vult alleen lege gegevens aan, tenzij je anders aanvinkt.
+                       Titels als 'Track 1' of 'CD1' tellen als leeg. Lukt het koppelen
+                       niet omdat de titels niets zeggen en ben je zeker van het album,
+                       vink dan 'Ik ben zeker' aan: dan wordt gekoppeld op cd- en
+                       tracknummer en gaat de hoes meteen mee.
+                       Hoezen komen als folder.jpg en
+                       back.jpg in de albummap; staat daar ook andere muziek,
+                       dan pas bij het ordenen (stap 10).
+                       'Alles automatisch' neemt alleen over als de albumnaam
+                       klopt en minstens 90% van je nummers (titel, tracknummer,
+                       artiest). Een andere schrijfwijze van de artiest en een
+                       reeksnaam vooraan ('Radio 538: ...') mogen. Wat afwijkt
+                       krijgt alleen de albumgegevens en staat in
+                       data\na_te_kijken.txt. Waarom een album niet lukte,
+                       staat in data\music_center.log.
+                       Eenmaal 'Ongedaan maken' draait die hele reeks terug.
+                       Gaat het om meerdere albums, dan blijven die met hun
+                       hoezen uit de lijst. Een enkel album kun je altijd opzoeken
+                       (rechtermuisknop).
+                       Heb je minder dan 40% van een cd (en minder dan 10
+                       liedjes), dan slaat hij die over, tenzij je het vinkje
+                       'ook losse liedjes' aanzet. De hoezen worden op de
+                       achtergrond opgehaald. Grote albums gaan eerst. Is de dienst te druk, dan wacht
+                       hij. Een volgende ronde slaat over wat al bekeken is.
+  7. Herkennen         herkent nummers aan hun geluid (AcoustID/MusicBrainz), voor
+                       nummers waar artiest of titel ontbreekt of die in
+                       ---ONBEKEND--- staan. Loopt op de achtergrond (stoppen kan
+                       altijd, verder gaan later ook). Nodig, eenmalig:
+                       - fpcalc.exe (gratis, van Chromaprint): het programma
+                         downloadt dat zelf naar de map "hulp", na jouw ok
+                       Er wordt een AcoustID-sleutel meegeleverd (hulp\acoustid_sleutel.txt),
+                       dus je hoeft niets in te vullen. Werkt hij niet meer ("invalid API
+                       key"), of wil je een eigen sleutel, dan vraag je er gratis een aan op
+                       acoustid.org/new-application. Dat is de "Application key", NIET de
+                       sleutel van "Your account". Zet hem in via Acties > 11. AcoustID-sleutel
+                       instellen; het venster legt stap voor stap uit hoe. Een eigen sleutel
+                       gaat altijd voor.
+                       Alleen de vingerafdruk van het geluid gaat naar AcoustID.
+                       Kopieerbeveiligde (DRM) .wma-bestanden, vooral oude Windows Media
+                       Player-rips, kunnen niet herkend worden: ze worden gemeld en niet
+                       meer geprobeerd. Zoek het album op met 6 en vink 'Ik ben zeker' aan.
+                       Er verandert niets tot je 8 doet: 'Herkende nummers
+                       nakijken'. Daar staat alles vanaf 90% aangevinkt; een
+                       album is altijd een gok en staat uit. Alleen lege velden
+                       worden ingevuld. Ongedaan maken kan.
+  8. Herkende nummers  de lijst nakijken die 7 maakte (zie hierboven).
+  9. Wegschrijven      zet je aanpassingen in de bestanden zelf
+                       Vinkje (standaard uit): ook de voorkant in de
+                       bestanden zetten, alleen waar nog geen afbeelding zit.
+  10. Namen en mappen  Bovenaan kies je waar de nieuwe mappen komen: je muziekmap
+                       of een map daarin (ook een nieuwe, bv. Muziek\Gesorteerd).
+                       Standaard Artiest/Album/CD n/"Nr - Titel" (de map CD n
+                       alleen bij meerdere cd's). Zonder artiest of album komt
+                       het nummer in een map "---ONBEKEND---". Eerst worden de
+                       gegevens in
+                       de bestanden gezet; wat alleen in de oude naam staat
+                       wordt niet weggegooid (dat bestand wordt overgeslagen).
+  11. Een eigen AcoustID-sleutel invoeren of wissen (optioneel, zie 7).
+  Twee of meer nummers geselecteerd = alleen die. Anders de hele lijst
+  (geldt voor 1 tot 10). Via de
+  rechtermuisknop doe je altijd alleen wat je selecteerde.
+
+  Ongedaan maken       draait de laatste actie terug
+  Rechtermuisknop      afspelen, bewerken, terugzetten, online zoeken, map openen
+
+GOED OM TE WETEN
+  - Aan je bestanden verandert niets zonder voorbeeld en bevestiging.
+  - Probeer hernoemen eerst op een KOPIE van enkele albums.
+  - Database, scans en logboek staan in de map "data". Gooi die niet weg,
+    anders kun je niet meer terugdraaien.
+  - Een reservekopie maken = de map "data" kopieren.
+  - Wordt een map of NAS niet gevonden, dan blijven de nummers bewaard.
+
+TAAL
+  Rechtsboven, naast Help, kies je de taal (Nederlands of English). Music Center
+  start dan opnieuw op. Zonder keuze volgt het de taal van Windows; is die niet
+  beschikbaar, dan wordt het Engels.
+
+HELP
+  Rechtsboven staat het menu Help (F1): de volledige handleiding en 'About Music Center'.
+  Daar kan je ook controleren op een nieuwe versie. Music Center kijkt hooguit een keer per
+  dag op GitHub of er een nieuwere is en toont dan enkel een melding; er wordt niets
+  geinstalleerd. Uitzetten kan in hetzelfde menu (Automatisch controleren).
+
+STEUN
+  Music Center is gratis en niets is vergrendeld. Staat er in hulp\donatie.txt een
+  https-link (eerste regel), dan verschijnt in Help en in About een knop
+  'Steun Music Center' voor een vrijwillige gift. Zonder link is er geen knop.
+
+BESTANDEN
+  Alle code staat in de map broncode:
+  music_center.py   het scherm
+  bibliotheek.py    database en inlezen
+  aanpassen.py      alles wat bestanden verandert
+  albums.py         een album als geheel vervolledigen
+  opkuisen.py       foute info, schrijfwijzen, dubbels zoeken
+  vergelijken.py    wanneer zijn twee namen dezelfde (genres kun je daar aanvullen)
+  vensters.py       de voorbeeldvensters
+  opkuisvensters.py de vensters bij het opkuisen
+  online.py         info en hoezen opzoeken
+  herkennen.py      nummers herkennen op geluid (AcoustID)
+  handleiding.py    het Help-menu: About en de handleiding
+  onlinevenster.py  het venster bij het online zoeken
+  bijwerken.py      controle op een nieuwe versie (alleen een melding)
+  taal.py           de taalkeuze; de vertalingen staan in de map broncode\talen
+                    (en.py = Engelse teksten, handleiding_en.py = Engelse handleiding)
+
+LICENTIE
+  Music Center is vrije software onder de GNU General Public License, versie 3
+  of later (zie LICENSE). Je mag het gratis gebruiken, aanpassen en doorgeven, als je
+  de broncode meegeeft. Een aangepaste versie moet de naam van de maker en de
+  verwijzing naar de oorspronkelijke versie behouden en duidelijk zeggen dat ze
+  aangepast is (zie NOTICE.txt). Gebruikte onderdelen en hun licenties staan in
+  THIRD-PARTY-NOTICES.txt. MusicBrainz is gratis voor niet-commercieel gebruik.
+  Hoesafbeeldingen blijven van hun rechthebbenden.

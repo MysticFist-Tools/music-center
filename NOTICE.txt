@@ -1,0 +1,16 @@
+Music Center
+Copyright (C) 2026 MysticFist
+Oorspronkelijke versie: https://github.com/MysticFist-Tools/music-center
+
+Dit programma is vrije software: je mag het gebruiken, aanpassen en doorgeven onder de
+voorwaarden van de GNU General Public License, versie 3, of (naar keuze) een latere versie.
+Zie het bestand LICENSE. Dit programma wordt verspreid in de hoop dat het nuttig is, maar
+zonder enige garantie.
+
+AANVULLENDE VOORWAARDEN (volgens artikel 7, onderdelen b en c, van de GPL versie 3)
+Wie een aangepaste versie van Music Center doorgeeft:
+  1. laat de naam van de oorspronkelijke maker (MysticFist) en de verwijzing naar de
+     oorspronkelijke versie (het adres hierboven) staan in dit bestand en in het venster
+     "About" van het programma, en
+  2. vermeldt duidelijk dat zijn versie aangepast is, zodat niemand ze voor de
+     oorspronkelijke versie aanziet.

@@ -1,0 +1,44 @@
+﻿MUSIC CENTER 1.0   (Nederlands: zie LEESMIJ.txt)
+
+Music Center is a free Windows program to manage, clean up and organise a large music
+collection: read and fix tags, find duplicates, add covers, look up info online, recognise
+tracks by sound, and put everything in a tidy folder structure.
+
+STARTING
+  If you have the version with Python included: double-click MusicCenter.exe. Nothing to install.
+  If you have the version without Python (or the loose files): install Python 3 and
+  double-click "Start Music Center.bat". The first time, the required components are
+  downloaded (a few minutes).
+
+LANGUAGE
+  Top right, next to Help, you choose the language (English or Nederlands). Music Center
+  restarts to apply it. Without a choice it follows the Windows language, otherwise English.
+  More languages (French, German) can be added later: see broncode\talen.
+
+FIRST STEPS
+  File > Add folder      choose the folder with your music (subfolders count)
+  Help > Manual (F1)     the full manual, with a recommended order of the actions
+  Actions                eleven numbered actions in sections: Clean up (1-4), Complete (5-8),
+                         To your files (9-10), Settings (11)
+
+GOOD TO KNOW
+  - Nothing changes in your files without a preview and your confirmation.
+  - Everything is logged: "Undo" reverses the last action.
+  - Deleted tracks and duplicates move to the folders "_Verwijderde nummers" and
+    "_Verwijderde dubbels" (Dutch names) in your music folder; nothing is erased.
+  - Try renaming first on a COPY of a few albums.
+  - Database, scans and log are in the folder "data". Do not throw it away; copy it to
+    make a backup.
+
+ONLINE
+  Looking up albums uses MusicBrainz and the Cover Art Archive; recognising tracks uses
+  AcoustID (Chromaprint). Only search terms or a short sound fingerprint go online, never
+  your music files. Once a day (at most) Music Center checks GitHub for a newer version and
+  only shows a notice; nothing is installed. You can switch that off in the Help menu.
+
+LICENCE
+  Music Center is free software under the GNU General Public License, version 3 or later
+  (see LICENSE). You may use, change and share it for free if you pass on the source code.
+  A modified version must keep the maker's name and the reference to the original version
+  and say clearly that it was modified (see NOTICE.txt). Third-party components and their
+  licences are in THIRD-PARTY-NOTICES.txt.

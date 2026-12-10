@@ -1,0 +1,5 @@
+# Vrijwillige gift voor Music Center.
+# Zet hieronder (op een eigen regel, zonder #) de https-link naar je donatiepagina,
+# bijvoorbeeld van Buy Me a Coffee, Ko-fi of GitHub Sponsors.
+# Zolang er geen link staat, is er geen knop 'Steun Music Center'.
+https://buymeacoffee.com/mysticfisttools
