@@ -16,7 +16,7 @@ from pathlib import Path
 from PySide6.QtCore import (QAbstractTableModel, QItemSelection, QItemSelectionRange,
                             QLibraryInfo, QLocale, QModelIndex, QObject, QProcess,
                             QSettings, Qt, QThread, QTimer, QTranslator, QUrl, Signal)
-from PySide6.QtGui import QAction, QDesktopServices, QKeySequence, QPixmap, QShortcut
+from PySide6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
@@ -1628,6 +1628,15 @@ def main():
                         format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    if sys.platform == "win32":
+        try:   # eigen taakbalkgroep met het eigen icoon, ook als het via python.exe draait
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("MysticFist.MusicCenter")
+        except Exception:
+            pass
+    icoon = PROGRAMMAMAP / "hulp" / "Music-Center.ico"
+    if icoon.exists():
+        app.setWindowIcon(QIcon(str(icoon)))
     # de standaardknoppen van Qt (Ja/Nee, bestandsdialogen) in dezelfde taal als de rest
     QLocale.setDefault(QLocale(taal.taal()))
     qt_vertaling = QTranslator()
