@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.0   (English: see READ-ME.txt)
+﻿MUSIC CENTER 1.0.1   (English: see READ-ME.txt)
 
 STARTEN
   Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te

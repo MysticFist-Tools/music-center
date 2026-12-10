@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.0   (Nederlands: zie LEESMIJ.txt)
+﻿MUSIC CENTER 1.0.1   (Nederlands: zie LEESMIJ.txt)
 
 Music Center is a free Windows program to manage, clean up and organise a large music
 collection: read and fix tags, find duplicates, add covers, look up info online, recognise
