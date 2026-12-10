@@ -30,8 +30,8 @@ jobs:
       - name: Build the version with Python included
         env:
           PYTHONPATH: broncode
-        run: python -m PyInstaller --noconfirm --windowed --name MusicCenter --paths broncode --collect-submodules talen broncode/music_center.py
-
+        run: python -m PyInstaller --noconfirm --windowed --icon hulp/Music-Center.ico --name MusicCenter --paths broncode --collect-submodules talen broncode/music_center.py
+        
       - name: Assemble the folders
         shell: pwsh
         run: |
