@@ -1,0 +1,57 @@
+# Builds the two Windows downloads automatically for every new release:
+#   MusicCenter_Python_Included.zip  (MusicCenter.exe, nothing to install)
+#   MusicCenter_No_Python.zip        (the files + Start Music Center.bat, needs Python 3)
+# The third download (the source code) is made by GitHub itself for every release.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build the version with Python included
+        run: python -m PyInstaller --noconfirm --windowed --name MusicCenter --paths broncode --collect-submodules talen broncode/music_center.py
+
+      - name: Assemble the folders
+        shell: pwsh
+        run: |
+          $mee = "hulp","LICENSE","NOTICE.txt","THIRD-PARTY-NOTICES.txt","LEESMIJ.txt","READ-ME.txt"
+          foreach ($m in $mee) { Copy-Item $m "dist/MusicCenter/" -Recurse }
+          New-Item -ItemType Directory -Force "uit/MusicCenter" | Out-Null
+          $bron = "broncode","hulp","requirements.txt","Start Music Center.bat","LICENSE","NOTICE.txt","THIRD-PARTY-NOTICES.txt","LEESMIJ.txt","READ-ME.txt"
+          foreach ($b in $bron) { Copy-Item $b "uit/MusicCenter/" -Recurse }
+          Compress-Archive -Path "dist/MusicCenter" -DestinationPath "MusicCenter_Python_Included.zip"
+          Compress-Archive -Path "uit/MusicCenter" -DestinationPath "MusicCenter_No_Python.zip"
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            MusicCenter_Python_Included.zip
+            MusicCenter_No_Python.zip
+
+      - name: Keep as artifact (manual run)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicCenter-zips
+          path: MusicCenter_*.zip
