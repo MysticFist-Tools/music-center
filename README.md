@@ -16,8 +16,8 @@ language in the top right, next to Help; by default it follows your Windows lang
 
 On the **Releases** page there are three ways to get Music Center:
 
-1. **MusicCenter-met-Python.zip**: unzip and double-click `MusicCenter.exe`. Python is included, nothing to install. This is the easiest one.
-2. **MusicCenter-zonder-Python.zip**: smaller, but you need [Python 3](https://www.python.org/downloads/). Unzip and double-click `Start Music Center.bat`, which installs the rest.
+1. **MusicCenter_Python_Included.zip**: unzip and double-click `MusicCenter.exe`. Python is included, nothing to install. This is the easiest one.
+2. **MusicCenter_No_Python.zip**: smaller, but you need [Python 3](https://www.python.org/downloads/). Unzip and double-click `Start Music Center.bat`, which installs the rest.
 3. **Source code (zip)**: the loose files, made by GitHub itself. Or copy the repository with `git clone`.
 
 ## Starting with Python (the loose files)
@@ -85,8 +85,8 @@ rechtsboven, naast Help; standaard volgt het de taal van Windows.
 
 Op de pagina **Releases** staan drie manieren om Music Center te krijgen:
 
-1. **MusicCenter-met-Python.zip**: uitpakken en dubbelklikken op `MusicCenter.exe`. Python zit erin, je hoeft niets te installeren. Dit is de makkelijkste.
-2. **MusicCenter-zonder-Python.zip**: kleiner, maar je hebt [Python 3](https://www.python.org/downloads/) nodig. Uitpakken en dubbelklikken op `Start Music Center.bat`, dat installeert de rest.
+1. **MusicCenter_Python_Included.zip**: uitpakken en dubbelklikken op `MusicCenter.exe`. Python zit erin, je hoeft niets te installeren. Dit is de makkelijkste.
+2. **MusicCenter_No_Python.zip**: kleiner, maar je hebt [Python 3](https://www.python.org/downloads/) nodig. Uitpakken en dubbelklikken op `Start Music Center.bat`, dat installeert de rest.
 3. **Source code (zip)**: de losse bestanden, gemaakt door GitHub zelf. Of kopieer de repository met `git clone`.
 
 ## Starten met Python (de losse bestanden)
