@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.0.1   (English: see READ-ME.txt)
+﻿MUSIC CENTER 1.1   (English: see READ-ME.txt)
 
 STARTEN
   Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te
@@ -110,9 +110,13 @@ GOED OM TE WETEN
   - Wordt een map of NAS niet gevonden, dan blijven de nummers bewaard.
 
 TAAL
-  Rechtsboven, naast Help, kies je de taal (Nederlands of English). Music Center
-  start dan opnieuw op. Zonder keuze volgt het de taal van Windows; is die niet
-  beschikbaar, dan wordt het Engels.
+  Rechtsboven, naast Help, kies je de taal. Music Center start dan opnieuw op. Zonder keuze
+  volgt het de taal van Windows; is die niet beschikbaar, dan wordt het Engels. De knop toont
+  alle talen die in de map "talen" staan (nu English, Nederlands en Français).
+  Zelf een taal toevoegen kan zonder te programmeren: kopieer talen\en.json naar bv. talen\es.json,
+  vul "language_name" in en vertaal de teksten rechts. De volledige stappen staan in de README op
+  GitHub (https://github.com/MysticFist-Tools/music-center). Vertaling gemaakt? Stuur ze me gerust
+  door (GitHub Issue of pull request), dan voeg ik ze toe voor iedereen.
 
 HELP
   Rechtsboven staat het menu Help (F1): de volledige handleiding en 'About Music Center'.
@@ -140,8 +144,8 @@ BESTANDEN
   handleiding.py    het Help-menu: About en de handleiding
   onlinevenster.py  het venster bij het online zoeken
   bijwerken.py      controle op een nieuwe versie (alleen een melding)
-  taal.py           de taalkeuze; de vertalingen staan in de map broncode\talen
-                    (en.py = Engelse teksten, handleiding_en.py = Engelse handleiding)
+  taal.py           de taalkeuze; de vertalingen staan in de map talen (naast broncode):
+                    en.json / nl.json = de teksten, manual_en / manual_nl = de handleiding
 
 LICENTIE
   Music Center is vrije software onder de GNU General Public License, versie 3

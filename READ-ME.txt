@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.0.1   (Nederlands: zie LEESMIJ.txt)
+﻿MUSIC CENTER 1.1   (Nederlands: zie LEESMIJ.txt)
 
 Music Center is a free Windows program to manage, clean up and organise a large music
 collection: read and fix tags, find duplicates, add covers, look up info online, recognise
@@ -11,9 +11,13 @@ STARTING
   downloaded (a few minutes).
 
 LANGUAGE
-  Top right, next to Help, you choose the language (English or Nederlands). Music Center
-  restarts to apply it. Without a choice it follows the Windows language, otherwise English.
-  More languages (French, German) can be added later: see broncode\talen.
+  Top right, next to Help, you choose the language. Music Center restarts to apply it.
+  Without a choice it follows the Windows language, otherwise English. The button shows every
+  language found in the folder "talen" (now English, Nederlands and Français).
+  You can add a language yourself, without programming: copy talen\en.json to e.g. talen\es.json,
+  set "language_name" and translate the texts on the right. The full steps are in the README on
+  GitHub (https://github.com/MysticFist-Tools/music-center). Made a translation? Please send it
+  to me (GitHub Issue or pull request) so I can add it for everyone.
 
 FIRST STEPS
   File > Add folder      choose the folder with your music (subfolders count)
