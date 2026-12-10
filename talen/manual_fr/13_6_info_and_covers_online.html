@@ -1,0 +1,61 @@
+<!-- title: 6. Infos et pochettes en ligne -->
+<h1>6. Chercher infos et pochettes en ligne</h1>
+<p><b>À quoi ça sert :</b> chercher les données et pochettes manquantes sur <b>MusicBrainz</b> (une grande base de données
+musicale gratuite) et la <b>Cover Art Archive</b> (les pochettes correspondantes).</p>
+
+<h2>Comment ça marche ?</h2>
+<p>Music Center cherche par <b>album</b> (artiste et nom de l'album), affiche les éditions trouvées et
+place vos morceaux à côté des morceaux de cette édition. Seuls les noms d'artiste et d'album et votre
+adresse de contact sont envoyés en ligne. La première fois, Music Center demande une fois une adresse e-mail ou un
+site web : MusicBrainz l'exige à chaque requête, afin de pouvoir vous joindre en cas de
+problème.</p>
+
+<h2>La fenêtre, album par album</h2>
+<ul>
+<li>À gauche, une liste des éditions trouvées (année, pays, support, nombre de morceaux). À droite, vos
+morceaux à côté de ceux de l'édition. <b>Le jaune sera modifié.</b> Les morceaux non reconnus
+restent tels quels.</li>
+<li>Vous pouvez saisir vous-même un autre terme de recherche si le premier n'est pas bon.</li>
+<li>Par défaut, seuls les <b>champs vides</b> sont remplis (et les majuscules dans les titres). Cochez que
+les données existantes peuvent être remplacées si vous le souhaitez (genre et année compris).</li>
+<li>Vous pouvez cocher ou décocher le recto et le verso de la pochette. Ils arrivent sous les noms <code>folder.jpg</code>
+et <code>back.jpg</code> dans le dossier de l'album. Si d'autre musique s'y trouve aussi, cela ne se fait qu'avec
+<b>10. Noms et dossiers</b>.</li>
+<li>Une case à cocher pour écrire ensuite directement dans les fichiers eux-mêmes.</li>
+</ul>
+
+<h2>Titres comme « Piste 1 » ou « CD1 » : je suis sûr</h2>
+<p>Normalement, Music Center place vos morceaux à côté de ceux de l'édition <b>par titre</b>. Si le titre est
+seulement « Piste 1 », « Piste 2 » ou « CD1 », il n'y a rien à comparer et rien n'est repris.
+Si vous êtes sûr que l'édition choisie est le bon album (vous avez saisi vous-même le nom de l'album en haut et
+ce sont les bons morceaux), cochez <b>Je suis sûr que c'est le bon album</b> :</p>
+<ul>
+<li>Vos morceaux sont associés par <b>numéro de disque et numéro de piste</b> : la piste 3 du disque 1 reçoit le titre
+et l'artiste de la piste 3 du disque 1 de l'édition.</li>
+<li>La pochette est cochée d'office, même si vous aviez déjà une autre pochette.</li>
+<li>Les titres comme « Piste 1 » ou « CD1 », et les champs qui ne disent rien (« artist » comme artiste, « +/- » comme
+artiste d'album), comptent comme <b>vides</b> et sont donc aussi complétés si vous ne laissez compléter que les champs
+vides.</li>
+<li>Regardez d'abord l'aperçu en jaune : il montre ce qui change. Le choix s'applique à un seul
+album et est de nouveau désactivé à l'album suivant.</li>
+</ul>
+<p>Music Center ne devine jamais : si un morceau n'a pas de numéro de piste, ou s'il ne sait pas de quel disque d'une
+édition à plusieurs disques il s'agit, il n'est pas associé.</p>
+
+<h2>Tout automatique</h2>
+<p>Pour de nombreux albums à la fois, il y a le bouton <b>Tout automatique</b>. Il ne reprend une édition
+que s'il est assez sûr :</p>
+<ul>
+<li>le nom de l'album correspond (un nom de série devant, comme « Radio 538: ... », est autorisé),</li>
+<li>au moins 90 % de vos morceaux correspondent par titre, numéro de piste et artiste (une autre
+orthographe de l'artiste est autorisée),</li>
+<li>une pochette déjà présente dans le dossier ou choisie par vous est conservée.</li>
+</ul>
+<p>Ce qui diffère reçoit seulement les données de l'album (pour que l'album reste ensemble) et va sur une
+courte liste : <code>data\na_te_kijken.txt</code>. Pourquoi un album n'a pas fonctionné, c'est indiqué dans
+<code>data\music_center.log</code>. Si vous n'avez que quelques morceaux d'un CD (moins de 40 % et
+moins de 10), il est ignoré, sauf si vous cochez <b>aussi les morceaux isolés</b>. Les gros
+albums passent en premier. Si le service est trop occupé, le programme attend de lui-même. Ce qui a déjà été examiné
+est ignoré la fois suivante.</p>
+<p>Toute la série forme une seule étape : avec <b>Annuler</b>, vous l'annulez en une fois.</p>
+<table width="100%"><tr><td class="tip">💡 <b>Astuce.</b> Avec le clic droit, vous cherchez un seul album. Avec un morceau sélectionné, tout l'album est pris en compte.</td></tr></table>

@@ -1,0 +1,28 @@
+<!-- title: Where is what? -->
+<h1>Where is what?</h1>
+<p>Everything of Music Center is in its own folder (where <b>MusicCenter.exe</b> or
+<b>Start Music Center.bat</b> is):</p>
+<table border="1" cellspacing="0">
+<tr><th align="left">File or folder</th><th align="left">What it is</th></tr>
+<tr><td><code>data\muziek.db</code></td><td>The database: your tracks, your changes, the
+log. <b>This is the most important one.</b></td></tr>
+<tr><td><code>data\hoezen</code></td><td>Covers saved in Music Center itself.</td></tr>
+<tr><td><code>data\instellingen.ini</code></td><td>Settings (window size, volume, patterns, language,
+contact address, AcoustID key, check for new versions).</td></tr>
+<tr><td><code>data\music_center.log</code></td><td>Warnings and errors, handy when there are problems.</td></tr>
+<tr><td><code>data\na_te_kijken.txt</code></td><td>Tracks that deviated during online searching.</td></tr>
+<tr><td><code>hulp</code></td><td>Helper programs (fpcalc), the included
+<code>acoustid_sleutel.txt</code> and optionally <code>donatie.txt</code> (the link for a
+voluntary gift; without a link there is no button).</td></tr>
+<tr><td><code>talen</code></td><td>The language files (<code>en.json</code>, <code>nl.json</code>, ...) and the
+manual per language (<code>manual_en</code>, <code>manual_nl</code>, ...).</td></tr>
+<tr><td><code>broncode</code></td><td>The program code (Python files). Not needed to use it.</td></tr>
+<tr><td><code>.venv</code></td><td>The own Python environment. Do not touch.</td></tr>
+<tr><td><code>LEESMIJ.txt</code></td><td>Short explanation with the main points.</td></tr>
+</table>
+<h2>Making a backup</h2>
+<p>Copy the folder <b>data</b>. That is all you need to be able to carry on (and to be able to
+undo). Do not throw that folder away, otherwise you can no longer reverse anything.</p>
+<h2>Moving to another computer</h2>
+<p>Copy the whole Music Center folder, and leave the music folder in the same place (same
+drive letter or network path). If the path of the music changes, add the folder again.</p>

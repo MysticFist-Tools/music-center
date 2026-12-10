@@ -1,0 +1,28 @@
+<!-- title: Premiers pas -->
+<h1>Premiers pas</h1>
+
+<h2>Démarrer</h2>
+<p>Si vous avez téléchargé la version avec Python inclus, double-cliquez sur <b>MusicCenter.exe</b>. Si vous utilisez les
+fichiers séparés, double-cliquez sur <b>Start Music Center.bat</b>. La première fois, les composants nécessaires
+(PySide6 pour l'écran et le son, tinytag pour lire les données musicales, mutagen pour les écrire) sont téléchargés
+automatiquement. Cela prend quelques minutes et n'est nécessaire qu'une fois. Python 3 doit être installé sur
+l'ordinateur.</p>
+
+<h2>Ajouter votre dossier de musique</h2>
+<ol>
+<li>Ouvrez le menu <b>📁 Fichier</b>, cliquez sur <b>➕ Ajouter un dossier</b> et choisissez le dossier où se trouve votre musique. Les sous-dossiers comptent.</li>
+<li>Music Center lit maintenant tous les fichiers de musique. Vous voyez la progression en bas dans la barre d'état.
+Avec 10 000 morceaux, la première fois prend un moment ; entre-temps, vous pouvez déjà rechercher et écouter.
+Avec <b>✋ Arrêter</b>, vous interrompez la lecture.</li>
+<li>Terminé ? En bas, vous voyez combien il y a de morceaux et leur durée totale.</li>
+</ol>
+<p>Types de fichiers pris en charge : <b>mp3, flac, m4a, ogg, opus, wav, wma, aif et aiff</b>.</p>
+
+<h2>Rescanner plus tard</h2>
+<p><b>📁 Fichier → 🔄 Rescanner</b> (F5) cherche les fichiers nouveaux, modifiés et disparus. Les fichiers qui n'ont pas
+changé sont ignorés, c'est donc rapide. Vos propres modifications dans la base de données sont conservées. Si un dossier ou un NAS
+est temporairement inaccessible, les morceaux de ce dossier restent simplement dans la base de données.</p>
+
+<h2>Retirer un dossier de la base de données</h2>
+<p><b>📁 Fichier → ➖ Retirer le dossier</b> retire un dossier de Music Center. <b>Les fichiers eux-mêmes restent
+là où ils sont.</b> Le journal de ces morceaux disparaît aussi de la base de données.</p>

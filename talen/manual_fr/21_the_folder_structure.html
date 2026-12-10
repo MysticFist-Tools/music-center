@@ -1,0 +1,36 @@
+<!-- title: La structure des dossiers -->
+<h1>La structure des dossiers</h1>
+<p>Music Center part de la structure <b>ARTISTE \ ALBUM \ CD n \ N° - Titre</b> :</p>
+<pre>
+Music
+ ├─ ABBA
+ │   └─ Arrival
+ │       ├─ 01 - When I Kissed The Teacher.mp3
+ │       └─ 02 - Dancing Queen.mp3
+ ├─ Queen
+ │   └─ Greatest Hits
+ │       ├─ CD 1
+ │       │   └─ 01 - Bohemian Rhapsody.mp3
+ │       └─ CD 2
+ │           └─ 01 - Another One Bites The Dust.mp3
+ ├─ Various Artists
+ │   └─ Hitzone 51
+ │       └─ ...
+ ├─ ---ONBEKEND---
+ │   └─ ---ONBEKEND---
+ │       └─ Titre sans artiste ni album.mp3
+ ├─ _Verwijderde dubbels
+ └─ _Verwijderde nummers
+</pre>
+<ul>
+<li>Le dossier <b>CD n</b> n'existe que pour les albums de plus d'un CD.</li>
+<li>S'il n'y a pas de numéro de piste, le fichier s'appelle simplement <code>Titre.mp3</code>.</li>
+<li>Les albums avec beaucoup d'artistes différents sont sous <b>Various Artists</b>. La recherche par
+artiste continue de fonctionner dans Music Center, car l'artiste de chaque morceau est conservé.</li>
+<li>Artiste inconnu ou album inconnu : <b>---ONBEKEND---</b>.</li>
+<li><code>_Verwijderde dubbels</code> et <code>_Verwijderde nummers</code> (néerlandais pour « doublons supprimés » et
+« morceaux supprimés ») : c'est là que va ce que vous mettez de côté. Music Center ne compte pas ces
+dossiers dans votre collection.</li>
+</ul>
+<p>Vous pouvez modifier vous-même la structure dans l'action 10. La structure par défaut est recommandée parce que beaucoup de
+programmes (et votre NAS) s'en accommodent bien.</p>

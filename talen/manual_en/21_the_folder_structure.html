@@ -1,0 +1,36 @@
+<!-- title: The folder structure -->
+<h1>The folder structure</h1>
+<p>Music Center assumes the layout <b>ARTIST \ ALBUM \ CD n \ No - Title</b>:</p>
+<pre>
+Music
+ ├─ ABBA
+ │   └─ Arrival
+ │       ├─ 01 - When I Kissed The Teacher.mp3
+ │       └─ 02 - Dancing Queen.mp3
+ ├─ Queen
+ │   └─ Greatest Hits
+ │       ├─ CD 1
+ │       │   └─ 01 - Bohemian Rhapsody.mp3
+ │       └─ CD 2
+ │           └─ 01 - Another One Bites The Dust.mp3
+ ├─ Various Artists
+ │   └─ Hitzone 51
+ │       └─ ...
+ ├─ ---ONBEKEND---
+ │   └─ ---ONBEKEND---
+ │       └─ Title without artist or album.mp3
+ ├─ _Verwijderde dubbels
+ └─ _Verwijderde nummers
+</pre>
+<ul>
+<li>The folder <b>CD n</b> only exists for albums with more than one CD.</li>
+<li>If there is no track number, the file is simply called <code>Title.mp3</code>.</li>
+<li>Albums with many different artists are under <b>Various Artists</b>. Searching by
+artist keeps working in Music Center, because the artist of every track is kept.</li>
+<li>Unknown artist or unknown album: <b>---ONBEKEND---</b>.</li>
+<li><code>_Verwijderde dubbels</code> and <code>_Verwijderde nummers</code> (Dutch for "deleted duplicates" and
+"deleted tracks"): this is where what you set aside moves to. Music Center does not count those
+folders in your collection.</li>
+</ul>
+<p>You can change the layout yourself in action 10. The default is recommended because many
+programs (and your NAS) cope well with it.</p>

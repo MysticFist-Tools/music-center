@@ -1,0 +1,52 @@
+<!-- title: 10. Names and folders -->
+<h1>10. Names and folders</h1>
+<p><b>What for:</b> renaming files and putting them in folders according to a fixed layout. That way
+everything on your disk is clear, for example:</p>
+<p><code>Music\ABBA\Arrival\01 - When I Kissed The Teacher.mp3</code><br>
+<code>Music\Queen\Greatest Hits\CD 2\05 - Under Pressure.mp3</code></p>
+
+<h2>The default layout</h2>
+<ul>
+<li><b>Folder:</b> <code>{albumartist}/{album}/{cd}</code> — so Artist\Album, and an extra folder
+<b>CD 1</b>, <b>CD 2</b> ... only for albums with more than one CD.</li>
+<li><b>File:</b> <code>{track} - {title}</code>, for example <code>07 - Title.mp3</code>. A
+track without a track number is simply called <code>Title.mp3</code>.</li>
+<li><b>Without artist or album:</b> the track goes into a folder <code>---ONBEKEND---</code>.</li>
+</ul>
+
+<h2>The window</h2>
+<ul>
+<li><b>Rename files</b> and <b>Arrange in folders</b> can be switched on or off separately.</li>
+<li>Choose a pattern from the list or <b>type one yourself</b>. The data goes between { }, the rest
+stays literally. With / you make a subfolder. With the <b>Insert:</b> buttons you put a
+field at the cursor. Available: title, artist, albumartist, album, year, genre,
+track, disc, cd and composer (the Dutch names titel, artiest, albumartiest, jaar, nummer, schijf and componist
+work too).</li>
+<li><b>New folders go in:</b> your music folder, or a folder inside it (also a new one, for example
+<code>Music\Sorted</code>).</li>
+<li>The tick box about <b>'Onbekend'</b> is only needed if your pattern contains a field such as
+{year} or {genre} that is sometimes missing. Otherwise such a track is skipped.</li>
+<li>The table shows <b>Now</b>, <b>Becomes</b> and a <b>Status</b> per track. So you see everything
+beforehand.</li>
+</ul>
+
+<h2>When is a track skipped?</h2>
+<p>A track that cannot be moved safely simply stays where it is, with a reason in the
+status column:</p>
+<ul>
+<li><i>skipped, disc number unknown</i>: the album has several discs but this track has no
+disc number. Give it a disc number with Edit.</li>
+<li><i>skipped, first 'Check albums'</i>: a piece of data is only in the old file name. It is not
+lost: apply action 1 first.</li>
+<li><i>skipped, missing: ...</i>, <i>empty name</i>, <i>path too long</i> (Windows allows at most 255
+characters) and <i>file not found</i>.</li>
+<li><i>already fine</i>: it is already the way it should be.</li>
+</ul>
+<p>Characters that Windows does not allow in a name (such as <code>? : * " &lt; &gt; |</code>) become a
+dash, and if a name already exists, (2) is added. The data is put into the files first; whatever is only in the old
+name is not thrown away.</p>
+
+<h2>What to expect?</h2>
+<p>With a large collection this can take a few minutes. Folders that are left empty are
+cleaned up (never your music folder itself). With <b>Undo</b> everything goes back to where it was.</p>
+<table width="100%"><tr><td class="let-op">⚠ <b>Note.</b> This moves your real files. Try it on a copy of a few albums first and look at the preview.</td></tr></table>

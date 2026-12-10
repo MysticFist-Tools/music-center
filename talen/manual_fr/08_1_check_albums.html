@@ -1,0 +1,36 @@
+<!-- title: 1. Vérifier les albums -->
+<h1>1. Vérifier et compléter les albums</h1>
+<p><b>À quoi ça sert :</b> un album est examiné dans son ensemble, et ce qui manque ou est erroné est
+complété : numéro de disque, numéro de piste, titre, artiste, nom de l'album, artiste de l'album. Cela se fait à partir des
+autres morceaux de l'album et des noms de fichiers et de dossiers.</p>
+
+<h2>Que fait-il exactement ?</h2>
+<ul>
+<li>Un morceau sans numéro de piste reçoit le numéro depuis son nom de fichier
+(<code>07 - Titre.mp3</code>).</li>
+<li>Si le titre contient <code>Artiste - Titre</code> ou <code>01 Titre</code>, l'artiste, le
+numéro et le titre sont séparés. Le numéro de piste ne reste donc jamais dans le titre.</li>
+<li>Deux CD dans un coffret deviennent un seul album avec disque 1 et disque 2. Un (Disc 2) dans le nom de l'album
+est reconnu.</li>
+<li>Un album avec beaucoup d'artistes différents (sans artiste principal) reçoit l'artiste d'album
+<b>Various Artists</b>. Les bandes originales et les compilations sont reconnues. Un artiste d'album
+composé uniquement de symboles (comme <code>+/-</code>) ne compte pas et est remplacé.</li>
+<li>L'album est uniformisé : le même nom d'album et le même artiste d'album sur tous les morceaux.</li>
+</ul>
+
+<h2>La fenêtre</h2>
+<p>Chaque album est une ligne que vous pouvez développer. Le <b>jaune</b> indique des changements (survolez-le pour voir l'ancienne
+valeur). Double-cliquez sur une cellule pour la corriger vous-même, ou faites un clic droit pour appliquer une
+valeur à tout l'album. <b>Cochez les albums</b> que vous voulez modifier.</p>
+<ul>
+<li><b>⚠ sur un album</b> signifie : veuillez vérifier celui-ci (par exemple le même
+numéro de piste deux fois, ou le nom de fichier contredit les tags).</li>
+<li>Le bouton <b>Cocher ceux affichés sans ⚠</b> : tous les albums sûrs d'un coup.</li>
+<li>Case à cocher en bas : <b>Écrire ensuite directement dans les fichiers eux-mêmes</b> (vous obtenez d'abord
+un aperçu, voir 9).</li>
+</ul>
+<table width="100%"><tr><td class="tip">💡 <b>Astuce.</b> Commencez par cette étape. Beaucoup d'autres actions fonctionnent mieux quand les albums sont d'abord en ordre.</td></tr></table>
+<h2>À quoi s'attendre ?</h2>
+<p>C'est la plus grosse étape de nettoyage. Si vos données sont déjà en grande partie correctes, la liste est courte.
+Si elles sont mauvaises, la liste est longue : ne vous découragez pas, regardez-la par parties.
+Après application, les mêmes suggestions ne reviennent pas.</p>

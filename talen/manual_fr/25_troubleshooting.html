@@ -1,0 +1,47 @@
+<!-- title: Dépannage -->
+<h1>Dépannage</h1>
+
+<h3>Les boutons sont grisés.</h3>
+<p>Quelque chose tourne en arrière-plan (analyse ou reconnaissance). Attendez que ce soit terminé ou cliquez sur
+<b>✋ Arrêter</b>.</p>
+
+<h3>« Veuillez d'abord sélectionner un ou plusieurs morceaux. »</h3>
+<p>Vous avez choisi une action via le clic droit, ou Supprimer, sans sélection. Sélectionnez des
+morceaux (Ctrl+A sélectionne tout dans la liste).</p>
+
+<h3>Un morceau est ignoré dans « Noms et dossiers ».</h3>
+<p>Regardez la raison dans la colonne Statut (voir 10. Noms et dossiers). Généralement : le numéro de disque manque
+pour un album à plusieurs disques, ou une donnée ne figure que dans le nom du fichier.</p>
+
+<h3>Mes modifications ne sont pas dans d'autres programmes.</h3>
+<p>Modifier enregistre dans la base de données. Utilisez <b>9. Écrire dans les fichiers</b> pour les mettre aussi dans les
+fichiers.</p>
+
+<h3>Un dossier ou un NAS est inaccessible.</h3>
+<p>Les morceaux restent dans la base de données. Dès que le disque est de retour, cliquez sur Rescanner.</p>
+
+<h3>La reconnaissance donne « AcoustID rejette votre clé API ».</h3>
+<p>Si vous avez saisi vous-même une clé, vous avez probablement collé la mauvaise. Sur la page
+<i>Votre compte</i> d'AcoustID, il y a aussi une clé (<i>clé API</i>), mais c'est votre clé
+<b>personnelle</b> et elle ne fonctionne pas dans Music Center. Il vous faut la <b>clé d'application</b>,
+que vous demandez sur <code>acoustid.org/new-application</code>. Vérifiez-la via
+11. Définir la clé AcoustID (sans espaces).</p>
+<p>Si vous utilisez la clé incluse et que ce message apparaît, elle a probablement été bloquée.
+Demandez alors votre propre clé (chapitre 11) ; elle est toujours prioritaire.</p>
+
+<h3>Reconnaissance : « protégé contre la copie » avec d'anciens fichiers .wma.</h3>
+<p>Ceux-ci sont chiffrés (DRM) et ne peuvent pas être reconnus. Voir le chapitre 7. Cherchez l'album avec 6
+et cochez « Je suis sûr ».</p>
+
+<h3>Reconnaissance : « pas de connexion » ou « cinq échecs de suite ».</h3>
+<p>Vérifiez votre connexion internet et réessayez plus tard. Ce qui était déjà fait reste enregistré.</p>
+
+<h3>Le téléchargement de fpcalc a échoué.</h3>
+<p>Vous pouvez aussi obtenir <code>fpcalc.exe</code> vous-même : <code>github.com/acoustid/chromaprint/releases</code>,
+le fichier zip pour windows-x86_64. Placez <code>fpcalc.exe</code> dans le dossier <code>hulp</code>.</p>
+
+<h3>Je veux annuler quelque chose que j'ai fait il y a longtemps.</h3>
+<p>Annuler annule chaque fois la dernière action. Vous pouvez répéter jusqu'à y arriver.</p>
+
+<h3>Quelque chose s'est mal passé avec un message d'erreur.</h3>
+<p>Les détails se trouvent dans <code>data\music_center.log</code>. Gardez ce fichier si vous cherchez de l'aide.</p>

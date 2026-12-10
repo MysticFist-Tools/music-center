@@ -1,0 +1,29 @@
+<!-- title: 11. AcoustID-sleutel -->
+<h1>11. AcoustID-sleutel instellen</h1>
+<p>Voor actie 7 (nummers herkennen) gebruikt Music Center een <b>sleutel</b> van AcoustID, de
+<b>Application key</b>. Dat is een korte rij letters en cijfers die aan <i>een programma</i> hangt.
+Er wordt er <b>één meegeleverd</b>, dus normaal hoef je hier niets te doen.</p>
+<p>Een eigen sleutel is nodig als de meegeleverde niet meer werkt (je krijgt dan "invalid API key"
+of "AcoustID weigert je API-sleutel"), bijvoorbeeld omdat ze door veel gebruik geblokkeerd werd.
+Een eigen sleutel gaat altijd voor op de meegeleverde. Hem aanvragen is gratis en duurt ongeveer
+twee minuten.</p>
+<h2>Zo krijg je een eigen sleutel</h2>
+<ol>
+<li>Kies <b>Acties &gt; 11. AcoustID-sleutel instellen</b>. Er opent een venster met deze uitleg.
+Klik daarin op <b>Website van AcoustID openen</b>. (Of ga zelf naar
+<code>acoustid.org/new-application</code>, zonder punt achteraan.)</li>
+<li>Meld je aan. AcoustID heeft <i>geen apart wachtwoord</i>: kies <b>Continue with Google</b>, of
+vul je e-mailadres in en klik op de link in de mail die je krijgt. <b>Continue with MusicBrainz</b>
+kan ook, als je daar al een account hebt.</li>
+<li>Je komt op een formulier om <b>je toepassing te registreren</b>. Vul een naam in (bijvoorbeeld
+"Music Center") en een versie (bijvoorbeeld "1.0") en bevestig.</li>
+<li>Je krijgt nu je <b>Application key</b> te zien. Kopieer die, ga terug naar Music Center en plak
+ze in het vak.</li>
+</ol>
+<table width="100%"><tr><td class="let-op">⚠ <b>Let op.</b> Op de pagina "Your account" van AcoustID staat ook een sleutel ("API key"). Dat is een <b>andere</b> sleutel en die werkt in Music Center niet: je krijgt dan "invalid API key". Je hebt de <b>Application key</b> nodig.</td></tr></table>
+<p>Je kan de sleutel altijd wijzigen of wissen (het vak leeg laten en OK). Hij staat bij jou in
+<code>data\instellingen.ini</code>.</p>
+<h2>De meegeleverde sleutel</h2>
+<p>Die staat als eerste regel in het tekstbestand <code>hulp\acoustid_sleutel.txt</code>. Wie nog
+geen eigen sleutel ingevuld heeft, gebruikt die. Het is een <b>Application key</b>, nooit de
+persoonlijke sleutel van een account.</p>

@@ -1,0 +1,61 @@
+<!-- title: 6. Info and covers online -->
+<h1>6. Look up info and covers online</h1>
+<p><b>What for:</b> looking up missing data and covers at <b>MusicBrainz</b> (a large,
+free music database) and the <b>Cover Art Archive</b> (the matching covers).</p>
+
+<h2>How does it work?</h2>
+<p>Music Center searches per <b>album</b> (artist and album name), shows the releases it found and
+puts your tracks next to the tracks of that release. Only artist and album names and your
+contact address go online. The first time, Music Center asks once for an e-mail address or
+website: MusicBrainz requires that with every request, so that they can reach you if something
+goes wrong.</p>
+
+<h2>The window, album by album</h2>
+<ul>
+<li>On the left a list of releases found (year, country, medium, number of tracks). On the right your
+tracks next to those of the release. <b>Yellow will be changed.</b> Tracks that are not recognised
+stay as they are.</li>
+<li>You can type a different search term yourself if the first one is not good.</li>
+<li>By default only <b>empty fields</b> are filled in (and capital letters in titles). Tick that
+existing data may be replaced if you want that (also genre and year).</li>
+<li>You can tick or untick the front and back of the cover. They arrive as <code>folder.jpg</code>
+and <code>back.jpg</code> in the album folder. If other music is in there too, that only happens at
+<b>10. Names and folders</b>.</li>
+<li>A tick box to write straight into the files themselves afterwards.</li>
+</ul>
+
+<h2>Titles like "Track 1" or "CD1": I am sure</h2>
+<p>Normally Music Center puts your tracks next to those of the release <b>by title</b>. If the title is
+only "Track 1", "Track 2" or "CD1", there is nothing to compare and nothing is taken over.
+If you are sure that the chosen release is the right album (you typed the album name at the top yourself and
+they are the right tracks), tick <b>I am sure this is the right album</b>:</p>
+<ul>
+<li>Your tracks are matched by <b>disc number and track number</b>: track 3 of disc 1 gets the title
+and artist of track 3 of disc 1 on the release.</li>
+<li>The cover is ticked straight away, even if you already had a different cover.</li>
+<li>Titles like "Track 1" or "CD1", and fields that say nothing ("artist" as artist, "+/-" as
+album artist), count as <b>empty</b> and are therefore also filled in if you only let empty fields
+be completed.</li>
+<li>First look at the yellow overview: it shows what changes. The choice applies to one
+album and is off again at the next album.</li>
+</ul>
+<p>Music Center never guesses: if a track has no track number, or it does not know which disc of a
+release with several discs it is, it is not matched.</p>
+
+<h2>Everything automatic</h2>
+<p>For many albums at once there is the <b>Everything automatic</b> button. It takes a release over
+only if it is sure enough:</p>
+<ul>
+<li>the album name matches (a series name at the front such as "Radio 538: ..." is allowed),</li>
+<li>at least 90% of your tracks match on title, track number and artist (a different
+spelling of the artist is allowed),</li>
+<li>a cover that is already in the folder or that you chose yourself stays.</li>
+</ul>
+<p>What deviates only gets the album data (so that the album stays together) and goes on a
+short list: <code>data\na_te_kijken.txt</code>. Why an album did not work is in
+<code>data\music_center.log</code>. If you only have a few songs of a CD (less than 40% and
+fewer than 10), it is skipped, unless you tick <b>also single songs</b>. Big
+albums go first. If the service is too busy, the program waits by itself. What has been looked at
+before is skipped next time.</p>
+<p>The whole series forms one step: with <b>Undo</b> you reverse it in one go.</p>
+<table width="100%"><tr><td class="tip">💡 <b>Tip.</b> Via the right mouse button you look up a single album. With one selected track the whole album comes along.</td></tr></table>

@@ -1,0 +1,47 @@
+<!-- title: Troubleshooting -->
+<h1>Troubleshooting</h1>
+
+<h3>The buttons are grey.</h3>
+<p>Something is running in the background (scanning or recognising). Wait until it is done or click
+<b>✋ Stop</b>.</p>
+
+<h3>"Please select one or more tracks first."</h3>
+<p>You chose an action via the right mouse button, or Delete, without a selection. Select
+tracks (Ctrl+A selects everything in the list).</p>
+
+<h3>A track is skipped in "Names and folders".</h3>
+<p>Look at the reason in the status column (see 10. Names and folders). Usually: the disc number is missing
+for an album with several discs, or a piece of data is only in the file name.</p>
+
+<h3>My changes are not in other programs.</h3>
+<p>Editing saves in the database. Use <b>9. Write to files</b> to put them in the
+files too.</p>
+
+<h3>A folder or NAS is not reachable.</h3>
+<p>The tracks stay in the database. As soon as the drive is back, click Rescan.</p>
+
+<h3>Recognising gives "AcoustID rejects your API key".</h3>
+<p>If you entered a key yourself, you probably pasted the wrong one. On AcoustID's
+<i>Your account</i> page there is also a key (<i>API key</i>), but that is your
+<b>personal</b> key and it does not work in Music Center. You need the <b>Application key</b>,
+which you request at <code>acoustid.org/new-application</code>. Check it via
+11. Set AcoustID key (without spaces).</p>
+<p>If you use the included key and this message appears, it has probably been blocked.
+Then request your own key (chapter 11); it always takes priority.</p>
+
+<h3>Recognising: "copy-protected" with old .wma files.</h3>
+<p>Those are encrypted (DRM) and cannot be recognised. See chapter 7. Look the album up with 6
+and tick "I am sure".</p>
+
+<h3>Recognising: "no connection" or "failed five times in a row".</h3>
+<p>Check your internet connection and try again later. What was already done stays saved.</p>
+
+<h3>Downloading fpcalc failed.</h3>
+<p>You can also get <code>fpcalc.exe</code> yourself: <code>github.com/acoustid/chromaprint/releases</code>,
+the zip file for windows-x86_64. Put <code>fpcalc.exe</code> in the <code>hulp</code> folder.</p>
+
+<h3>I want to reverse something I did a long time ago.</h3>
+<p>Undo reverses the last action each time. You can repeat that until you are there.</p>
+
+<h3>Something went wrong with an error message.</h3>
+<p>Details are in <code>data\music_center.log</code>. Keep that file if you look for help.</p>

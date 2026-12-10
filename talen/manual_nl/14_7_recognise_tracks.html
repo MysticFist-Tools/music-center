@@ -1,0 +1,52 @@
+<!-- title: 7. Nummers herkennen -->
+<h1>7. Nummers herkennen op geluid</h1>
+<p><b>Waarvoor:</b> sommige nummers hebben geen bruikbare gegevens: geen artiest, geen titel
+("Track 05", "CD1"), of ze staan in <code>---ONBEKEND---</code>. Daar valt met bestandsnamen niets uit te
+halen. Deze actie <b>luistert</b> naar het nummer, net zoals de app Shazam, en zoekt wat het is.</p>
+
+<h2>Hoe werkt het?</h2>
+<ol>
+<li>Van het nummer wordt een <b>vingerafdruk</b> gemaakt: een korte code die het geluid
+beschrijft (met het kleine programma <b>fpcalc</b>).</li>
+<li>Die code wordt opgezocht bij <b>AcoustID</b>, een vrije dienst die gekoppeld is aan
+MusicBrainz. Het antwoord is artiest, titel en vaak een album.</li>
+<li>Het resultaat komt in een lijst om na te kijken (actie 8). Er verandert niets aan je nummers
+zolang je dat niet goedkeurt.</li>
+</ol>
+<p>Alleen de vingerafdruk gaat online, <b>geen</b> bestandsnaam of tags.</p>
+
+<h2>Welke nummers worden geprobeerd?</h2>
+<p>Alleen nummers waar iets belangrijks ontbreekt: geen artiest, geen echte titel, of een plaats
+in <code>---ONBEKEND---</code>. Nummers die compleet zijn worden overgeslagen. Wat al geprobeerd is,
+wordt niet opnieuw gedaan. Is er een eerdere ronde waarbij niets gevonden werd, dan vraagt Music
+Center of die opnieuw mogen.</p>
+
+<h2>Eenmalig instellen</h2>
+<ul>
+<li><b>fpcalc:</b> de eerste keer vraagt Music Center of het dit gratis programmaatje mag
+downloaden (ongeveer 1,5 MB, van de officiële pagina van Chromaprint op GitHub). Het wordt
+gecontroleerd voor het gebruikt wordt en komt in de map <code>hulp</code>.</li>
+<li><b>API-sleutel:</b> er wordt een sleutel van AcoustID meegeleverd, dus je hoeft niets te
+doen. Wil je liever een eigen sleutel, zie <b>11. AcoustID-sleutel instellen</b>.</li>
+</ul>
+
+<h2>Op de achtergrond</h2>
+<p>Het herkennen loopt op de achtergrond. Je kan intussen zoeken en luisteren, maar niets
+aanpassen. De voortgang staat in de statusbalk. Met <b>✋ Stoppen</b> stop je; een volgende keer
+gaat het verder waar het gebleven was. Reken op ongeveer een seconde of twee per nummer: voor
+400 nummers dus ongeveer tien minuten.</p>
+
+<h2>Wat verwachten?</h2>
+<p>AcoustID kent vooral commerciële uitgaven. Remixen, dj-mixen en eigen opnames worden minder
+vaak herkend. Wat niets oplevert krijgt de status "niets gevonden". Een bestand dat niet gelezen
+kan worden telt als "onleesbaar".</p>
+<h3>Kopieerbeveiligde bestanden</h3>
+<p>Oude <code>.wma</code>-bestanden die in de tijd van Windows Media Player 9 en 10 (rond 2005)
+van cd's zijn geript, staan vaak <b>kopieerbeveiligd (DRM)</b>. Niemand kan het geluid van zo'n
+bestand lezen zonder de licentie, dus ook Music Center niet. Ze worden gemeld als
+"kopieerbeveiligd", niet opnieuw geprobeerd en gaan ook niet naar AcoustID.</p>
+<p>Je kan ze wel verder ordenen: zoek het album op met <b>6. Info en hoezen online zoeken</b> en vink
+<b>Ik ben zeker</b> aan, dan komen titels en artiesten op tracknummer binnen. Laat het vinkje
+<i>Na het sluiten ook in de bestanden zelf schrijven</i> bij zulke bestanden uit. Music Center
+verbreekt de beveiliging niet: de nette oplossing is de cd opnieuw rippen zonder
+kopieerbeveiliging.</p>

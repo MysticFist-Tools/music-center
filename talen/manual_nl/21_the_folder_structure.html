@@ -1,0 +1,35 @@
+<!-- title: De mappenstructuur -->
+<h1>De mappenstructuur</h1>
+<p>Music Center gaat uit van de indeling <b>ARTIEST \ ALBUM \ CD n \ Nr - Titel</b>:</p>
+<pre>
+Muziek
+ ├─ ABBA
+ │   └─ Arrival
+ │       ├─ 01 - When I Kissed The Teacher.mp3
+ │       └─ 02 - Dancing Queen.mp3
+ ├─ Queen
+ │   └─ Greatest Hits
+ │       ├─ CD 1
+ │       │   └─ 01 - Bohemian Rhapsody.mp3
+ │       └─ CD 2
+ │           └─ 01 - Another One Bites The Dust.mp3
+ ├─ Various Artists
+ │   └─ Hitzone 51
+ │       └─ ...
+ ├─ ---ONBEKEND---
+ │   └─ ---ONBEKEND---
+ │       └─ Titel zonder artiest of album.mp3
+ ├─ _Verwijderde dubbels
+ └─ _Verwijderde nummers
+</pre>
+<ul>
+<li>De map <b>CD n</b> bestaat alleen bij albums met meer dan één cd.</li>
+<li>Staat er geen tracknummer, dan heet het bestand gewoon <code>Titel.mp3</code>.</li>
+<li>Albums met veel verschillende artiesten staan onder <b>Various Artists</b>. Zoeken op
+artiest blijft in Music Center werken, want de artiest van elk nummer blijft bewaard.</li>
+<li>Onbekende artiest of onbekend album: <b>---ONBEKEND---</b>.</li>
+<li><code>_Verwijderde dubbels</code> en <code>_Verwijderde nummers</code>: hier verhuist wat je
+opzij zet. Die mappen zelf telt Music Center niet mee in je collectie.</li>
+</ul>
+<p>Je kan de indeling zelf aanpassen in actie 10. De standaard is een aanrader omdat veel
+programma's (en je NAS) er goed mee overweg kunnen.</p>

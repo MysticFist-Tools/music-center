@@ -1,0 +1,52 @@
+<!-- title: 7. Recognise tracks -->
+<h1>7. Recognise tracks by sound</h1>
+<p><b>What for:</b> some tracks have no usable data: no artist, no title
+("Track 05", "CD1"), or they are in <code>---ONBEKEND---</code>. File names give nothing to go on there. This
+action <b>listens</b> to the track, just like the Shazam app, and finds out what it is.</p>
+
+<h2>How does it work?</h2>
+<ol>
+<li>A <b>fingerprint</b> is made of the track: a short code that describes the sound
+(with the small program <b>fpcalc</b>).</li>
+<li>That code is looked up at <b>AcoustID</b>, a free service linked to
+MusicBrainz. The answer is artist, title and often an album.</li>
+<li>The result goes into a list to check (action 8). Nothing changes in your tracks
+until you approve it.</li>
+</ol>
+<p>Only the fingerprint goes online, <b>not</b> a file name or tags.</p>
+
+<h2>Which tracks are tried?</h2>
+<p>Only tracks where something important is missing: no artist, no real title, or a place
+in <code>---ONBEKEND---</code>. Tracks that are complete are skipped. What has already been tried
+is not done again. If there was an earlier round in which nothing was found, Music
+Center asks whether those may be tried again.</p>
+
+<h2>One-time setup</h2>
+<ul>
+<li><b>fpcalc:</b> the first time, Music Center asks whether it may download this free little program
+(about 1.5 MB, from the official Chromaprint page on GitHub). It is
+checked before it is used and goes into the <code>hulp</code> folder.</li>
+<li><b>API key:</b> a key from AcoustID is included, so you do not have to do anything.
+If you prefer your own key, see <b>11. Set AcoustID key</b>.</li>
+</ul>
+
+<h2>In the background</h2>
+<p>Recognising runs in the background. Meanwhile you can search and listen, but not change
+anything. The progress is in the status bar. With <b>✋ Stop</b> you stop; next time
+it continues where it left off. Count on about a second or two per track: for
+400 tracks that is about ten minutes.</p>
+
+<h2>What to expect?</h2>
+<p>AcoustID mainly knows commercial releases. Remixes, DJ mixes and your own recordings are recognised
+less often. What yields nothing gets the status "nothing found". A file that cannot be read
+counts as "unreadable".</p>
+<h3>Copy-protected files</h3>
+<p>Old <code>.wma</code> files that were ripped from CDs in the days of Windows Media Player 9 and 10 (around 2005)
+are often <b>copy-protected (DRM)</b>. Nobody can read the sound of such a
+file without the licence, so Music Center cannot either. They are reported as
+"copy-protected", not tried again and do not go to AcoustID.</p>
+<p>You can still organise them: look the album up with <b>6. Look up info and covers online</b> and tick
+<b>I am sure</b>, then titles and artists come in by track number. Leave the tick box
+<i>After closing, also write into the files themselves</i> off for such files. Music Center
+does not break the protection: the proper solution is to rip the CD again without
+copy protection.</p>

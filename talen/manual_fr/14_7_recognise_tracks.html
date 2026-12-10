@@ -1,0 +1,52 @@
+<!-- title: 7. Reconnaître les morceaux -->
+<h1>7. Reconnaître les morceaux au son</h1>
+<p><b>À quoi ça sert :</b> certains morceaux n'ont pas de données utilisables : pas d'artiste, pas de titre
+(« Piste 05 », « CD1 »), ou ils sont dans <code>---ONBEKEND---</code>. Les noms de fichiers n'apportent là rien. Cette
+action <b>écoute</b> le morceau, tout comme l'application Shazam, et trouve de quoi il s'agit.</p>
+
+<h2>Comment ça marche ?</h2>
+<ol>
+<li>Une <b>empreinte</b> du morceau est créée : un court code qui décrit le son
+(avec le petit programme <b>fpcalc</b>).</li>
+<li>Ce code est cherché chez <b>AcoustID</b>, un service gratuit lié à
+MusicBrainz. La réponse est l'artiste, le titre et souvent un album.</li>
+<li>Le résultat va dans une liste à vérifier (action 8). Rien ne change dans vos morceaux
+tant que vous ne l'approuvez pas.</li>
+</ol>
+<p>Seule l'empreinte est envoyée en ligne, <b>pas</b> un nom de fichier ni des tags.</p>
+
+<h2>Quels morceaux sont essayés ?</h2>
+<p>Uniquement les morceaux où il manque quelque chose d'important : pas d'artiste, pas de vrai titre, ou une place
+dans <code>---ONBEKEND---</code>. Les morceaux complets sont ignorés. Ce qui a déjà été essayé
+n'est pas refait. S'il y a eu un tour précédent où rien n'a été trouvé, Music
+Center demande si ceux-ci peuvent être réessayés.</p>
+
+<h2>Configuration unique</h2>
+<ul>
+<li><b>fpcalc :</b> la première fois, Music Center demande s'il peut télécharger ce petit programme gratuit
+(environ 1,5 Mo, depuis la page officielle de Chromaprint sur GitHub). Il est
+vérifié avant d'être utilisé et est placé dans le dossier <code>hulp</code>.</li>
+<li><b>Clé API :</b> une clé d'AcoustID est incluse, vous n'avez donc rien à faire.
+Si vous préférez votre propre clé, voir <b>11. Définir la clé AcoustID</b>.</li>
+</ul>
+
+<h2>En arrière-plan</h2>
+<p>La reconnaissance tourne en arrière-plan. Entre-temps, vous pouvez rechercher et écouter, mais rien modifier.
+La progression est dans la barre d'état. Avec <b>✋ Arrêter</b>, vous arrêtez ; la fois suivante,
+cela reprend là où ça s'était arrêté. Comptez environ une à deux secondes par morceau : pour
+400 morceaux, cela fait environ dix minutes.</p>
+
+<h2>À quoi s'attendre ?</h2>
+<p>AcoustID connaît surtout les sorties commerciales. Les remixes, les mixes de DJ et vos propres enregistrements sont reconnus
+moins souvent. Ce qui ne donne rien reçoit le statut « rien trouvé ». Un fichier qui ne peut pas être lu
+compte comme « illisible ».</p>
+<h3>Fichiers protégés contre la copie</h3>
+<p>Les anciens fichiers <code>.wma</code> qui ont été extraits de CD à l'époque de Windows Media Player 9 et 10 (vers 2005)
+sont souvent <b>protégés contre la copie (DRM)</b>. Personne ne peut lire le son d'un tel
+fichier sans la licence, Music Center non plus. Ils sont signalés comme
+« protégés contre la copie », ne sont pas réessayés et ne vont pas vers AcoustID.</p>
+<p>Vous pouvez quand même les organiser : cherchez l'album avec <b>6. Chercher infos et pochettes en ligne</b> et cochez
+<b>Je suis sûr</b>, alors titres et artistes arrivent par numéro de piste. Laissez la case à cocher
+<i>À la fermeture, écrire aussi dans les fichiers eux-mêmes</i> décochée pour de tels fichiers. Music Center
+ne casse pas la protection : la vraie solution est d'extraire à nouveau le CD sans
+protection contre la copie.</p>

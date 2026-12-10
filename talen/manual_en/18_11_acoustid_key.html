@@ -1,0 +1,29 @@
+<!-- title: 11. AcoustID key -->
+<h1>11. Set AcoustID key</h1>
+<p>For action 7 (recognising tracks) Music Center uses a <b>key</b> from AcoustID, the
+<b>Application key</b>. That is a short string of letters and digits that belongs to <i>a program</i>.
+<b>One is included</b>, so normally you do not need to do anything here.</p>
+<p>You need your own key if the included one no longer works (you then get "invalid API key"
+or "AcoustID rejects your API key"), for example because it was blocked due to heavy use.
+Your own key always takes priority over the included one. Requesting it is free and takes about
+two minutes.</p>
+<h2>How to get your own key</h2>
+<ol>
+<li>Choose <b>Actions &gt; 11. Set AcoustID key</b>. A window with this explanation opens.
+Click <b>Open the AcoustID website</b> in it. (Or go yourself to
+<code>acoustid.org/new-application</code>, without a full stop at the end.)</li>
+<li>Sign in. AcoustID has <i>no separate password</i>: choose <b>Continue with Google</b>, or
+enter your e-mail address and click the link in the mail you receive. <b>Continue with MusicBrainz</b>
+also works, if you already have an account there.</li>
+<li>You arrive at a form to <b>register your application</b>. Enter a name (for example
+"Music Center") and a version (for example "1.0") and confirm.</li>
+<li>You now see your <b>Application key</b>. Copy it, go back to Music Center and paste
+it in the box.</li>
+</ol>
+<table width="100%"><tr><td class="let-op">⚠ <b>Note.</b> On the "Your account" page of AcoustID there is also a key ("API key"). That is a <b>different</b> key and it does not work in Music Center: you then get "invalid API key". You need the <b>Application key</b>.</td></tr></table>
+<p>You can always change or delete the key (leave the box empty and OK). It is stored on your computer in
+<code>data\instellingen.ini</code>.</p>
+<h2>The included key</h2>
+<p>That is the first line of the text file <code>hulp\acoustid_sleutel.txt</code>. Whoever has not yet
+entered their own key uses that one. It is an <b>Application key</b>, never the
+personal key of an account.</p>

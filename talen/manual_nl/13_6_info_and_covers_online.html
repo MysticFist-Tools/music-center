@@ -1,0 +1,61 @@
+<!-- title: 6. Info en hoezen online -->
+<h1>6. Info en hoezen online zoeken</h1>
+<p><b>Waarvoor:</b> ontbrekende gegevens en hoezen opzoeken bij <b>MusicBrainz</b> (een grote,
+vrije muziekdatabase) en het <b>Cover Art Archive</b> (de bijhorende hoezen).</p>
+
+<h2>Hoe werkt het?</h2>
+<p>Music Center zoekt per <b>album</b> (artiest en albumnaam), toont de gevonden uitgaven en
+legt jouw nummers naast de nummers van die uitgave. Alleen artiest- en albumnamen en je
+contactadres gaan online. De eerste keer vraagt Music Center eenmalig om een e-mailadres of
+website: MusicBrainz eist dat bij elke aanvraag, zodat ze je kunnen bereiken als er iets
+misloopt.</p>
+
+<h2>Het venster, album per album</h2>
+<ul>
+<li>Links een lijst met gevonden uitgaven (jaar, land, drager, aantal nummers). Rechts jouw
+nummers naast die van de uitgave. <b>Geel wordt aangepast.</b> Nummers die niet herkend worden
+blijven zoals ze zijn.</li>
+<li>Je kan zelf een andere zoekterm intikken als de eerste niet goed is.</li>
+<li>Standaard worden alleen <b>lege vakjes</b> aangevuld (en hoofdletters in titels). Vink aan dat
+bestaande gegevens vervangen mogen worden als je dat wilt (ook genre en jaar).</li>
+<li>Voor- en achterkant van de hoes kan je aan- of uitvinken. Ze komen als <code>folder.jpg</code>
+en <code>back.jpg</code> in de albummap. Staat daar ook andere muziek, dan gebeurt dat pas bij
+<b>10. Namen en mappen</b>.</li>
+<li>Vinkje om daarna meteen in de bestanden zelf te schrijven.</li>
+</ul>
+
+<h2>Titels als "Track 1" of "CD1": Ik ben zeker</h2>
+<p>Normaal legt Music Center jouw nummers naast die van de uitgave <b>op titel</b>. Staat er als titel
+alleen "Track 1", "Track 2" of "CD1", dan valt er niets te vergelijken en wordt niets overgenomen.
+Weet je zeker dat de gekozen uitgave het goede album is (je vulde bovenaan zelf de albumnaam in en
+het zijn de juiste nummers), vink dan <b>Ik ben zeker dat dit het juiste album is</b> aan:</p>
+<ul>
+<li>Je nummers worden gekoppeld op <b>cd-nummer en tracknummer</b>: nummer 3 van cd 1 krijgt de titel
+en artiest van nummer 3 van cd 1 op de uitgave.</li>
+<li>De hoes wordt meteen aangevinkt, ook als je al een andere hoes had.</li>
+<li>Titels als "Track 1" of "CD1", en velden die niets zeggen ("artist" als artiest, "+/-" als
+albumartiest), tellen als <b>leeg</b> en worden dus ook ingevuld als je enkel lege vakjes laat
+aanvullen.</li>
+<li>Bekijk eerst het geel gekleurde overzicht: dat toont wat er verandert. De keuze geldt voor één
+album en staat bij het volgende album weer uit.</li>
+</ul>
+<p>Music Center raadt nooit: heeft een nummer geen tracknummer, of weet het niet welke cd van een
+uitgave met meerdere cd's het is, dan wordt het niet gekoppeld.</p>
+
+<h2>Alles automatisch</h2>
+<p>Voor veel albums tegelijk bestaat de knop <b>Alles automatisch</b>. Die neemt een uitgave
+alleen over als ze zeker genoeg is:</p>
+<ul>
+<li>de albumnaam klopt (een reeksnaam vooraan zoals "Radio 538: ..." mag),</li>
+<li>minstens 90% van je nummers klopt op titel, tracknummer en artiest (een andere
+schrijfwijze van de artiest mag),</li>
+<li>een hoes die al in de map staat of die je zelf koos blijft.</li>
+</ul>
+<p>Wat afwijkt krijgt alleen de albumgegevens (zodat het album samen blijft) en komt in een
+lijstje: <code>data\na_te_kijken.txt</code>. Waarom een album niet lukte, staat in
+<code>data\music_center.log</code>. Heb je maar een paar liedjes van een cd (minder dan 40% en
+minder dan 10), dan wordt die overgeslagen, tenzij je <b>ook losse liedjes</b> aanvinkt. Grote
+albums gaan eerst. Is de dienst te druk, dan wacht het programma vanzelf. Wat al eerder bekeken
+is, wordt een volgende keer overgeslagen.</p>
+<p>De hele reeks vormt één stap: met <b>Ongedaan maken</b> draai je ze in één keer terug.</p>
+<table width="100%"><tr><td class="tip">💡 <b>Tip.</b> Via de rechtermuisknop zoek je één album op. Bij één geselecteerd nummer gaat het hele album mee.</td></tr></table>

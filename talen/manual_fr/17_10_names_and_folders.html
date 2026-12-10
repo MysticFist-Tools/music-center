@@ -1,0 +1,52 @@
+<!-- title: 10. Noms et dossiers -->
+<h1>10. Noms et dossiers</h1>
+<p><b>À quoi ça sert :</b> renommer les fichiers et les ranger dans des dossiers selon une structure fixe. Ainsi,
+tout est clair sur votre disque, par exemple :</p>
+<p><code>Music\ABBA\Arrival\01 - When I Kissed The Teacher.mp3</code><br>
+<code>Music\Queen\Greatest Hits\CD 2\05 - Under Pressure.mp3</code></p>
+
+<h2>La structure par défaut</h2>
+<ul>
+<li><b>Dossier :</b> <code>{albumartist}/{album}/{cd}</code> — donc Artiste\Album, et un dossier supplémentaire
+<b>CD 1</b>, <b>CD 2</b> ... uniquement pour les albums de plus d'un CD.</li>
+<li><b>Fichier :</b> <code>{track} - {title}</code>, par exemple <code>07 - Titre.mp3</code>. Un
+morceau sans numéro de piste s'appelle simplement <code>Titre.mp3</code>.</li>
+<li><b>Sans artiste ni album :</b> le morceau va dans un dossier <code>---ONBEKEND---</code>.</li>
+</ul>
+
+<h2>La fenêtre</h2>
+<ul>
+<li><b>Renommer les fichiers</b> et <b>Ranger dans des dossiers</b> peuvent être activés ou désactivés séparément.</li>
+<li>Choisissez un modèle dans la liste ou <b>saisissez-en un vous-même</b>. La donnée se place entre { }, le reste
+reste tel quel. Avec / vous créez un sous-dossier. Avec les boutons <b>Insérer :</b>, vous placez un
+champ à l'endroit du curseur. Disponibles : title, artist, albumartist, album, year, genre,
+track, disc, cd et composer (les noms néerlandais titel, artiest, albumartiest, jaar, nummer, schijf et componist
+fonctionnent aussi).</li>
+<li><b>Les nouveaux dossiers vont dans :</b> votre dossier de musique, ou un dossier à l'intérieur (aussi un nouveau, par exemple
+<code>Music\Sorted</code>).</li>
+<li>La case à cocher à propos de <b>« Onbekend »</b> n'est nécessaire que si votre modèle contient un champ comme
+{year} ou {genre} qui manque parfois. Sinon, un tel morceau est ignoré.</li>
+<li>Le tableau montre <b>Maintenant</b>, <b>Devient</b> et un <b>Statut</b> par morceau. Vous voyez donc tout
+à l'avance.</li>
+</ul>
+
+<h2>Quand un morceau est-il ignoré ?</h2>
+<p>Un morceau qui ne peut pas être déplacé en toute sécurité reste simplement où il est, avec une raison dans la
+colonne Statut :</p>
+<ul>
+<li><i>ignoré, numéro de disque inconnu</i> : l'album a plusieurs disques mais ce morceau n'a pas de
+numéro de disque. Donnez-lui un numéro de disque avec Modifier.</li>
+<li><i>ignoré, utilisez d'abord « Vérifier les albums »</i> : une donnée n'est que dans l'ancien nom de fichier. Elle n'est pas
+perdue : appliquez d'abord l'action 1.</li>
+<li><i>ignoré, manquant : ...</i>, <i>nom vide</i>, <i>chemin trop long</i> (Windows autorise au maximum 255
+caractères) et <i>fichier introuvable</i>.</li>
+<li><i>déjà correct</i> : c'est déjà comme cela doit être.</li>
+</ul>
+<p>Les caractères que Windows n'autorise pas dans un nom (comme <code>? : * " &lt; &gt; |</code>) deviennent un
+tiret, et si un nom existe déjà, (2) est ajouté. Les données sont d'abord placées dans les fichiers ; ce qui n'est que dans l'ancien
+nom n'est pas jeté.</p>
+
+<h2>À quoi s'attendre ?</h2>
+<p>Avec une grande collection, cela peut prendre quelques minutes. Les dossiers qui restent vides sont
+nettoyés (jamais votre dossier de musique lui-même). Avec <b>Annuler</b>, tout retourne là où c'était.</p>
+<table width="100%"><tr><td class="let-op">⚠ <b>Attention.</b> Cela déplace vos vrais fichiers. Essayez d'abord sur une copie de quelques albums et regardez l'aperçu.</td></tr></table>

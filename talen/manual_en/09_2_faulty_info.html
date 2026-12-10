@@ -1,0 +1,14 @@
+<!-- title: 2. Faulty info -->
+<h1>2. Find faulty info</h1>
+<p><b>What for:</b> finding and repairing small, obvious mistakes in the data.</p>
+<table border="1" cellspacing="0">
+<tr><th align="left">Kind</th><th align="left">Example</th></tr>
+<tr><td>Wrong year</td><td>a year that is not a valid year (a date, a typo) is repaired where that is obvious</td></tr>
+<tr><td>Strange characters</td><td><code>&amp;amp;</code>, underscores and double spaces in titles and albums</td></tr>
+<tr><td>Number before the title</td><td>"01 Title" becomes "Title" with track number 1</td></tr>
+<tr><td>Artist is in the title</td><td>no artist filled in and title "Artist - Title"</td></tr>
+</table>
+<h2>The window</h2>
+<p>Every line is one suggestion, with "Now" and "Becomes". <b>Ticked</b> = fairly sure. Better check
+the rest. You can filter by kind. Only the fields under "Becomes" change; everything else
+stays as it was.</p>
