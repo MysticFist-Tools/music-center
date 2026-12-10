@@ -778,8 +778,8 @@ CATALOGUS = {
         'add (+{0} kB)',
     '7 december 2026':
         '7 December 2026',
-    '9 december 2026':
-        '9 December 2026',
+    '10 december 2026':
+        '10 December 2026',
     'tracknummer':
         'track number',
     'cd-nummer':
