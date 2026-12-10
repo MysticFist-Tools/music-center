@@ -40,7 +40,7 @@ from vensters import NaamVenster, TagVenster, voortgangsvenster
 import taal
 from taal import tr
 
-VERSIE = "1.0"
+VERSIE = "1.0.1"
 if getattr(sys, "frozen", False):          # de versie met Python erin (MusicCenter.exe)
     PROGRAMMAMAP = Path(sys.executable).resolve().parent
 else:                                       # de map boven 'broncode'

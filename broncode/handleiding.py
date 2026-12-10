@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QLineEdit, QListWid
 
 GEMAAKT_DOOR = "MysticFist"
 EERSTE_VERSIE = "7 december 2026"
-VERSIEDATUM = "9 december 2026"
+VERSIEDATUM = "10 december 2026"
 
 STIJL = """
 h1 { font-size: 20pt; margin-bottom: 4px; }
