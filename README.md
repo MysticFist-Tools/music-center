@@ -2,6 +2,8 @@
 
 *[Nederlandse versie hieronder](#nederlands)*
 
+**[⬇ Download the latest version](https://github.com/MysticFist-Tools/music-center/releases/latest)** (Windows, no installation needed)
+
 A free Windows program to clean up and organise your music library: check tags, repair titles and
 artists, find duplicates, add covers, look up info online, recognise tracks by sound, and put
 everything in a tidy folder structure (`ARTIST \ ALBUM \ CD n \ Track - Title`).
@@ -14,7 +16,7 @@ language in the top right, next to Help; by default it follows your Windows lang
 
 ## Download
 
-On the **Releases** page there are three ways to get Music Center:
+On the [**Releases** page](https://github.com/MysticFist-Tools/music-center/releases/latest) there are three ways to get Music Center:
 
 1. **MusicCenter_Python_Included.zip**: unzip and double-click `MusicCenter.exe`. Python is included, nothing to install. This is the easiest one.
 2. **MusicCenter_No_Python.zip**: smaller, but you need [Python 3](https://www.python.org/downloads/). Unzip and double-click `Start Music Center.bat`, which installs the rest.
@@ -71,6 +73,8 @@ Copyright (C) 2026 MysticFist
 
 # Nederlands
 
+**[⬇ Download de nieuwste versie](https://github.com/MysticFist-Tools/music-center/releases/latest)** (Windows, geen installatie nodig)
+
 Een gratis programma voor Windows om je muziekbibliotheek op te kuisen en netjes te ordenen:
 tags nakijken, titels en artiesten herstellen, dubbels vinden, hoezen toevoegen en alles in
 een mappenstructuur zetten (`ARTIEST \ ALBUM \ CD n \ Nummer - Titel`).
@@ -83,7 +87,7 @@ rechtsboven, naast Help; standaard volgt het de taal van Windows.
 
 ## Downloaden
 
-Op de pagina **Releases** staan drie manieren om Music Center te krijgen:
+Op de [pagina **Releases**](https://github.com/MysticFist-Tools/music-center/releases/latest) staan drie manieren om Music Center te krijgen:
 
 1. **MusicCenter_Python_Included.zip**: uitpakken en dubbelklikken op `MusicCenter.exe`. Python zit erin, je hoeft niets te installeren. Dit is de makkelijkste.
 2. **MusicCenter_No_Python.zip**: kleiner, maar je hebt [Python 3](https://www.python.org/downloads/) nodig. Uitpakken en dubbelklikken op `Start Music Center.bat`, dat installeert de rest.
