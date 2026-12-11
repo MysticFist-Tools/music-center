@@ -10,6 +10,7 @@ van dezelfde makers als AcoustID). Het programma downloadt het zelf (met jouw to
 naar de map 'hulp'; het bestand wordt gecontroleerd voor het gebruikt wordt.
 """
 
+import difflib
 import hashlib
 import http.client
 import io
@@ -26,7 +27,8 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from vergelijken import GEEN_ECHTE_TITEL, ONBEKEND, ingevuld, is_rommel, sleutel
+from vergelijken import (GEEN_ECHTE_TITEL, ONBEKEND, VERZAMEL_SLEUTEL, herstel_tekst, ingevuld, is_rommel, sleutel,
+                         zoektekst)
 from taal import tr
 
 ACOUSTID = "https://api.acoustid.org/v2/lookup"
@@ -217,21 +219,100 @@ def _album(opnamen):
     return ""
 
 
-def kies(treffers):
-    """Het beste nummer uit het antwoord: {score, titel, artiest, album, id} of None."""
-    beste = None
+def opnamen_uit(treffers):
+    """Alle bruikbare opnamen uit het antwoord, de beste eerst.
+
+    Bij dezelfde score komt de opname die op de meeste uitgaven staat eerst: dat is meestal
+    het origineel, en niet een cover of een opname die er per vergissing aan hangt.
+    """
+    uit, gezien = [], set()
     for treffer in treffers:
         score = float(treffer.get("score") or 0)
+        if score < MINSTENS:
+            continue
         for opname in treffer.get("recordings") or []:
             titel, artiest = (opname.get("title") or "").strip(), _artiesten(opname.get("artists"))
-            if not titel or not artiest:
+            # MusicBrainz zet soms '[unknown]' als artiest: daar heb je niets aan
+            if not ingevuld(titel) or is_rommel("artiest", artiest):
                 continue
-            kandidaat = {"score": score, "titel": titel, "artiest": artiest,
-                         "album": _album(opname), "id": opname.get("id") or ""}
-            if beste is None or score > beste["score"]:
-                beste = kandidaat
-            break  # de eerste opname van een treffer is de meest gebruikte
-    return beste if beste and beste["score"] >= MINSTENS else None
+            k = (sleutel("artiest", artiest), sleutel("titel", titel))
+            if k in gezien:
+                continue
+            gezien.add(k)
+            uit.append({"score": score, "titel": titel, "artiest": artiest,
+                        "album": _album(opname), "id": opname.get("id") or "",
+                        "uitgaven": len(opname.get("releasegroups") or [])})
+    uit.sort(key=lambda o: (-round(o["score"], 2), -o["uitgaven"]))
+    return uit[:25]
+
+
+def kies(treffers):
+    """Het beste nummer uit het antwoord: {score, titel, artiest, album, id, opnamen} of None."""
+    opnamen = opnamen_uit(treffers)
+    if not opnamen:
+        return None
+    beste = dict(opnamen[0])
+    beste["opnamen"] = [{"titel": o["titel"], "artiest": o["artiest"], "album": o["album"]}
+                        for o in opnamen]
+    return beste
+
+
+# =====================================================================
+#  Is dat hetzelfde? (zonder op versies, 'feat.' of afgekapte titels te vallen)
+# =====================================================================
+
+_HAAKJES = re.compile(r"[\(\[][^\)\]]*(?:[\)\]]|$)")
+_SAMEN = re.compile(r"\s+(?:feat\.?|ft\.?|featuring|vs\.?|versus|with|met|and|en|et|x)\s+|\s*[&,+/]\s*",
+                    re.IGNORECASE)
+
+
+def _woorden(tekst):
+    tekst = zoektekst(herstel_tekst(_HAAKJES.sub(" ", tekst or "")))
+    tekst = re.split(r"\s+(?:feat\.?|ft\.?|featuring)\s+", tekst)[0]
+    return re.findall(r"[a-z0-9]+", tekst)
+
+
+def zelfde_titel(a, b):
+    """'Stop Thinking (Acoustic Versio' en 'Stop Thinking' zijn dezelfde titel."""
+    if not a or not b:
+        return False
+    if sleutel("titel", a) == sleutel("titel", b):
+        return True
+    wa, wb = _woorden(a), _woorden(b)
+    if not wa or not wb:
+        return False
+    if wa == wb:
+        return True
+    kort, lang = sorted((wa, wb), key=len)
+    if len(kort) < 2:  # 'Hey' en 'Hey Jude' zijn niet hetzelfde
+        return False
+    if kort == lang[:len(kort)]:
+        return True
+    # afgekapt midden in een woord: 'Stop Thinking (Acoustic Versio'
+    return kort[:-1] == lang[:len(kort) - 1] and lang[len(kort) - 1].startswith(kort[-1])
+
+
+def _delen(artiest):
+    weg = re.sub(r"^\s*the\s+", "", zoektekst(herstel_tekst(_HAAKJES.sub(" ", artiest or ""))))
+    return {sleutel("artiest", d) for d in _SAMEN.split(weg) if d and d.strip()} - {""}
+
+
+def klein_verschil(oud, nieuw):
+    """Een tikfout of rommel rond de echte naam: 'Rod Stuart' en 'Rod Stewart',
+    'Hooverphonic cd 2' en 'Hooverphonic'. Geen ander nummer of andere artiest."""
+    a, b = "".join(_woorden(oud)), "".join(_woorden(nieuw))
+    if not a or not b:
+        return False
+    return a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() >= 0.75
+
+
+def zelfde_artiest(a, b):
+    """'Anouk en Kane' en 'Anouk', '50 Cent feat. Olivia' en '50 Cent' tellen als dezelfde."""
+    if not a or not b:
+        return False
+    if sleutel("artiest", a) == sleutel("artiest", b):
+        return True
+    return bool(_delen(a) & _delen(b))
 
 
 # =====================================================================
@@ -239,9 +320,9 @@ def kies(treffers):
 # =====================================================================
 
 def leeg(waarde):
-    """True als er niets zinnigs staat: leeg, 'Unknown Artist', de veldnaam zelf ('artist')
-    of alleen tekens zonder letters ('+/-')."""
-    return is_rommel("artiest", waarde)
+    """True als er niets zinnigs staat: leeg, 'Unknown Artist', de veldnaam zelf ('artist'),
+    alleen tekens zonder letters ('+/-'), of 'Various Artists' als artiest van een nummer."""
+    return is_rommel("artiest", waarde) or sleutel("artiest", waarde) == VERZAMEL_SLEUTEL
 
 
 def is_kandidaat(nummer):
@@ -255,30 +336,82 @@ def is_kandidaat(nummer):
     return leeg(nummer["artiest"]) or slechte_titel or onbekend_map
 
 
-def voorstellen(nummer, gevonden):
-    """Lijst voorstellen voor een nummer: [{soort, wijzigingen, zeker}]. Alleen lege velden."""
+def bevestigd(nummer, opnamen):
+    """True als een van de opnamen die AcoustID kent, klopt met wat er al staat."""
+    artiest, titel = (nummer["artiest"] or "").strip(), (nummer["titel"] or "").strip()
+    if leeg(artiest) or not ingevuld(titel):
+        return False
+    return any(zelfde_artiest(artiest, o["artiest"]) and zelfde_titel(titel, o["titel"])
+               for o in opnamen or [])
+
+
+def _beste_opname(nummer, gevonden):
+    """Past een andere opname uit het antwoord beter bij wat er al staat? Neem die dan."""
+    artiest, titel = (nummer["artiest"] or "").strip(), (nummer["titel"] or "").strip()
+    for o in gevonden.get("opnamen") or []:
+        if (not leeg(artiest) and zelfde_artiest(artiest, o["artiest"])) or \
+                (ingevuld(titel) and not GEEN_ECHTE_TITEL.match(titel)
+                 and zelfde_titel(titel, o["titel"])):
+            return {**gevonden, **o}
+    return gevonden
+
+
+def voorstellen(nummer, gevonden, genegeerd=None):
+    """Lijst voorstellen voor een nummer: [{soort, wijzigingen, zeker}].
+
+    Lege velden worden ingevuld (aangevinkt als de score hoog is). Staat er al iets anders,
+    dan komt dat in een apart voorstel dat nooit vanzelf aangevinkt is: jij kiest. Alleen
+    artiest en titel: een album zoek je met stap 6.
+    genegeerd = {veld: [waarden]} die je eerder weggezet hebt: die komen niet terug.
+    """
     if not gevonden:
         return []
+    genegeerd = genegeerd or {}
+
+    def weg(veld, waarde):
+        return sleutel(veld, waarde) in {sleutel(veld, w) for w in genegeerd.get(veld, [])}
+
     procent = round(gevonden["score"] * 100)
     zeker = gevonden["score"] >= ZEKER
     # per schijf van 5% (en niet per procent) zodat de filter in het nakijkvenster kort blijft
     onder = 95 if procent >= 95 else 90 if procent >= 90 else (procent // 10) * 10
     boven = 100 if onder == 95 else onder + (4 if onder == 90 else 9)
     schijf = f"{onder}-{boven}%"
+    if bevestigd(nummer, gevonden.get("opnamen")):
+        gevonden = {**gevonden, "album": ""}  # jouw info klopt: niets voorstellen
+        klopt = True
+    else:
+        gevonden = _beste_opname(nummer, gevonden)
+        klopt = False
     uit = []
     wijzigingen = {}
-    if leeg(nummer["artiest"]):
+    def nieuw(veld):  # niets voorstellen dat er al staat ('1969' blijft '1969')
+        return (gevonden[veld] and not weg(veld, gevonden[veld])
+                and sleutel(veld, gevonden[veld]) != sleutel(veld, nummer[veld] or ""))
+
+    if leeg(nummer["artiest"]) and nieuw("artiest"):
         wijzigingen["artiest"] = gevonden["artiest"]
     titel = (nummer["titel"] or "").strip()
-    if not ingevuld(titel) or GEEN_ECHTE_TITEL.match(titel):
+    if (not ingevuld(titel) or GEEN_ECHTE_TITEL.match(titel)) and nieuw("titel"):
         wijzigingen["titel"] = gevonden["titel"]
     if wijzigingen:
         uit.append({"soort": tr("text_recognised").format(schijf), "wijzigingen": wijzigingen,
-                    "zeker": zeker})
-    if gevonden["album"] and leeg(nummer["album"]):
-        # een album is een gok: dit nummer staat vaak op meer dan een album
-        uit.append({"soort": tr("text_album_for_recognised_track").format(schijf),
-                    "wijzigingen": {"album": gevonden["album"]}, "zeker": False})
+                    "zeker": zeker, "code": "invullen"})
+    # wat er al staat maar echt anders is (bv. foute info uit mapnamen): apart en niet aangevinkt
+    anders = {}
+    if not klopt:
+        for veld, gelijk in (("artiest", zelfde_artiest), ("titel", zelfde_titel)):
+            huidig = (nummer[veld] or "").strip()
+            if (veld not in wijzigingen and huidig and gevonden[veld]
+                    and not gelijk(huidig, gevonden[veld]) and not weg(veld, gevonden[veld])):
+                anders[veld] = gevonden[veld]
+    if anders:
+        # tikfouten apart van echt andere nummers: die eerste zijn bijna altijd juist
+        klein = all(klein_verschil(nummer[veld] or "", w) for veld, w in anders.items())
+        sleutel_tekst = "text_recognised_spelling_differs" if klein else "text_recognised_differs"
+        uit.append({"soort": tr(sleutel_tekst).format(schijf),
+                    "wijzigingen": anders, "zeker": False, "code": "anders"})
+    # geen album: dat is werk voor stap 6 (online zoeken), niet voor herkennen op geluid
     return uit
 
 
@@ -299,6 +432,11 @@ def maak_tabel(bib):
         CREATE TRIGGER IF NOT EXISTS herkend_opruimen AFTER DELETE ON nummers
         BEGIN DELETE FROM herkend WHERE nummer_id = OLD.id; END;
     """)
+    kolommen = {r[1] for r in bib.db.execute("PRAGMA table_info(herkend)")}
+    if "opnamen" not in kolommen:   # sinds v1.2: alle opnamen uit het antwoord (JSON)
+        bib.db.execute("ALTER TABLE herkend ADD COLUMN opnamen TEXT")
+    if "genegeerd" not in kolommen:  # sinds v1.2: voorstellen die je wegzette (JSON)
+        bib.db.execute("ALTER TABLE herkend ADD COLUMN genegeerd TEXT")
     bib.db.commit()
 
 
@@ -309,20 +447,86 @@ def eerder(bib):
 
 def _bewaar(bib, nummer_id, uitkomst, gevonden=None):
     g = gevonden or {}
-    bib.db.execute("INSERT OR REPLACE INTO herkend VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    opnamen = json.dumps(g["opnamen"], ensure_ascii=False) if g.get("opnamen") else None
+    # wat je eerder wegzette (genegeerd) blijft bewaard
+    bib.db.execute("""INSERT INTO herkend (nummer_id, uitkomst, score, titel, artiest, album,
+                                           opname, tijd, opnamen)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      ON CONFLICT(nummer_id) DO UPDATE SET
+                        uitkomst = excluded.uitkomst, score = excluded.score,
+                        titel = excluded.titel, artiest = excluded.artiest,
+                        album = excluded.album, opname = excluded.opname,
+                        tijd = excluded.tijd, opnamen = excluded.opnamen""",
                    (nummer_id, uitkomst, g.get("score"), g.get("titel"), g.get("artiest"),
-                    g.get("album"), g.get("id"), time.time()))
+                    g.get("album"), g.get("id"), time.time(), opnamen))
     bib.db.commit()
 
 
-def te_proberen(bib, nummers, opnieuw=False):
-    """Kandidaten die we nog niet probeerden. opnieuw=True: ook wat 'niets gevonden' gaf."""
+def _gevonden(rij):
+    """Wat we bewaarden, in de vorm van kies()."""
+    try:
+        opnamen = json.loads(rij["opnamen"]) if rij["opnamen"] else None
+    except ValueError:
+        opnamen = None
+    return {"score": rij["score"], "titel": rij["titel"], "artiest": rij["artiest"],
+            "album": rij["album"] or "", "id": rij["opname"], "opnamen": opnamen}
+
+
+def _genegeerd(rij):
+    try:
+        return json.loads(rij["genegeerd"]) if rij["genegeerd"] else {}
+    except ValueError:
+        return {}
+
+
+def twijfelgevallen(bib, nummers):
+    """Herkend met een oudere versie (zonder alle opnamen) en iets dat anders is dan wat er
+    staat: opnieuw opvragen laat toe na te gaan of je eigen info toch klopt."""
     gedaan = eerder(bib)
-    return [n for n in nummers if is_kandidaat(n) and (
+    uit = []
+    for n in nummers:
+        rij = gedaan.get(n["id"])
+        if rij is None or rij["uitkomst"] != "gevonden" or rij["opnamen"]:
+            continue
+        if any(v["code"] == "anders" for v in voorstellen(n, _gevonden(rij), _genegeerd(rij))):
+            uit.append(n)
+    return uit
+
+
+def negeer(bib, lijst):
+    """Zet deze voorstellen weg: ze komen niet meer terug in het nakijkvenster."""
+    for v in lijst:
+        rij = bib.db.execute("SELECT genegeerd FROM herkend WHERE nummer_id = ?",
+                             (v["id"],)).fetchone()
+        if rij is None:
+            continue
+        weg = _genegeerd(rij)
+        for veld, waarde in v["wijzigingen"].items():
+            if waarde not in weg.setdefault(veld, []):
+                weg[veld].append(waarde)
+        bib.db.execute("UPDATE herkend SET genegeerd = ? WHERE nummer_id = ?",
+                       (json.dumps(weg, ensure_ascii=False), v["id"]))
+    bib.db.commit()
+
+
+def te_proberen(bib, nummers, opnieuw=False, ook_volledige=False, ook_twijfel=False):
+    """Kandidaten die we nog niet probeerden. opnieuw=True: ook wat 'niets gevonden' gaf.
+    ook_volledige=True: ook nummers die al een artiest en titel hebben.
+    ook_twijfel=True: ook de twijfelgevallen (zie twijfelgevallen)."""
+    gedaan = eerder(bib)
+    twijfel = {n["id"] for n in twijfelgevallen(bib, nummers)} if ook_twijfel else set()
+    return [n for n in nummers if n["id"] in twijfel or (ook_volledige or is_kandidaat(n)) and (
         n["id"] not in gedaan
         or (opnieuw and (gedaan[n["id"]]["uitkomst"] == "geen"
                          or (gedaan[n["id"]]["uitkomst"] == "fout"
                              and not is_beveiligd(n["pad"])))))]
+
+
+def volledige(bib, nummers):
+    """Nummers met artiest en titel die nog nooit herkend zijn: die doen we alleen op vraag
+    (handig als de info die er staat fout is)."""
+    gedaan = eerder(bib)
+    return [n for n in nummers if not is_kandidaat(n) and n["id"] not in gedaan]
 
 
 def herken_nummers(bib, ids, fpcalc, herkenner, voortgang=None, gestopt=lambda: False,
@@ -378,9 +582,7 @@ def nakijklijst(bib, nummers):
         rij = gedaan.get(n["id"])
         if rij is None or rij["uitkomst"] != "gevonden":
             continue
-        gevonden = {"score": rij["score"], "titel": rij["titel"], "artiest": rij["artiest"],
-                    "album": rij["album"] or "", "id": rij["opname"]}
-        for v in voorstellen(n, gevonden):
+        for v in voorstellen(n, _gevonden(rij), _genegeerd(rij)):
             lijst.append({"id": n["id"], "bestand": os.path.basename(n["pad"]),
                           "map": os.path.dirname(n["pad"]), "soort": v["soort"],
                           "wijzigingen": v["wijzigingen"], "zeker": v["zeker"],

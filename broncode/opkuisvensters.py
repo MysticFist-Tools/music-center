@@ -127,7 +127,8 @@ class SchrijfwijzenVenster(QDialog):
 class FoutenVenster(QDialog):
     """Voorstellen voor foute jaartallen, vreemde tekens enzovoort."""
 
-    def __init__(self, voorstellen, namen, titel, ouder=None, kop=tr("title_faulty_info"), uitleg=None):
+    def __init__(self, voorstellen, namen, titel, ouder=None, kop=tr("title_faulty_info"), uitleg=None,
+                 negeren=None):
         super().__init__(ouder)
         self.setWindowTitle(f"{kop} ({titel})")
         self.resize(1300, 680)
@@ -147,6 +148,9 @@ class FoutenVenster(QDialog):
         _knop(tr("text_tick_those_shown"), lambda: self.vink(AAN), rij)
         _knop(tr("text_untick_those_shown"), lambda: self.vink(UIT), rij)
         rij.addStretch()
+        self.negeren = negeren
+        if negeren:  # voorstellen wegzetten zodat ze niet blijven terugkomen
+            _knop(tr("button_ignore_unticked_shown"), self.negeer, rij)
         opmaak.addLayout(rij)
 
         self.boom = QTreeWidget()
@@ -184,6 +188,22 @@ class FoutenVenster(QDialog):
         for regel in self.regels:
             if not regel.isHidden():
                 regel.setCheckState(0, stand)
+
+    def negeer(self):
+        """De getoonde, niet-aangevinkte voorstellen wegzetten: ze komen niet meer terug."""
+        weg = [r for r in self.regels if not r.isHidden() and r.checkState(0) != AAN]
+        if not weg:
+            return
+        antwoord = QMessageBox.question(
+            self, self.windowTitle(), tr("msg_ignore_unticked_proposals").format(len(weg)),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        if antwoord != QMessageBox.StandardButton.Yes:
+            return
+        self.negeren([self.voorstellen[r.data(0, GEGEVEN)] for r in weg])
+        for r in weg:
+            self.boom.takeTopLevelItem(self.boom.indexOfTopLevelItem(r))
+            self.regels.remove(r)
 
     def gekozen(self):
         """{nummer_id: {veld: waarde}} van alles wat aangevinkt is."""

@@ -40,7 +40,7 @@ from vensters import NaamVenster, TagVenster, voortgangsvenster
 import taal
 from taal import tr
 
-VERSIE = "1.1"
+VERSIE = "1.2"
 if getattr(sys, "frozen", False):          # de versie met Python erin (MusicCenter.exe)
     PROGRAMMAMAP = Path(sys.executable).resolve().parent
 else:                                       # de map boven 'broncode'
@@ -1276,7 +1276,9 @@ class MusicCenter(QMainWindow):
                 return
         te_doen = herkennen.te_proberen(self.bib, gekozen)
         opnieuw = len(herkennen.te_proberen(self.bib, gekozen, opnieuw=True)) - len(te_doen)
-        if not te_doen and not opnieuw:
+        volledig = len(herkennen.volledige(self.bib, gekozen))
+        twijfel = len(herkennen.twijfelgevallen(self.bib, gekozen))
+        if not te_doen and not opnieuw and not volledig and not twijfel:
             QMessageBox.information(
                 self, tr("title_recognise"),
                 tr("msg_none_of_these_tracks_needs"))
@@ -1295,7 +1297,25 @@ class MusicCenter(QMainWindow):
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No)
             ook_opnieuw = antwoord == QMessageBox.StandardButton.Yes
-        ids = [n["id"] for n in herkennen.te_proberen(self.bib, gekozen, ook_opnieuw)]
+        ook_twijfel = False
+        if twijfel:
+            antwoord = QMessageBox.question(
+                self, tr("title_recognise"),
+                tr("msg_recheck_doubtful_tracks").format(twijfel),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes)
+            ook_twijfel = antwoord == QMessageBox.StandardButton.Yes
+        ook_volledige = False
+        if volledig:
+            # standaard Nee: wie gewoon wil aanvullen, merkt er niets van
+            antwoord = QMessageBox.question(
+                self, tr("title_recognise"),
+                tr("msg_also_recognise_complete_tracks").format(volledig),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            ook_volledige = antwoord == QMessageBox.StandardButton.Yes
+        ids = [n["id"] for n in herkennen.te_proberen(self.bib, gekozen, ook_opnieuw,
+                                                      ook_volledige, ook_twijfel)]
         if not ids:
             return
         minuten = max(1, round(len(ids) * 1.5 / 60))
@@ -1364,7 +1384,8 @@ class MusicCenter(QMainWindow):
             return
         venster = FoutenVenster(
             lijst, NAMEN, titel, self, kop=tr("title_recognised_tracks"),
-            uitleg=tr("text_found_by_sound_acoustid_ticked"))
+            uitleg=tr("text_found_by_sound_acoustid_ticked"),
+            negeren=lambda weg: herkennen.negeer(self.bib, weg))
         if venster.exec():
             self._pas_database_aan(venster.gekozen())
 

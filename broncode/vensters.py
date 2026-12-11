@@ -268,7 +268,12 @@ class NaamVenster(QDialog):
             self.uitvoeren.setEnabled(False)
             return
 
-        getoond = self.plan[:MAXIMUM_VOORBEELD]
+        # wat al goed is, verandert niet: niet tonen (alleen tellen). Eerst wat verandert,
+        # dan wat overgeslagen wordt.
+        al_goed = tr("text_already_fine")
+        te_tonen = ([r for r in self.plan if r["doen"]]
+                    + [r for r in self.plan if not r["doen"] and r["status"] != al_goed])
+        getoond = te_tonen[:MAXIMUM_VOORBEELD]
         self.tabel.setRowCount(len(getoond))
         for r, regel in enumerate(getoond):
             basis = os.path.dirname(regel["wortel"]) or regel["wortel"]
@@ -281,9 +286,13 @@ class NaamVenster(QDialog):
                 self.tabel.setItem(r, k, cel)
         aantal = sum(r["doen"] for r in self.plan)
         tekst = tr("text_of_file_s_get_a").format(aantal, len(self.plan))
-        if len(self.plan) > MAXIMUM_VOORBEELD:
+        if len(te_tonen) > MAXIMUM_VOORBEELD:
             tekst += tr("text_the_preview_shows_the_first").format(MAXIMUM_VOORBEELD)
-        redenen = Counter(r["status"] for r in self.plan if r["status"].startswith("overgeslagen"))
+        goed = sum(r["status"] == al_goed for r in self.plan)
+        if goed:
+            tekst += "\n" + tr("text_already_fine_not_shown").format(goed)
+        redenen = Counter(r["status"] for r in self.plan
+                          if not r["doen"] and r["status"] and r["status"] != al_goed)
         for reden, hoeveel in redenen.most_common(6):
             tekst += f"\n{hoeveel} x {reden}"
         self.samenvatting.setText(tekst)

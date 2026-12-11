@@ -13,6 +13,7 @@ import logging
 import os
 import re
 import time
+import unicodedata
 
 from vergelijken import (VERZAMEL_NAAM, VERZAMEL_SLEUTEL, herstel_tekst, sleutel,
                          voorkeur)
@@ -29,23 +30,89 @@ NUMMER_VOORAAN = re.compile(r"^(\d{2})\s*[-.)]\s*(?=[^\d\s])")
 #  1. Schrijfwijzen gelijktrekken
 # =====================================================================
 
+ARTIESTVELDEN = ("artiest", "albumartiest")
+
+
+def _accenten(waarde):
+    """Aantal letters met een accent: 'Tiësto' en 'Hèze' zijn meestal de verzorgde vorm."""
+    return sum(1 for c in waarde if c.isalpha() and unicodedata.decomposition(c))
+
+
+# kleine woordjes die terecht met een kleine letter mogen: 'Paul de Leeuw', 'Selena Gomez & the Scene'
+TUSSENWOORDEN = {"de", "den", "der", "het", "van", "von", "vd", "te", "ten", "ter", "the", "of", "and",
+                 "en", "et", "la", "le", "les", "du", "des", "di", "da", "do", "dos", "y", "e", "a",
+                 "in", "on", "op", "feat", "feat.", "ft", "ft.", "featuring", "vs", "vs.", "with",
+                 "met", "n", "'n", "n'", "'n'", "x"}
+
+
+def _slordig(waarde):
+    """Spaties binnen haakjes of voor een komma: 'Bob Marley ( & The Wailers )'."""
+    return bool(re.search(r"[\(\[]\s|\s[\)\],]", waarde))
+
+
+def _kleine_woorden(waarde):
+    """Woorden die met een kleine letter beginnen en dat niet horen: 'The shamen', "'bo 'horne"."""
+    aantal = 0
+    for woord in waarde.split():
+        letters = [c for c in woord if c.isalpha()]
+        if letters and letters[0].islower() and woord.casefold() not in TUSSENWOORDEN \
+                and woord.strip("'\u2019").casefold() not in TUSSENWOORDEN:
+            aantal += 1
+    return aantal
+
+
+def beste_schrijfwijze(teller):
+    """De verzorgdste van een paar schrijfwijzen van dezelfde naam (zelfde sleutel).
+
+    Eerst wat er netjes uitziet (geen 'Bob Marley ( & The Wailers )', geen 'The shamen'), dan
+    accenten ('Dj Tiësto', 'Rowwen Hèze'), dan leestekens die bij de naam horen ('Therapy?',
+    'Robin S.'), en pas dan hoe vaak het voorkomt. ALLES IN HOOFDLETTERS telt maar half.
+    """
+    def netheid(w):
+        return (not _slordig(w), -_kleine_woorden(w), _accenten(w),
+                sum(c in "?!." for c in w))
+
+    beste = max(netheid(w) for w in teller)
+    gewogen = collections.Counter(
+        {w: n * (0.5 if w.isupper() and len(w) > 3 else 1)
+         for w, n in teller.items() if netheid(w) == beste})
+    return voorkeur(gewogen)
+
+
 def schrijfwijzen(nummers, veld):
-    """Groepeer de waarden van een veld die eigenlijk hetzelfde bedoelen."""
+    """Groepeer de waarden van een veld die eigenlijk hetzelfde bedoelen.
+
+    Artiest en albumartiest kijken naar elkaar: anders wordt het 'The Beatles' als artiest en
+    'Beatles' als albumartiest, en krijg je bij namen en mappen twee mappen voor een groep.
+    """
     groepen = collections.defaultdict(collections.Counter)
     leden = collections.defaultdict(list)
+    samen = collections.defaultdict(collections.Counter)  # beide artiestvelden samen
     for nummer in nummers:
         waarde = nummer[veld]
         if waarde:
             k = sleutel(veld, waarde)
             groepen[k][waarde] += 1
             leden[k].append((nummer["id"], waarde))
+        if veld in ARTIESTVELDEN:
+            for ander in ARTIESTVELDEN:
+                if nummer[ander]:
+                    samen[sleutel(ander, nummer[ander])][nummer[ander]] += 1
     resultaat = []
     for k, teller in groepen.items():
-        verzamel = veld in ("artiest", "albumartiest") and k == VERZAMEL_SLEUTEL
-        wordt = VERZAMEL_NAAM if verzamel else herstel_tekst(voorkeur(teller))
+        verzamel = veld in ARTIESTVELDEN and k == VERZAMEL_SLEUTEL
+        if verzamel:
+            wordt = VERZAMEL_NAAM
+        elif veld in ARTIESTVELDEN:
+            wordt = herstel_tekst(beste_schrijfwijze(samen[k]))
+        else:
+            wordt = herstel_tekst(voorkeur(teller))
         resultaat.append({"veld": veld, "varianten": teller, "leden": leden[k], "wordt": wordt,
-                          # ook als er maar een schrijfwijze is ('Various'): toch voorstellen
-                          "vast": verzamel and set(teller) != {VERZAMEL_NAAM}})
+                          # ook als er maar een schrijfwijze is ('Various', of 'Beatles' terwijl
+                          # het bij artiest 'The Beatles' is): toch voorstellen
+                          "vast": (verzamel and set(teller) != {VERZAMEL_NAAM})
+                                  or (veld in ARTIESTVELDEN and not verzamel
+                                      and set(teller) != {wordt})})
     return sorted(resultaat, key=lambda g: g["wordt"].casefold())
 
 
