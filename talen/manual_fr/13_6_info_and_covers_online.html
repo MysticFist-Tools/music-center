@@ -3,6 +3,14 @@
 <p><b>À quoi ça sert :</b> chercher les données et pochettes manquantes sur <b>MusicBrainz</b> (une grande base de données
 musicale gratuite) et la <b>Cover Art Archive</b> (les pochettes correspondantes).</p>
 
+<table width="100%"><tr><td class="tip">⏳ <b>Attention : c'est l'étape la plus lente.</b> MusicBrainz n'autorise qu'<b>une
+requête par seconde</b> au maximum, et chaque album en demande plusieurs (recherche, récupération de l'édition, pochettes).
+Comptez <b>quelques secondes par album</b>. Avec des milliers d'albums, cela prend des <b>heures</b>. Inutile de tout
+faire d'un coup : vous pouvez toujours arrêter et continuer plus tard. Ce que vous avez déjà traité (Reprendre ou Passer)
+ne figure plus dans la liste la fois suivante. Commencez par les albums qui comptent le plus pour vous, ou sélectionnez
+quelques albums et utilisez le clic droit. Pour une grande collection, vous pouvez aussi sauter cette étape : les étapes
+1, 3 et 7 font le gros du travail.</td></tr></table>
+
 <h2>Comment ça marche ?</h2>
 <p>Music Center cherche par <b>album</b> (artiste et nom de l'album), affiche les éditions trouvées et
 place vos morceaux à côté des morceaux de cette édition. Seuls les noms d'artiste et d'album et votre
@@ -15,7 +23,12 @@ problème.</p>
 <li>À gauche, une liste des éditions trouvées (année, pays, support, nombre de morceaux). À droite, vos
 morceaux à côté de ceux de l'édition. <b>Le jaune sera modifié.</b> Les morceaux non reconnus
 restent tels quels.</li>
-<li>Vous pouvez saisir vous-même un autre terme de recherche si le premier n'est pas bon.</li>
+<li>Vous pouvez saisir vous-même un autre terme de recherche si le premier n'est pas bon. Pour un CD avec
+<b>plusieurs artistes</b> (Various Artists), Music Center cherche uniquement sur le nom de l'album : ajouter
+l'artiste n'a pas de sens. Pour un artiste avec plusieurs albums, la recherche se fait album par album.</li>
+<li>La colonne <b>Correspond</b> montre combien de vos morceaux correspondent à cette édition (✔ presque tous, ~ une partie,
+✘ peu). Les éditions avec bien moins de morceaux que votre CD sont grisées en bas, et ce qui correspond est en haut.
+Ce contrôle demande quelques requêtes en plus par recherche et n'a lieu que si vous avez de vrais titres.</li>
 <li>Par défaut, seuls les <b>champs vides</b> sont remplis (et les majuscules dans les titres). Cochez que
 les données existantes peuvent être remplacées si vous le souhaitez (genre et année compris).</li>
 <li>Vous pouvez cocher ou décocher le recto et le verso de la pochette. Ils arrivent sous les noms <code>folder.jpg</code>
@@ -58,4 +71,8 @@ moins de 10), il est ignoré, sauf si vous cochez <b>aussi les morceaux isolés<
 albums passent en premier. Si le service est trop occupé, le programme attend de lui-même. Ce qui a déjà été examiné
 est ignoré la fois suivante.</p>
 <p>Toute la série forme une seule étape : avec <b>Annuler</b>, vous l'annulez en une fois.</p>
+<p><b>Faute de frappe dans vos tags ?</b> Si rien n'est trouvé sous le nom exact de l'album, la fenêtre cherche à nouveau avec une petite marge d'erreur (« Vantage Pont » trouve « Vantage Point »), puis par les titres de vos morceaux. Un message ⚠ s'affiche : vérifiez bien que c'est le bon album. « Tout automatique » ne le fait pas.</p>
+<p><b>Sécurité :</b> une pochette n'est jamais attribuée à plus d'un album. Si la même image devait aller à
+plusieurs albums (ou à des morceaux de différents albums), elle n'est pas placée. Les données sont reprises, et vous
+recevez ensuite la liste des albums à vérifier vous-même.</p>
 <table width="100%"><tr><td class="tip">💡 <b>Astuce.</b> Avec le clic droit, vous cherchez un seul album. Avec un morceau sélectionné, tout l'album est pris en compte.</td></tr></table>
