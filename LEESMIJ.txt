@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.2   (English: see READ-ME.txt)
+﻿MUSIC CENTER 1.3   (English: see READ-ME.txt)
 
 STARTEN
   Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te
@@ -11,7 +11,9 @@ GEBRUIK (menu's Bestand en Liedjes)
   Bestand > Map toevoegen   kies de map met je muziek (submappen tellen mee)
   Bestand > Opnieuw inlezen (F5) zoekt nieuwe, gewijzigde en verdwenen bestanden
   Dubbelklik           speelt het nummer, daarna de rest van de lijst
-  Kolomkop             sorteren
+  Kolomkop             sorteren; Shift+klik voegt een kolom toe (bv. artiest,
+                       dan album, dan CD, dan Nr). De kolom Hoes toont 3
+                       lichtjes: voorkant, achterkant, in het bestand zelf.
   Liedjes > Bewerken (F2)   selecteer er een of meer (Ctrl of Shift)
   Liedjes > Verwijderen (Delete) naar de map "_Verwijderde nummers"; pas weg van je schijf
                        als je die map zelf leegmaakt
@@ -20,6 +22,8 @@ GEBRUIK (menu's Bestand en Liedjes)
 ACTIES (knop Acties, in rubrieken)
   Aanbevolen volgorde, voor elke collectie: 1 2 3 7 8 1 3 4 6 1 3 4 9 10
   (uitleg per stap: Help > Handleiding > Aanbevolen volgorde)
+  Of klik op ✨ Opkuis-assistent: die zet de stappen onder elkaar en onthoudt
+  waar je was. Na het eerste inlezen of bij nieuwe nummers biedt hij zich zelf aan.
   Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Instellingen: 11.
   1. Albums nakijken   een album als geheel (ook 2 cd's): cd-nummer, tracknummer,
                        titel en artiest aanvullen, ook uit bestands- en
@@ -37,7 +41,10 @@ ACTIES (knop Acties, in rubrieken)
   5. Hoezen uit de    het omgekeerde van het vinkje bij 9: de hoes uit de
      bestanden halen   bestanden. Eerst wordt hij in de albummap (of in Music
                        Center) bewaard.
-  6. Online zoeken     zoekt bij MusicBrainz en het Cover Art Archive. Via
+  6. Online zoeken     zoekt bij MusicBrainz en het Cover Art Archive. TRAAG:
+                       MusicBrainz laat 1 aanvraag per seconde toe; reken op enkele
+                       seconden per album, bij duizenden albums uren. Stoppen en
+                       later verder kan: wat je behandelde komt niet terug. Via
                        Acties: de hele lijst. Via de rechtermuisknop: alleen wat
                        je koos (bij een nummer gaat het hele album mee).
                        Vult alleen lege gegevens aan, tenzij je anders aanvinkt.
@@ -48,6 +55,15 @@ ACTIES (knop Acties, in rubrieken)
                        Hoezen komen als folder.jpg en
                        back.jpg in de albummap; staat daar ook andere muziek,
                        dan pas bij het ordenen (stap 10).
+                       In het venster toont de kolom 'Past' hoeveel van je
+                       nummers op een uitgave staan; wat onmogelijk is staat
+                       grijs onderaan. Bij een cd met verschillende artiesten
+                       wordt alleen op de albumnaam gezocht. Vind je niets
+                       onder de exacte naam (tikfout?), dan zoekt hij met een
+                       foutmarge en daarna op titels (met een ⚠-melding). Een
+                       hoes komt nooit bij meerdere albums tegelijk terecht:
+                       zo'n hoes wordt niet geplaatst en het album staat in
+                       de melding.
                        'Alles automatisch' neemt alleen over als de albumnaam
                        klopt en minstens 90% van je nummers (titel, tracknummer,
                        artiest). Een andere schrijfwijze van de artiest en een
