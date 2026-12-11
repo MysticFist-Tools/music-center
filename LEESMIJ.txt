@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.1   (English: see READ-ME.txt)
+﻿MUSIC CENTER 1.2   (English: see READ-ME.txt)
 
 STARTEN
   Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te
@@ -17,7 +17,9 @@ GEBRUIK (menu's Bestand en Liedjes)
                        als je die map zelf leegmaakt
   Eigen scan kiezen    kies eerst het tabblad Voorkant of Achterkant
 
-ACTIES (knop Acties, in rubrieken en liefst in deze volgorde)
+ACTIES (knop Acties, in rubrieken)
+  Aanbevolen volgorde, voor elke collectie: 1 2 3 7 8 1 3 4 6 1 3 4 9 10
+  (uitleg per stap: Help > Handleiding > Aanbevolen volgorde)
   Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Instellingen: 11.
   1. Albums nakijken   een album als geheel (ook 2 cd's): cd-nummer, tracknummer,
                        titel en artiest aanvullen, ook uit bestands- en
@@ -29,6 +31,8 @@ ACTIES (knop Acties, in rubrieken en liefst in deze volgorde)
   3. Schrijfwijzen     'adele' en 'Adele', 'AC-DC' en 'ACDC' worden een
                        'Various', 'VA', 'V.A.' en 'Diverse artiesten' (artiest of
                        albumartiest) worden 'Various Artists'.
+                       Artiest en albumartiest krijgen dezelfde schrijfwijze
+                       ('The Beatles'), anders krijg je bij 10 twee mappen.
   4. Dubbele nummers   gaan naar de map "_Verwijderde dubbels", niets wordt gewist
   5. Hoezen uit de    het omgekeerde van het vinkje bij 9: de hoes uit de
      bestanden halen   bestanden. Eerst wordt hij in de albummap (of in Music
@@ -77,10 +81,16 @@ ACTIES (knop Acties, in rubrieken en liefst in deze volgorde)
                        Kopieerbeveiligde (DRM) .wma-bestanden, vooral oude Windows Media
                        Player-rips, kunnen niet herkend worden: ze worden gemeld en niet
                        meer geprobeerd. Zoek het album op met 6 en vink 'Ik ben zeker' aan.
+                       Op vraag ook nummers die al info hebben (handig bij een
+                       rommelige collectie). Alleen artiest en titel, nooit het
+                       album: dat doe je met 6.
                        Er verandert niets tot je 8 doet: 'Herkende nummers
-                       nakijken'. Daar staat alles vanaf 90% aangevinkt; een
-                       album is altijd een gok en staat uit. Alleen lege velden
-                       worden ingevuld. Ongedaan maken kan.
+                       nakijken'. Lege velden vanaf 90% staan aangevinkt. Staat
+                       er al iets anders, dan staat het uit, in twee soorten:
+                       'andere schrijfwijze' (tikfouten, meestal juist) en
+                       'helemaal anders' (beluister het nummer). Wat je niet
+                       wilt, zet je weg met 'Niet-aangevinkte negeren': dat komt
+                       niet meer terug. Ongedaan maken kan.
   8. Herkende nummers  de lijst nakijken die 7 maakte (zie hierboven).
   9. Wegschrijven      zet je aanpassingen in de bestanden zelf
                        Vinkje (standaard uit): ook de voorkant in de
@@ -93,6 +103,8 @@ ACTIES (knop Acties, in rubrieken en liefst in deze volgorde)
                        gegevens in
                        de bestanden gezet; wat alleen in de oude naam staat
                        wordt niet weggegooid (dat bestand wordt overgeslagen).
+                       Het voorbeeld toont eerst wat verandert; wat al goed
+                       staat, wordt alleen geteld.
   11. Een eigen AcoustID-sleutel invoeren of wissen (optioneel, zie 7).
   Twee of meer nummers geselecteerd = alleen die. Anders de hele lijst
   (geldt voor 1 tot 10). Via de
