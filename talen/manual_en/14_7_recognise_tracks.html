@@ -9,7 +9,7 @@ action <b>listens</b> to the track, just like the Shazam app, and finds out what
 <li>A <b>fingerprint</b> is made of the track: a short code that describes the sound
 (with the small program <b>fpcalc</b>).</li>
 <li>That code is looked up at <b>AcoustID</b>, a free service linked to
-MusicBrainz. The answer is artist, title and often an album.</li>
+MusicBrainz. The answer is artist and title.</li>
 <li>The result goes into a list to check (action 8). Nothing changes in your tracks
 until you approve it.</li>
 </ol>
@@ -20,6 +20,13 @@ until you approve it.</li>
 in <code>---ONBEKEND---</code>. Tracks that are complete are skipped. What has already been tried
 is not done again. If there was an earlier round in which nothing was found, Music
 Center asks whether those may be tried again.</p>
+<p><b>Tracks that already have info as well.</b> If there is an artist and title but they are wrong
+(for example taken from wrong folder or file names), Music Center asks whether you want those tracks
+recognised too. The default is <b>No</b>. If you choose <b>Yes</b>, still nothing is overwritten: in
+<b>8</b> you see where the recognised info differs, and you choose yourself.</p>
+<p><b>Looking up doubtful tracks again.</b> Tracks that were recognised with an older version of
+Music Center and gave something different from what is there, can be looked up again. Music Center
+then checks all recordings AcoustID knows and drops the proposal if your info is among them.</p>
 
 <h2>One-time setup</h2>
 <ul>
