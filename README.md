@@ -1,5 +1,7 @@
 # Music Center
 
+[![Downloads](https://img.shields.io/github/downloads/MysticFist-Tools/music-center/total)](https://github.com/MysticFist-Tools/music-center/releases) [![Latest release](https://img.shields.io/github/v/release/MysticFist-Tools/music-center)](https://github.com/MysticFist-Tools/music-center/releases/latest)
+
 *[Nederlandse versie hieronder](#nederlands)*
 
 **[⬇ Download the latest version](https://github.com/MysticFist-Tools/music-center/releases/latest)** (Windows, no installation needed)
@@ -11,8 +13,8 @@ everything in a tidy folder structure (`ARTIST \ ALBUM \ CD n \ Track - Title`).
 Nothing is changed in your files without a preview first, and everything the program does is
 logged so you can undo it.
 
-The program and its manual are available in **English** and **Dutch (Nederlands)**. You choose the
-language in the top right, next to Help; by default it follows your Windows language.
+The program and its manual are available in **English**, **Dutch (Nederlands)** and **French (Français)**, and you can add more languages yourself (see [Translations](#translations)). You choose the
+language in the top right, next to Help; by default it follows your Windows language if that language is available, otherwise English.
 
 ## Download
 
@@ -45,10 +47,29 @@ notice; nothing is installed. You can switch that off in the Help menu.
 
 ## Translations
 
-The texts are in `broncode/talen`: `en.py` (the program texts) and `handleiding_en.py` (the manual).
-Dutch is the source language in the code. Another language is a new file `talen/<code>.py` with the
-same keys as `en.py` (and optionally `talen/handleiding_<code>.py`); French and German are planned.
-Corrections to the English texts are welcome.
+The program and its manual come in **English** (the default), **Dutch (Nederlands)** and **French (Français)**. All texts are
+in the folder `talen`, next to the program, so you can add a language yourself, without any
+programming and without rebuilding the program:
+
+1. Make a copy of `talen\en.json` and name it after the language code, for example `talen\es.json`
+   (Spanish), `talen\fr.json` (French) or `talen\de.json` (German).
+2. Open the new file in a text editor (Notepad is fine, save as **UTF-8**). At the top, under
+   `_meta`, change `language_name` to the name of your language, written in that language
+   (for example `Español`). This is the name shown on the language button.
+3. Translate only the **text on the right** of each line. Leave the **keys on the left** unchanged,
+   and keep the placeholders such as `{0}` or `{1}` and the line breaks `\n` exactly as they are.
+4. Optional, the manual: copy the folder `talen\manual_en` to `talen\manual_es` and translate the
+   texts in the `.html` files. Keep the first line `<!-- title: ... -->` (translate only the title) and
+   the HTML tags. Without a manual in your language, the English manual is shown.
+5. Restart Music Center. Your language now appears on the language button (🌐) in the top right.
+   Texts you have not translated yet are shown in English.
+
+If a translation has wrong placeholders, that one text is ignored (English is shown instead), so a
+mistake can never break the program.
+
+**Did you make a translation? Please send it to me!** Open an [Issue](https://github.com/MysticFist-Tools/music-center/issues)
+and attach your files, or make a pull request, and I will add it so everyone can use it.
+Corrections to the existing texts are welcome too.
 
 ## Components used
 
@@ -82,7 +103,7 @@ een mappenstructuur zetten (`ARTIEST \ ALBUM \ CD n \ Nummer - Titel`).
 Het programma wijzigt niets aan je bestanden zonder dat je eerst een voorbeeld ziet, en alles
 wat het doet wordt bijgehouden in een logboek zodat je het ongedaan kan maken.
 
-Het programma en de handleiding zijn in het **Nederlands** en het **Engels**. Je kiest de taal
+Het programma en de handleiding zijn in het **Nederlands**, het **Engels** en het **Frans**, en je kan zelf extra talen toevoegen (zie [Vertalingen](#vertalingen)). Je kiest de taal
 rechtsboven, naast Help; standaard volgt het de taal van Windows.
 
 ## Downloaden
@@ -117,10 +138,29 @@ en toont dan alleen een melding; er wordt niets geïnstalleerd. Dat kan je uitze
 
 ## Vertalingen
 
-De teksten staan in `broncode/talen`: `en.py` (de programmateksten) en `handleiding_en.py` (de handleiding).
-In de code zelf is Nederlands de brontaal. Een extra taal is een nieuw bestand `talen/<code>.py` met
-dezelfde sleutels als `en.py` (en eventueel `talen/handleiding_<code>.py`); Frans en Duits staan gepland.
-Verbeteringen aan de Engelse teksten zijn welkom.
+Het programma en de handleiding zijn er in het **Engels** (de standaardtaal), het **Nederlands** en het **Frans**.
+Alle teksten staan in de map `talen`, naast het programma. Je kan dus zelf een taal toevoegen, zonder
+te programmeren en zonder het programma opnieuw te bouwen:
+
+1. Maak een kopie van `talen\en.json` en noem ze naar de taalcode, bijvoorbeeld `talen\es.json`
+   (Spaans), `talen\fr.json` (Frans) of `talen\de.json` (Duits).
+2. Open het nieuwe bestand in een teksteditor (Kladblok volstaat, bewaar als **UTF-8**). Bovenaan, onder
+   `_meta`, pas je `language_name` aan naar de naam van je taal, geschreven in die taal
+   (bijvoorbeeld `Español`). Die naam staat op de taalknop.
+3. Vertaal alleen de **tekst rechts** op elke regel. Laat de **sleutels links** ongewijzigd en laat
+   de invulplaatsen zoals `{0}` of `{1}` en de regeleinden `\n` precies zoals ze zijn.
+4. Optioneel, de handleiding: kopieer de map `talen\manual_en` naar `talen\manual_es` en vertaal de
+   teksten in de `.html`-bestanden. Laat de eerste regel `<!-- title: ... -->` staan (vertaal alleen de
+   titel) en ook de HTML-tags. Zonder handleiding in jouw taal wordt de Engelse getoond.
+5. Start Music Center opnieuw op. Je taal staat nu op de taalknop (🌐) rechtsboven.
+   Teksten die je nog niet vertaald hebt, verschijnen in het Engels.
+
+Heeft een vertaling foute invulplaatsen, dan wordt enkel die ene tekst genegeerd (je ziet dan het
+Engels), zodat een foutje het programma nooit kan laten vastlopen.
+
+**Heb je een vertaling gemaakt? Stuur ze me gerust door!** Maak een [Issue](https://github.com/MysticFist-Tools/music-center/issues)
+aan met je bestanden als bijlage, of dien een pull request in, dan voeg ik ze toe zodat iedereen ze kan gebruiken.
+Verbeteringen aan de bestaande teksten zijn ook welkom.
 
 ## Gebruikte onderdelen
 
