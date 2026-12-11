@@ -3,6 +3,13 @@
 <p><b>What for:</b> looking up missing data and covers at <b>MusicBrainz</b> (a large,
 free music database) and the <b>Cover Art Archive</b> (the matching covers).</p>
 
+<table width="100%"><tr><td class="tip">⏳ <b>Note: this is the slowest step.</b> MusicBrainz allows at most
+<b>one request per second</b>, and every album needs several (searching, fetching the release, the covers).
+Expect <b>a few seconds per album</b>. With thousands of albums this takes <b>hours</b>. You don't have to do it
+all at once: you can always stop and continue later. What you already handled (Accept or Skip) is no longer in
+the list next time. Start with the albums you care about most, or select a few albums and use the right mouse
+button. For a large collection you may also skip this step: steps 1, 3 and 7 do most of the work.</td></tr></table>
+
 <h2>How does it work?</h2>
 <p>Music Center searches per <b>album</b> (artist and album name), shows the releases it found and
 puts your tracks next to the tracks of that release. Only artist and album names and your
@@ -15,7 +22,12 @@ goes wrong.</p>
 <li>On the left a list of releases found (year, country, medium, number of tracks). On the right your
 tracks next to those of the release. <b>Yellow will be changed.</b> Tracks that are not recognised
 stay as they are.</li>
-<li>You can type a different search term yourself if the first one is not good.</li>
+<li>You can type a different search term yourself if the first one is not good. For a CD with
+<b>different artists</b> (Various Artists) Music Center searches on the album name only: adding the artist makes no
+sense there. Searching for an artist with several albums is done per album.</li>
+<li>The <b>Fits</b> column shows how many of your tracks match that release (✔ nearly all, ~ some,
+✘ few). Releases with far fewer tracks than your CD are greyed out at the bottom, and what fits is on top.
+That check takes a few extra requests per search and only happens when you have real titles.</li>
 <li>By default only <b>empty fields</b> are filled in (and capital letters in titles). Tick that
 existing data may be replaced if you want that (also genre and year).</li>
 <li>You can tick or untick the front and back of the cover. They arrive as <code>folder.jpg</code>
@@ -58,4 +70,8 @@ fewer than 10), it is skipped, unless you tick <b>also single songs</b>. Big
 albums go first. If the service is too busy, the program waits by itself. What has been looked at
 before is skipped next time.</p>
 <p>The whole series forms one step: with <b>Undo</b> you reverse it in one go.</p>
+<p><b>Typo in your tags?</b> If nothing is found under the exact album name, the window searches again with a small error margin ('Vantage Pont' finds 'Vantage Point') and then by the titles of your tracks. You get a ⚠ message: check carefully that it is the right album. 'Everything automatic' does not do this.</p>
+<p><b>Safety:</b> a cover never ends up on more than one album. If the same image would go to
+different albums (or to tracks from different albums), it is not placed. The data is accepted, and afterwards you get a
+list of the albums you need to check yourself.</p>
 <table width="100%"><tr><td class="tip">💡 <b>Tip.</b> Via the right mouse button you look up a single album. With one selected track the whole album comes along.</td></tr></table>
