@@ -84,11 +84,32 @@ def _id3_gaat_voor(pad, gegevens):
         logging.info("Geen ID3 in %s: %s", pad, fout)
 
 
+def heeft_beeld(pad):
+    """Zit er een afbeelding in het bestand zelf? 1 = ja, 0 = nee, None = weten we niet."""
+    try:
+        bestand = mutagen.File(pad)
+        if bestand is None:
+            return None
+        if getattr(bestand, "pictures", None):
+            return 1
+        tags = bestand.tags
+        if tags is None:
+            return 0
+        if hasattr(tags, "getall"):  # ID3 (mp3, wav, aiff)
+            return 1 if tags.getall("APIC") else 0
+        return 1 if any(naam in tags for naam in ("covr", "metadata_block_picture",
+                                                  "WM/Picture")) else 0
+    except Exception as fout:
+        logging.info("Afbeelding in bestand niet te controleren (%s): %s", pad, fout)
+        return None
+
+
 def lees_bestand(pad):
     """Lees zoveel mogelijk gegevens uit een muziekbestand."""
     gegevens = {veld: (None if veld in GETALLEN else "") for veld in UIT_BESTAND}
     gegevens["formaat"] = Path(pad).suffix.lstrip(".").upper()
     gegevens["extra"] = "{}"
+    gegevens["beeld_in_bestand"] = None
 
     try:
         tag = TinyTag.get(pad)
@@ -122,6 +143,7 @@ def lees_bestand(pad):
     gegevens["extra"] = json.dumps(extra, ensure_ascii=False)
     if Path(pad).suffix.lower() in {".wav", ".aif", ".aiff"}:
         _id3_gaat_voor(pad, gegevens)
+    gegevens["beeld_in_bestand"] = heeft_beeld(pad)
     return gegevens
 
 
@@ -153,7 +175,7 @@ class Bibliotheek:
                 nummer       INTEGER, schijf INTEGER, jaar TEXT, genre TEXT,
                 componist    TEXT, opmerking TEXT,
                 duur         REAL, bitrate INTEGER, samplerate INTEGER,
-                formaat      TEXT, extra TEXT
+                formaat      TEXT, extra TEXT, beeld_in_bestand INTEGER
             );
             CREATE TABLE IF NOT EXISTS hoezen (
                 sleutel TEXT PRIMARY KEY,
@@ -172,13 +194,20 @@ class Bibliotheek:
         self.db.commit()
 
     def _werk_database_bij(self):
-        """Versie 0.2 kapte jaartallen af. Lees die bestanden opnieuw in."""
-        if self.db.execute("PRAGMA user_version").fetchone()[0] >= 1:
-            return 0
-        aantal = self.db.execute(
-            "UPDATE nummers SET gewijzigd = 0 WHERE jaar <> '' "
-            "AND jaar NOT GLOB '[12][0-9][0-9][0-9]'").rowcount
-        self.db.execute("PRAGMA user_version = 1")
+        """Oudere versies: lees de bestanden opnieuw in waar dat nodig is."""
+        versie = self.db.execute("PRAGMA user_version").fetchone()[0]
+        aantal = 0
+        if versie < 1:  # versie 0.2 kapte jaartallen af
+            aantal = self.db.execute(
+                "UPDATE nummers SET gewijzigd = 0 WHERE jaar <> '' "
+                "AND jaar NOT GLOB '[12][0-9][0-9][0-9]'").rowcount
+            self.db.execute("PRAGMA user_version = 1")
+        if versie < 2:  # sinds 1.3: weten of er een afbeelding in het bestand zelf zit
+            kolommen = {r[1] for r in self.db.execute("PRAGMA table_info(nummers)")}
+            if "beeld_in_bestand" not in kolommen:
+                self.db.execute("ALTER TABLE nummers ADD COLUMN beeld_in_bestand INTEGER")
+            aantal = max(aantal, self.db.execute("UPDATE nummers SET gewijzigd = 0").rowcount)
+            self.db.execute("PRAGMA user_version = 2")
         self.db.commit()
         return aantal
 

@@ -15,17 +15,19 @@ from pathlib import Path
 
 from PySide6.QtCore import (QAbstractTableModel, QItemSelection, QItemSelectionRange,
                             QLibraryInfo, QLocale, QModelIndex, QObject, QProcess,
-                            QSettings, Qt, QThread, QTimer, QTranslator, QUrl, Signal)
-from PySide6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence, QPixmap, QShortcut
+                            QRectF, QSettings, Qt, QThread, QTimer, QTranslator, QUrl, Signal)
+from PySide6.QtGui import (QAction, QColor, QDesktopServices, QIcon, QKeySequence, QPainter,
+                           QPen, QPixmap, QShortcut)
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
     QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow,
     QMenu, QMessageBox, QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QTableView,
     QTabWidget, QTextEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 import aanpassen
 import albums
+import assistent
 import bijwerken
 import herkennen
 import online
@@ -40,7 +42,7 @@ from vensters import NaamVenster, TagVenster, voortgangsvenster
 import taal
 from taal import tr
 
-VERSIE = "1.2"
+VERSIE = "1.3"
 if getattr(sys, "frozen", False):          # de versie met Python erin (MusicCenter.exe)
     PROGRAMMAMAP = Path(sys.executable).resolve().parent
 else:                                       # de map boven 'broncode'
@@ -48,9 +50,35 @@ else:                                       # de map boven 'broncode'
 DATAMAP = PROGRAMMAMAP / "data"
 
 KOLOMMEN = [(tr("text_title_2"), "titel"), (tr("text_artist"), "artiest"), ("Album", "album"),
-            (tr("item_no"), "nummer"), (tr("text_year"), "jaar"), (tr("text_genre"), "genre"),
-            (tr("item_length"), "duur"), (tr("item_type"), "formaat")]
-BREEDTES = [220, 160, 180, 40, 50, 100, 55, 55]
+            ("CD", "schijf"), (tr("item_no"), "nummer"), (tr("text_year"), "jaar"), (tr("text_genre"), "genre"),
+            (tr("item_length"), "duur"), (tr("item_type"), "formaat"), (tr("title_cover"), "hoes")]
+BREEDTES = [220, 160, 180, 45, 45, 55, 100, 55, 55, 50]
+NUMMERVELDEN = ("nummer", "schijf", "duur")
+
+_LICHT = {True: "#4fb26b", False: "#e36b6b", None: "#cfcfcf"}  # ja / nee / weten we niet
+_LICHTEN = {}
+
+
+def hoeslichten(voor, achter, bestand):
+    """Een plat liggend verkeerslicht: voorkant, achterkant, in het bestand zelf."""
+    sleutel = (voor, achter, bestand)
+    if sleutel not in _LICHTEN:
+        schaal, b, h = 2, 34, 12
+        kaart = QPixmap(b * schaal, h * schaal)
+        kaart.setDevicePixelRatio(schaal)
+        kaart.fill(Qt.GlobalColor.transparent)
+        tekenaar = QPainter(kaart)
+        tekenaar.setRenderHint(QPainter.RenderHint.Antialiasing)
+        tekenaar.setPen(QPen(QColor("#a8a8a8"), 0.7))  # alleen een dun randje, geen donker kader
+        tekenaar.setBrush(Qt.BrushStyle.NoBrush)
+        tekenaar.drawRoundedRect(QRectF(0.5, 0.5, b - 1, h - 1), 5.5, 5.5)
+        tekenaar.setPen(Qt.PenStyle.NoPen)
+        for i, toestand in enumerate((voor, achter, bestand)):
+            tekenaar.setBrush(QColor(_LICHT[toestand]))
+            tekenaar.drawEllipse(QRectF(3 + i * 10.5, 2.5, 7, 7))
+        tekenaar.end()
+        _LICHTEN[sleutel] = kaart
+    return _LICHTEN[sleutel]
 
 NAMEN = {"titel": tr("text_title_2"), "artiest": tr("text_artist"), "albumartiest": tr("text_album_artist"),
          "album": "Album", "nummer": tr("text_track"), "schijf": tr("text_disc_2"), "jaar": tr("text_year"),
@@ -74,10 +102,29 @@ class NummerModel(QAbstractTableModel):
         self.zichtbaar = []
         self.zoek = ""
         self.filters = {}
-        self.sorteer_kolom = 1
-        self.volgorde = Qt.SortOrder.AscendingOrder
+        # op welke kolommen gesorteerd wordt: [(kolom, volgorde), ...], de eerste telt het zwaarst
+        self.sortering = [(1, Qt.SortOrder.AscendingOrder)]
+        self.bib = None  # nodig om te weten of een hoes er is
+        self._hoes_cache = {}
+
+    def hoes_toestand(self, nummer):
+        """(voorkant, achterkant, in bestand zelf): True / False / None (onbekend)."""
+        if self.bib is None:
+            return False, False, None
+        sleutel = (self.bib.hoes_sleutel(nummer), os.path.dirname(nummer["pad"]))
+        if sleutel not in self._hoes_cache:
+            try:
+                self._hoes_cache[sleutel] = (aanpassen.heeft_hoes(self.bib, [nummer], "voor"),
+                                             aanpassen.heeft_hoes(self.bib, [nummer], "achter"))
+            except Exception:  # een onleesbare map mag de lijst niet stoppen
+                logging.exception("Hoes controleren mislukt")
+                self._hoes_cache[sleutel] = (False, False)
+        voor, achter = self._hoes_cache[sleutel]
+        bestand = nummer.get("beeld_in_bestand")
+        return voor, achter, None if bestand is None else bool(bestand)
 
     def laad(self, nummers):
+        self._hoes_cache = {}
         for n in nummers:
             n["_zoek"] = zoektekst(" ".join(str(n[v] or "") for v in (
                 "titel", "artiest", "albumartiest", "album", "genre", "jaar",
@@ -94,24 +141,44 @@ class NummerModel(QAbstractTableModel):
             return False
         return all(woord in nummer["_zoek"] for woord in zoektekst(self.zoek).split())
 
+    def _waarde(self, nummer, veld):
+        if veld == "hoes":
+            return tuple(t is True for t in self.hoes_toestand(nummer))  # zonder hoes eerst
+        if veld in NUMMERVELDEN:
+            return nummer[veld] or 0
+        return zoektekst(nummer[veld] or "")
+
     def ververs(self):
         self.beginResetModel()
-        veld = KOLOMMEN[self.sorteer_kolom][1]
-
-        def sleutel(n):
-            hoofd = n[veld]
-            if veld in ("nummer", "duur"):
-                hoofd = hoofd or 0
-            else:
-                hoofd = zoektekst(hoofd or "")
-            # binnen dezelfde waarde: per album in de juiste volgorde
-            return (hoofd, zoektekst(n["album"] or ""), n["schijf"] or 0,
-                    n["nummer"] or 0, zoektekst(n["titel"]))
-
-        self.zichtbaar = sorted(
-            (n for n in self.alles if self.past(n)), key=sleutel,
-            reverse=self.volgorde == Qt.SortOrder.DescendingOrder)
+        lijst = [n for n in self.alles if self.past(n)]
+        # wat gelijk blijft, staat per album in de juiste volgorde
+        lijst.sort(key=lambda n: (zoektekst(n["album"] or ""), n["schijf"] or 0,
+                                  n["nummer"] or 0, zoektekst(n["titel"])))
+        # van de minst naar de meest belangrijke kolom; sorteren is stabiel, dus de
+        # belangrijkste kolom heeft het laatste woord
+        for kolom, volgorde in reversed(self.sortering):
+            veld = KOLOMMEN[kolom][1]
+            lijst.sort(key=lambda n: self._waarde(n, veld),
+                       reverse=volgorde == Qt.SortOrder.DescendingOrder)
+        self.zichtbaar = lijst
         self.endResetModel()
+
+    def sorteer_op(self, kolom, extra=False):
+        """Klik op een kolomkop. Met 'extra' (Shift) komt de kolom erbij als volgende sleutel;
+        een kolom die er al bij zit draait om."""
+        omgekeerd = {Qt.SortOrder.AscendingOrder: Qt.SortOrder.DescendingOrder,
+                     Qt.SortOrder.DescendingOrder: Qt.SortOrder.AscendingOrder}
+        kolommen = [k for k, _ in self.sortering]
+        if extra and kolom in kolommen:
+            self.sortering = [(k, omgekeerd[o] if k == kolom else o) for k, o in self.sortering]
+        elif extra:
+            self.sortering = self.sortering + [(kolom, Qt.SortOrder.AscendingOrder)]
+        elif kolommen == [kolom]:
+            self.sortering = [(kolom, omgekeerd[self.sortering[0][1]])]
+        else:
+            self.sortering = [(kolom, Qt.SortOrder.AscendingOrder)]
+        self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(KOLOMMEN) - 1)
+        self.ververs()
 
     def rowCount(self, ouder=QModelIndex()):
         return 0 if ouder.isValid() else len(self.zichtbaar)
@@ -123,20 +190,34 @@ class NummerModel(QAbstractTableModel):
         if not index.isValid():
             return None
         veld = KOLOMMEN[index.column()][1]
+        if veld == "hoes":
+            toestand = self.hoes_toestand(self.zichtbaar[index.row()])
+            if rol == Qt.ItemDataRole.DecorationRole:
+                return hoeslichten(*toestand)
+            if rol == Qt.ItemDataRole.ToolTipRole:
+                woord = {True: tr("word_yes"), False: tr("word_no"), None: tr("word_unknown")}
+                return tr("text_cover_lights_tip").format(*(woord[t] for t in toestand))
+            return None
         waarde = self.zichtbaar[index.row()][veld]
         if rol == Qt.ItemDataRole.DisplayRole:
             return tijd(waarde) if veld == "duur" else ("" if waarde is None else str(waarde))
-        if rol == Qt.ItemDataRole.TextAlignmentRole and veld in ("nummer", "duur"):
+        if rol == Qt.ItemDataRole.TextAlignmentRole and veld in NUMMERVELDEN:
             return int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         return None
 
     def headerData(self, sectie, richting, rol=Qt.ItemDataRole.DisplayRole):
         if richting == Qt.Orientation.Horizontal and rol == Qt.ItemDataRole.DisplayRole:
-            return KOLOMMEN[sectie][0]
+            naam = KOLOMMEN[sectie][0]
+            if len(self.sortering) > 1:  # meerdere sleutels: pijl en volgorde in de kop zelf
+                for plaats, (kolom, volgorde) in enumerate(self.sortering, 1):
+                    if kolom == sectie:
+                        pijl = "▲" if volgorde == Qt.SortOrder.AscendingOrder else "▼"
+                        return f"{naam} {pijl}{plaats}"
+            return naam
         return None
 
     def sort(self, kolom, volgorde=Qt.SortOrder.AscendingOrder):
-        self.sorteer_kolom, self.volgorde = kolom, volgorde
+        self.sortering = [(kolom, volgorde)]
         self.ververs()
 
 
@@ -340,6 +421,13 @@ class MusicCenter(QMainWindow):
         self.instellingen = QSettings(str(DATAMAP / "instellingen.ini"),
                                       QSettings.Format.IniFormat)
         self.scanner = None
+        # opkuis-assistent: tijdens een stap werkt die op deze nummers ({"ids": None} = alles)
+        self._assistent_bereik = None
+        # hoe een actie afliep: "af", "half" (gestopt, geannuleerd) of None (niets te doen)
+        self.stap_uitkomst = None
+        self.assistent_herkent = False
+        self.assistent_venster = None
+        self._aanbod = None
         self.wachtrij = []       # id's in de volgorde waarin ze spelen
         self.speelt_id = None
 
@@ -416,6 +504,7 @@ class MusicCenter(QMainWindow):
         self.actie_sleutel = self._actie(tr("action_11_set_acoustid_key"),
                                          self.acoustid_sleutel_instellen)
         self.actie_ongedaan = self._actie(tr("action_undo"), self.ongedaan)
+        self.actie_assistent = self._actie(tr("action_cleanup_assistant"), self.assistent_openen)
         self.actie_stop_inlezen = self._actie(tr("action_stop"), self.stop_inlezen)
         self.actie_stop_inlezen.setVisible(False)
         self.actie_handleiding = self._actie(tr("action_manual"), self.handleiding_openen, "F1")
@@ -452,6 +541,8 @@ class MusicCenter(QMainWindow):
         self.knop_liedjes.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_liedjes)
         menu = QMenu(self)
+        # bovenaan: de assistent die alles in de goede volgorde aanbiedt
+        menu.addAction(self.actie_assistent)
         # rubrieken; een nieuwe actie krijgt gewoon het volgende nummer in zijn rubriek
         menu.addSection(tr("text_clean_up"))
         menu.addActions([self.actie_albums, self.actie_fouten,
@@ -468,6 +559,11 @@ class MusicCenter(QMainWindow):
         self.knop_acties.setMenu(menu)
         self.knop_acties.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_acties)
+        # ook als aparte knop: wie de handleiding niet leest, ziet hem zo toch
+        self.knop_assistent = QToolButton()
+        self.knop_assistent.setDefaultAction(self.actie_assistent)
+        self.knop_assistent.setToolTip(tr("tooltip_cleanup_assistant"))
+        balk.addWidget(self.knop_assistent)
         balk.addAction(self.actie_ongedaan)
         balk.addAction(self.actie_stop_inlezen)
         # helemaal rechts: het Help-menu, zoals in de meeste programma's
@@ -536,8 +632,19 @@ class MusicCenter(QMainWindow):
         rij.addWidget(wis)
         return rij
 
+    def _kop_geklikt(self, kolom):
+        extra = bool(QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier)
+        self.model.sorteer_op(kolom, extra)
+        kop = self.tabel.horizontalHeader()
+        eerste, volgorde = self.model.sortering[0]
+        kop.blockSignals(True)
+        kop.setSortIndicator(eerste, volgorde)
+        kop.blockSignals(False)
+        kop.setSortIndicatorShown(len(self.model.sortering) == 1)  # anders staat het in de koppen
+
     def _maak_tabel(self):
         self.model = NummerModel()
+        self.model.bib = self.bib
         self.tabel = QTableView()
         self.tabel.setModel(self.model)
         self.tabel.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -553,7 +660,11 @@ class MusicCenter(QMainWindow):
         for i, breedte in enumerate(BREEDTES):
             self.tabel.setColumnWidth(i, breedte)
         kop.setSortIndicator(1, Qt.SortOrder.AscendingOrder)
-        self.tabel.setSortingEnabled(True)
+        # we sorteren zelf: een klik sorteert op die kolom, Shift+klik voegt een kolom toe
+        self.tabel.setSortingEnabled(False)
+        kop.setSectionsClickable(True)
+        kop.setSortIndicatorShown(True)
+        kop.sectionClicked.connect(self._kop_geklikt)
         self.tabel.doubleClicked.connect(lambda i: self.speel_vanaf(i.row()))
         self.tabel.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tabel.customContextMenuRequested.connect(self._menu)
@@ -749,6 +860,8 @@ class MusicCenter(QMainWindow):
                 map_ = aanpassen.eigen_albummap(self.bib, album)
                 if map_:
                     aanpassen.bewaar_in_albummap(self.bib, actie, map_, kant, bron, True)
+            except aanpassen.HoesGeweigerd as fout:
+                QMessageBox.warning(self, tr("title_cover"), str(fout))
             except OSError as fout:
                 QMessageBox.warning(self, tr("title_cover"), tr(("msg_could_not_save_the_image")).format(fout))
             self.toon_details()
@@ -867,10 +980,12 @@ class MusicCenter(QMainWindow):
         """Voorbeeld tonen en wegschrijven. Geeft True als er geschreven is."""
         plan = self._nog_te_schrijven(nummers)
         if plan is None:
+            self.stap_uitkomst = "half"
             return False
         dialoog = TagVenster(plan, NAMEN, self,
                              lambda ouder: self._hoezen_te_schrijven(ouder, nummers))
         if not dialoog.exec():
+            self.stap_uitkomst = "half"
             return False
         self._speler_loslaten()
         actie = aanpassen.nieuwe_actie(self.bib)  # samen een stap om terug te draaien
@@ -888,6 +1003,7 @@ class MusicCenter(QMainWindow):
             fouten += mislukt
             if gestopt:
                 break
+        self.stap_uitkomst = "half" if gestopt else "af"
         self._meld(" ".join(meldingen), fouten)
         return True
 
@@ -956,6 +1072,7 @@ class MusicCenter(QMainWindow):
         ids = [n["id"] for n in gekozen]
         plan = self._nog_te_schrijven(gekozen)
         if plan is None:
+            self.stap_uitkomst = "half"
             return
         if plan:
             antwoord = QMessageBox.question(
@@ -963,16 +1080,20 @@ class MusicCenter(QMainWindow):
                 tr(("msg_for_file_s_your_changes")).format(len(plan)),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel)
             if antwoord != QMessageBox.StandardButton.Yes or not self._schrijf(gekozen):
+                self.stap_uitkomst = "half"
                 return
             gekozen = self._op_id(ids)
             plan = self._nog_te_schrijven(gekozen)
             if plan is None:
+                self.stap_uitkomst = "half"
                 return
         dialoog = NaamVenster(self.bib, gekozen, self.instellingen, self,
                               [regel["id"] for regel in plan])
         if not dialoog.exec():
+            self.stap_uitkomst = "half"
             return
         self._speler_loslaten()
+        self.stap_uitkomst = "af"
         venster, stap = voortgangsvenster(self, tr("text_renaming"), len(dialoog.plan))
         gelukt, fouten = aanpassen.voer_namen_uit(self.bib, dialoog.plan, stap)
         venster.close()
@@ -982,6 +1103,12 @@ class MusicCenter(QMainWindow):
 
     def _bereik(self):
         """Twee of meer geselecteerd = die nummers, anders alles."""
+        if self._assistent_bereik is not None:  # de assistent beslist, niet de selectie
+            ids = self._assistent_bereik["ids"]
+            if ids is None:
+                return list(self.model.alles), tr("item_all_tracks").format(len(self.model.alles))
+            gekozen = [n for n in self.model.alles if n["id"] in ids]
+            return gekozen, tr("item_new_tracks").format(len(gekozen))
         gekozen = self.selectie()
         if len(gekozen) > 1:
             return gekozen, tr("item_selected_tracks").format(len(gekozen))
@@ -1017,11 +1144,13 @@ class MusicCenter(QMainWindow):
             QMessageBox.information(self, tr("title_check_albums"), tr("msg_nothing_to_complete"))
             return
         if not venster.exec():
+            self.stap_uitkomst = "half"
             return
         schrijven = venster.schrijven.isChecked()
         self._pas_database_aan(venster.gekozen(), melden=not schrijven)
         if schrijven and venster.ids():
             self._schrijf(self._op_id(venster.ids()))
+        self.stap_uitkomst = "af"
 
     def online_zoeken(self):
         """Via Acties: zelfde regel als de andere acties."""
@@ -1042,22 +1171,28 @@ class MusicCenter(QMainWindow):
                 tr("text_musicbrainz_asks_for_an_e"))
             contact = contact.strip()
             if not ok or not contact:
+                self.stap_uitkomst = "half"
                 return
             self.instellingen.setValue("contact", contact)
         groepen = online.groepeer(gekozen, self.model.alles)
-        weggelaten = 0
+        weggelaten = zelf = 0
         if len(groepen) > 1:  # vraag je een enkel album, dan zoeken we altijd
-            groepen, weggelaten = self._zonder_hoezen_in_orde(groepen)
+            groepen, weggelaten, zelf = self._zonder_hoezen_in_orde(groepen)
             if groepen is None:
+                self.stap_uitkomst = "half"
                 return
             if not groepen:
                 QMessageBox.information(
                     self, tr("title_music_center"),
-                    tr(("msg_all_albums_already_have_their")).format(weggelaten))
+                    tr("msg_all_albums_already_handled").format(weggelaten + zelf))
                 return
         venster = OnlineVenster(self.bib, online.Zoeker(contact, VERSIE), groepen, NAMEN, self)
         venster.weggelaten = weggelaten
+        venster.zelf_gedaan = zelf
         venster.exec()
+        # gestopt voor het laatste album: de assistent laat deze stap op half staan
+        uitkomst = "af" if venster.helemaal_af else "half"
+        self.stap_uitkomst = uitkomst
         if not venster.gewijzigd:
             return
         self.herlaad()
@@ -1067,21 +1202,26 @@ class MusicCenter(QMainWindow):
                 tr(("msg_for_album_s_the_cover")).format(venster.nog_niet_in_map))
         if venster.schrijven.isChecked() and venster.aangepast:
             self._schrijf(self._op_id(venster.aangepast))
+        self.stap_uitkomst = uitkomst
 
     def _zonder_hoezen_in_orde(self, groepen):
-        """(albums waar nog een hoes voor te zoeken is, aantal weggelaten)."""
+        """(albums waar nog iets te zoeken is, aantal met hoezen in orde, aantal door jou behandeld)."""
         venster, stap = voortgangsvenster(self, tr("text_checking_which_covers_already_exist"),
                                           len(groepen))
         gevonden = aanpassen.online_gevonden(self.bib)
-        over = []
+        over, hoezen, zelf = [], 0, 0
         for i, leden in enumerate(groepen):
             if not stap(i):
                 venster.close()
-                return None, 0
-            if not aanpassen.hoezen_in_orde(self.bib, leden, gevonden):
+                return None, 0, 0
+            if aanpassen.hoezen_in_orde(self.bib, leden, gevonden):
+                hoezen += 1
+            elif aanpassen.zelf_bekeken(self.bib, leden):
+                zelf += 1
+            else:
                 over.append(leden)
         venster.close()
-        return over, len(groepen) - len(over)
+        return over, hoezen, zelf
 
     def foute_info(self):
         if self.bezig():
@@ -1094,14 +1234,26 @@ class MusicCenter(QMainWindow):
         venster = FoutenVenster(voorstellen, NAMEN, titel, self)
         if venster.exec():
             self._pas_database_aan(venster.gekozen())
+            self.stap_uitkomst = "af"
+        else:
+            self.stap_uitkomst = "half"
 
     def gelijktrekken(self):
         if self.bezig():
             return
         nummers, titel = self._bereik()
         venster = SchrijfwijzenVenster(nummers, NAMEN, titel, self)
+        if not any(g["aan"] for groepen in venster.groepen.values() for g in groepen):
+            # niets gelijk te trekken: melden in plaats van een leeg venster te tonen
+            QMessageBox.information(self, tr("title_make_spellings_consistent").format(titel),
+                                    tr("msg_no_spelling_differences_found"))
+            self.stap_uitkomst = "af"
+            return
         if venster.exec():
             self._pas_database_aan(opkuisen.wijzigingen_schrijfwijzen(venster.gekozen()))
+            self.stap_uitkomst = "af"
+        else:
+            self.stap_uitkomst = "half"
 
     def dubbels(self):
         if self.bezig():
@@ -1113,6 +1265,7 @@ class MusicCenter(QMainWindow):
         gestopt = venster.wasCanceled()
         venster.close()
         if gestopt:
+            self.stap_uitkomst = "half"
             return
         if not groepen:
             QMessageBox.information(self, tr("title_duplicate_tracks"), tr("msg_no_duplicates_found"))
@@ -1120,6 +1273,7 @@ class MusicCenter(QMainWindow):
         dialoog = DubbelsVenster(groepen, self.beluister, titel, self)
         akkoord = dialoog.exec()
         self._speler_loslaten()
+        self.stap_uitkomst = "af" if akkoord else "half"
         if akkoord:
             weg = dialoog.gekozen()
             venster, stap = voortgangsvenster(self, tr("text_setting_aside"), len(weg))
@@ -1205,7 +1359,7 @@ class MusicCenter(QMainWindow):
                       self.actie_schrijfwijzen, self.actie_dubbels,
                       self.actie_schrijven, self.actie_namen, self.actie_online,
                       self.actie_herkennen, self.actie_herkend, self.actie_sleutel,
-                      self.actie_uithalen,
+                      self.actie_uithalen, self.actie_assistent,
                       self.actie_ongedaan):
             actie.setEnabled(not bezig)
         self.actie_stop_inlezen.setVisible(bezig)
@@ -1214,6 +1368,8 @@ class MusicCenter(QMainWindow):
     def inlezen(self):
         if self.bezig() or not self.bib.mappen():
             return
+        self._scan_begin = time.time()
+        self._scan_was_leeg = not self.model.alles
         self.scanner = Scanner(self)
         self.scanner.voortgang.connect(self._scan_voortgang)
         self.scanner.klaar.connect(self._scan_klaar)
@@ -1235,6 +1391,8 @@ class MusicCenter(QMainWindow):
         self.herlaad()
         tekst = (tr("text_new_changed_gone_tracks_in").format(tr("text_stopped") if r['gestopt'] else tr("text_done"), r['nieuw'], r['aangepast'], r['verwijderd'], len(self.model.alles)))
         self.statusBar().showMessage(tekst)
+        if r["nieuw"] and not r["gestopt"]:
+            self._aanbod = r["nieuw"]  # na het inlezen de assistent aanbieden
         if r["onbereikbaar"]:
             QMessageBox.information(
                 self, tr("title_not_everything_was_reachable"),
@@ -1263,6 +1421,7 @@ class MusicCenter(QMainWindow):
                 tr(("msg_to_recognise_a_track_by")).format(hulpmap),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if antwoord != QMessageBox.StandardButton.Yes:
+                self.stap_uitkomst = "half"
                 return
             try:
                 fpcalc = op_achtergrond(self, tr("text_downloading_fpcalc"),
@@ -1271,8 +1430,10 @@ class MusicCenter(QMainWindow):
                 QMessageBox.warning(
                     self, tr("title_download_failed"),
                     tr(("msg_you_can_also_download_fpcalc")).format(fout, hulpmap))
+                self.stap_uitkomst = "half"
                 return
             if not fpcalc:  # je klikte op Stoppen
+                self.stap_uitkomst = "half"
                 return
         te_doen = herkennen.te_proberen(self.bib, gekozen)
         opnieuw = len(herkennen.te_proberen(self.bib, gekozen, opnieuw=True)) - len(te_doen)
@@ -1288,6 +1449,7 @@ class MusicCenter(QMainWindow):
         if not sleutel_:
             sleutel_ = self.acoustid_sleutel_instellen()
             if not sleutel_:
+                self.stap_uitkomst = "half"
                 return
         ook_opnieuw = False
         if opnieuw:
@@ -1324,6 +1486,7 @@ class MusicCenter(QMainWindow):
             tr(("msg_recognise_track_s_that_takes")).format(len(ids), minuten),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if antwoord != QMessageBox.StandardButton.Yes:
+            self.stap_uitkomst = "half"
             return
         self._herken_uitslag = None
         self.scanner = Herkenwerker(ids, fpcalc, sleutel_, self)
@@ -1352,8 +1515,11 @@ class MusicCenter(QMainWindow):
             tr("status_recognising_recognised_nothing_found").format(klaar, totaal, os.path.basename(pad), telling['gevonden'], telling['geen']))
 
     def _herken_einde(self):
-        self._scan_einde()
+        door_assistent, self.assistent_herkent = self.assistent_herkent, False
         r, self._herken_uitslag = self._herken_uitslag, None
+        if door_assistent:  # gestopt of mislukt: de stap blijft half
+            self.stap_uitkomst = "af" if r and not r["gestopt"] and not r["reden"] else "half"
+        self._scan_einde()
         if not r:
             return
         tekst = (tr("text_recognised_nothing_found_file_s").format(tr("text_stopped") if r['gestopt'] else tr("text_done"), r['gevonden'], r['geen'], r['fout']))
@@ -1366,6 +1532,8 @@ class MusicCenter(QMainWindow):
             if not r["reden"]:
                 QMessageBox.information(self, tr("title_recognise"), tekst)
             return
+        if door_assistent:
+            return  # de assistent biedt zelf stap 8 aan
         antwoord = QMessageBox.question(
             self, tr("title_recognise"), tr(("msg_check_the_recognised_tracks_now")).format(tekst),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
@@ -1388,6 +1556,9 @@ class MusicCenter(QMainWindow):
             negeren=lambda weg: herkennen.negeer(self.bib, weg))
         if venster.exec():
             self._pas_database_aan(venster.gekozen())
+            self.stap_uitkomst = "af"
+        else:
+            self.stap_uitkomst = "half"
 
     # ---------- taal ----------
 
@@ -1507,6 +1678,74 @@ class MusicCenter(QMainWindow):
         self.scanner.deleteLater()
         self.scanner = None
         self._knoppen_bij_scan(False)
+        if self._aanbod:
+            self._aanbod = None
+            QTimer.singleShot(300, self._bied_assistent_aan)
+
+    # ---------- opkuis-assistent ----------
+
+    def _voortgang_assistent(self):
+        return assistent.Voortgang(str(DATAMAP / "assistent.json"))
+
+    def _bied_assistent_aan(self):
+        """Na het eerste inlezen, of als er nieuwe nummers bij zijn: de assistent aanbieden."""
+        if self.bezig() or str(self.instellingen.value("assistent_aanbieden", "true")).lower() == "false":
+            return
+        if self.assistent_venster is not None and self.assistent_venster.isVisible():
+            return
+        voortgang = self._voortgang_assistent()
+        if self._scan_was_leeg:
+            ids, vraag = None, tr("msg_assistant_offer_first").format(len(self.model.alles))
+        else:
+            if voortgang.bezig and voortgang.ids is None:
+                return  # er loopt al een ronde voor alles: de nieuwe zitten daar al in
+            nieuw = {r[0] for r in self.bib.db.execute(
+                "SELECT id FROM nummers WHERE toegevoegd >= ?", (self._scan_begin - 1,))}
+            if not nieuw:
+                return
+            ids = nieuw | set(voortgang.ids or []) if voortgang.bezig else nieuw
+            vraag = tr("msg_assistant_offer_new").format(len(nieuw))
+        doos = QMessageBox(QMessageBox.Icon.Question, tr("title_cleanup_assistant"), vraag,
+                           QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, self)
+        doos.setDefaultButton(QMessageBox.StandardButton.Yes)
+        niet_meer = QCheckBox(tr("check_do_not_offer_the_assistant_again"))
+        doos.setCheckBox(niet_meer)
+        antwoord = doos.exec()
+        if niet_meer.isChecked():
+            self.instellingen.setValue("assistent_aanbieden", "false")
+        if antwoord == QMessageBox.StandardButton.Yes:
+            voortgang.begin(ids)
+            self._toon_assistent(voortgang)
+
+    def assistent_openen(self):
+        """Via de knop: verder waar je was, of een nieuwe ronde voor alle nummers."""
+        if self.assistent_venster is not None and self.assistent_venster.isVisible():
+            self.assistent_venster.raise_()
+            self.assistent_venster.activateWindow()
+            return
+        voortgang = self._voortgang_assistent()
+        if not voortgang.bezig:
+            voortgang.begin(None)
+        self._toon_assistent(voortgang)
+
+    def _toon_assistent(self, voortgang):
+        if self.assistent_venster is not None:
+            self.assistent_venster.close()
+            self.assistent_venster.deleteLater()
+        self.assistent_venster = assistent.AssistentVenster(self, voortgang)
+        self.assistent_venster.show()
+
+    def assistent_stap(self, methode, ids):
+        """Een actie uitvoeren voor de assistent, op zijn nummers en niet op de selectie."""
+        self._assistent_bereik = {"ids": set(ids) if ids is not None else None}
+        self.assistent_herkent = methode == "herkennen_starten"
+        self.stap_uitkomst = None
+        try:
+            getattr(self, methode)()
+        finally:
+            self._assistent_bereik = None
+            if not self.bezig():
+                self.assistent_herkent = False
 
     # ---------- afspelen ----------
 

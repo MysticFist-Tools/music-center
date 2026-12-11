@@ -10,9 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDialog,
-                               QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox,
-                               QProgressDialog, QPushButton, QSplitter, QTableWidget,
-                               QTableWidgetItem, QVBoxLayout, QWidget)
+                               QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+                               QMessageBox, QProgressDialog, QPushButton, QSplitter,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import aanpassen
 import online
@@ -63,13 +63,34 @@ def _cel(tekst, tip=None):
     return cel
 
 
+def _met_tekst(knop, tekst):
+    """Een vinkje of keuzerondje met een tekst ernaast die netjes afbreekt (klikken werkt)."""
+    label = QLabel(tekst)
+    label.setWordWrap(True)
+    label.mousePressEvent = lambda _e, k=knop: k.click()
+    rij = QHBoxLayout()
+    rij.addWidget(knop, 0, Qt.AlignmentFlag.AlignTop)
+    rij.addWidget(label, 1)
+    return rij
+
+
+def _vinkje(opmaak, tekst):
+    vinkje = QCheckBox()
+    opmaak.addLayout(_met_tekst(vinkje, tekst))
+    return vinkje
+
+
 class OnlineVenster(QDialog):
     rustpauze = 60  # seconden wachten als de dienst het te druk heeft
     weggelaten = 0  # albums die niet in de lijst staan omdat hun hoezen er al zijn
+    zelf_gedaan = 0  # albums die niet in de lijst staan omdat je ze al behandeld hebt
 
     def __init__(self, bib, zoeker, groepen, namen, ouder=None):
         super().__init__(ouder)
         self.bib, self.zoeker, self.groepen, self.namen = bib, zoeker, groepen, namen
+        self.helemaal_af = False  # tot het laatste album bekeken is (voor de assistent)
+        self.geweigerd = []  # albums waarvan de hoes niet geplaatst is (zou bij meer albums komen)
+        self.laatste_weigering = ""
         self.plaats = 0
         self.treffers = []
         self.uitgave = None
@@ -101,8 +122,8 @@ class OnlineVenster(QDialog):
 
         boven = QSplitter()
         self.lijst = _tabel([tr("text_artist"), "Album", tr("text_year"), tr("item_country"), tr("item_medium"), tr("item_tracks"),
-                             tr("item_notes")])
-        for kolom, breedte in enumerate([160, 220, 45, 40, 90, 60, 120]):
+                             tr("item_fits"), tr("item_notes")])
+        for kolom, breedte in enumerate([160, 220, 45, 40, 90, 60, 110, 120]):
             self.lijst.setColumnWidth(kolom, breedte)
         self.lijst.horizontalHeader().setStretchLastSection(True)
         self.lijst.itemSelectionChanged.connect(self._gekozen)
@@ -135,28 +156,35 @@ class OnlineVenster(QDialog):
         self.sporen.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         opmaak.addWidget(self.sporen, 1)
 
-        self.zeker = QCheckBox(
-            tr("check_i_am_sure_this_is"))
+        onder = QHBoxLayout()
+        # links: handmatig nakijken
+        manueel = QGroupBox(tr("title_manual"))
+        kolom = QVBoxLayout(manueel)
+        self.zeker = _vinkje(kolom, tr("check_i_am_sure_this_is"))
         self.zeker.toggled.connect(self._zeker_veranderd)
-        opmaak.addWidget(self.zeker)
-        self.vervangen = QCheckBox(tr("check_also_replace_data_that_is"))
+        self.vervangen = _vinkje(kolom, tr("check_also_replace_data_that_is"))
         self.vervangen.setChecked(True)  # online is meestal juister dan wat in de bestanden staat
         self.vervangen.toggled.connect(lambda _: self._toon_sporen())
-        opmaak.addWidget(self.vervangen)
-        self.schrijven = QCheckBox(tr("check_after_closing_also_write_the"))
-        opmaak.addWidget(self.schrijven)
-        self.lossen = QCheckBox(tr("check_with_everything_automatic_also_look"))
-        opmaak.addWidget(self.lossen)
-        knoppen = QHBoxLayout()
+        self.schrijven = _vinkje(kolom, tr("check_after_closing_also_write_the"))
+        kolom.addStretch()
+        onder.addWidget(manueel, 3)
+        # rechts: alles automatisch
+        auto = QGroupBox(tr("title_automatic"))
+        kolom = QVBoxLayout(auto)
         self.knop_alles = QPushButton(tr("button_everything_automatic_only_the_sure"))
         self.knop_alles.setAutoDefault(False)
         self.knop_alles.clicked.connect(lambda _=False: self.alles_automatisch())
-        knoppen.addWidget(self.knop_alles)
+        kolom.addWidget(self.knop_alles)
+        self.lossen = _vinkje(kolom, tr("check_with_everything_automatic_also_look"))
+        kolom.addStretch()
+        onder.addWidget(auto, 2)
+        opmaak.addLayout(onder)
+        knoppen = QHBoxLayout()
         knoppen.addStretch()
         self.knop_neem = QPushButton(tr("button_accept_and_next"))
         overslaan = QPushButton(tr("button_skip"))
         sluiten = QPushButton(tr("button_close"))
-        for knop, actie in ((self.knop_neem, self.overnemen), (overslaan, self.volgende),
+        for knop, actie in ((self.knop_neem, self.overnemen), (overslaan, self.overslaan_album),
                             (sluiten, self.accept)):
             knop.setAutoDefault(False)
             knop.clicked.connect(lambda _=False, a=actie: a())
@@ -183,12 +211,16 @@ class OnlineVenster(QDialog):
         self.zeker.setChecked(False)  # per album opnieuw beslissen
         self.zeker.blockSignals(False)
         artiest, album = online.zoekwoorden(self.leden)
+        if online.is_verzamelartiest(artiest):
+            artiest = ""  # bij verschillende artiesten zoek je alleen op het album
         self.artiest.setText(artiest)
         self.album.setText(album)
         self.kop.setText(
             tr("text_b_album_of_b_track").format(self.plaats + 1, len(self.groepen), len(self.leden), os.path.dirname(self.leden[0]['pad']))
             + (tr("text_br_album_s_that_already").format(self.weggelaten)
-               if self.weggelaten else ""))
+               if self.weggelaten else "")
+            + (tr("text_br_album_s_you_handled_before").format(self.zelf_gedaan)
+               if self.zelf_gedaan else ""))
         self.zoek()
 
     def _leeg(self):
@@ -220,26 +252,72 @@ class OnlineVenster(QDialog):
         self.treffers = []
         self.melding.setText("")
         self._leeg()
-        if not album:
-            self.melding.setText(tr("text_enter_an_album_name_and"))
-            return
         aantal = online.verwacht_aantal(self.leden)
-        treffers = self._haal(tr("text_searching_musicbrainz"),
-                              lambda: self.zoeker.zoek(artiest, album, aantal))
+        op_titels = False
+        soepel = False
+        if not album:
+            # geen albumnaam (bv. in ---ONBEKEND---): zoek op welk album je nummers staan
+            titels = online.zoektitels(self.leden)
+            if not titels:
+                self.melding.setText(tr("text_enter_an_album_name_and"))
+                return
+            op_titels = True
+            treffers = self._haal(tr("text_searching_musicbrainz"),
+                                  lambda: self.zoeker.zoek_op_nummers(artiest, titels, aantal))
+        else:
+            treffers = self._haal(tr("text_searching_musicbrainz"),
+                                  lambda: self.zoeker.zoek(artiest, album, aantal,
+                                                           online.is_verzameling(self.leden),
+                                                           soepel=True))
+            soepel = treffers and self.zoeker.soepel_gezocht
+            if treffers is not None and not treffers:
+                # ook niet met een tikfout-marge: zoek dan op de titels van je nummers
+                titels = online.zoektitels(self.leden)
+                if titels:
+                    op_titels = True
+                    treffers = self._haal(tr("text_searching_musicbrainz"),
+                                          lambda: self.zoeker.zoek_op_nummers(artiest, titels, aantal))
         if treffers is None:
             return
         if not treffers:
             self.melding.setText(tr("text_nothing_found_adjust_the_artist"))
             return
+        # welke uitgaven kunnen kloppen met jouw nummers? Wat klopt komt bovenaan
+        gecontroleerd = self._haal(tr("text_checking_which_releases_fit"),
+                                   lambda: online.beoordeel(self.zoeker, self.leden, treffers))
+        if gecontroleerd is not None:
+            treffers = gecontroleerd
         self.treffers = treffers
+        grijs = QBrush(QColor("#888888"))
         self.lijst.blockSignals(True)
         self.lijst.setRowCount(len(treffers))
         for r, t in enumerate(treffers):
+            past, slecht = self._past_tekst(t)
+            tekst = {"past": past}
             for k, veld in enumerate(["artiest", "titel", "jaar", "land", "drager",
-                                      "nummers", "toelichting"]):
-                self.lijst.setItem(r, k, _cel(str(t[veld] or "")))
+                                      "nummers", "past", "toelichting"]):
+                cel = _cel(str(tekst[veld] if veld in tekst else t[veld] or ""))
+                if slecht:
+                    cel.setForeground(grijs)
+                self.lijst.setItem(r, k, cel)
         self.lijst.blockSignals(False)
         self.lijst.selectRow(0)
+        if op_titels and album:
+            self.melding.setText(tr("text_album_name_not_found_searched_by_titles"))
+        elif op_titels:
+            self.melding.setText(tr("text_no_album_name_searched_by_titles"))
+        elif soepel:
+            self.melding.setText(tr("text_album_name_not_found_exactly_similar"))
+
+    def _past_tekst(self, t):
+        """(tekst voor de kolom 'Past', moet de rij grijs?)"""
+        if t.get("onmogelijk"):
+            return "✘ " + tr("text_too_few_tracks"), True
+        if t.get("klopt") is None:
+            return "", False
+        verhouding = t["klopt"] / max(1, t["van"])
+        teken = "✔" if verhouding >= 0.9 else "~" if verhouding >= 0.5 else "✘"
+        return f"{teken} {t['klopt']}/{t['van']}", verhouding < 0.5
 
     def _gekozen(self):
         rij = self.lijst.currentRow()
@@ -250,7 +328,7 @@ class OnlineVenster(QDialog):
         self._leeg()
 
         def ophalen():
-            uitgave = self.zoeker.uitgave(mbid)
+            uitgave = self.zoeker.uitgave_gecached(mbid)
             beelden = {}
             for kant, _ in KANTEN:
                 try:
@@ -337,25 +415,45 @@ class OnlineVenster(QDialog):
         beelden = {kant: self.beelden[kant] for kant, _ in KANTEN
                    if self.vinkjes[kant].isChecked() and self.beelden.get(kant)}
         # per album een eigen stap om terug te draaien
-        self._neem(aanpassen.nieuwe_actie(self.bib), self.leden, per_nummer, beelden)
+        if not self._neem(aanpassen.nieuwe_actie(self.bib), self.leden, per_nummer, beelden):
+            QMessageBox.warning(self, tr("title_cover"), self.laatste_weigering)
+        # onthouden dat je dit album behandeld hebt, met de gegevens zoals ze nu zijn
+        nu = [{**n, **per_nummer.get(n["id"], {})} for n in self.leden]
+        aanpassen.onthoud_bekeken(self.bib, nu, "bekeken")
+        self.volgende()
+
+    def overslaan_album(self):
+        """Overslaan: dit album komt de volgende keer niet meer in de lijst
+        (zoek je het toch, dan kan dat via de rechtermuisknop op het album)."""
+        aanpassen.onthoud_bekeken(self.bib, self.leden, "bekeken")
         self.volgende()
 
     def _neem(self, actie, leden, per_nummer, beelden):
         """Gegevens in de database, hoezen in Music Center en in de albummap."""
         if not per_nummer and not beelden:
-            return
+            return True
         if per_nummer:
             opkuisen.pas_toe(self.bib, per_nummer, actie)
             self.aangepast.update(per_nummer)
         nu = [{**n, **per_nummer.get(n["id"], {})} for n in leden]
         map_ = aanpassen.eigen_albummap(self.bib, nu) if beelden else None
+        gelukt = True
         for kant, beeld in beelden.items():
-            bron = aanpassen.zet_hoes(self.bib, actie, nu, kant, beeld)
+            try:
+                bron = aanpassen.zet_hoes(self.bib, actie, nu, kant, beeld)
+            except aanpassen.HoesGeweigerd as fout:
+                # de gegevens zijn wel overgenomen, de hoes niet
+                logging.warning("Hoes niet geplaatst (%s): %s", nu[0]["pad"], fout)
+                self.laatste_weigering = str(fout)
+                self.geweigerd.append(nu[0]["album"] or os.path.dirname(nu[0]["pad"]))
+                gelukt = False
+                continue
             if map_:
                 aanpassen.bewaar_in_albummap(self.bib, actie, map_, kant, bron, True)
-        if beelden and not map_:
+        if beelden and not map_ and gelukt:
             self.nog_niet_in_map += 1
         self.gewijzigd = True
+        return gelukt
 
     # ---------- alles in een keer ----------
 
@@ -377,6 +475,7 @@ class OnlineVenster(QDialog):
                if self.schrijven.isChecked() else tr("text_your_files_themselves_get_no")))
         if antwoord != QMessageBox.StandardButton.Yes:
             return
+        self.geweigerd = []
         telling, over, reden = self._werk_af(rest, vervangen)
         tekst = "\n".join(tr("text_album_s").format(aantal, wat) for wat, aantal in (
             (tr("item_just_accepted"), telling["klaar"]),
@@ -389,10 +488,14 @@ class OnlineVenster(QDialog):
             tekst += (tr(("text_track_s_deviate_title_number")).format(len(self.nakijken)) + "\n".join(self.nakijken[:8])
                       + ("\n..." if len(self.nakijken) > 8 else "")
                       + tr("text_the_whole_list_is_in"))
+        if self.geweigerd:
+            tekst += ("\n\n" + tr("text_covers_not_placed_several_albums").format(len(self.geweigerd))
+                      + "\n".join(self.geweigerd[:8]) + ("\n..." if len(self.geweigerd) > 8 else ""))
         if reden:
             tekst += f"\n\n{reden}"
         QMessageBox.information(self, tr("title_everything_automatic"), tekst)
         if not over:
+            self.helemaal_af = True
             self.accept()
             return
         self.groepen, self.plaats = over, 0
@@ -408,8 +511,9 @@ class OnlineVenster(QDialog):
             if taak.exception() is not None:
                 logging.warning("Hoes niet opgehaald (%s): %s", leden[0]["pad"], taak.exception())
                 continue
-            self._neem(actie, leden, {}, taak.result())
-            if not uitgave.get("hoes_mislukt"):
+            if not self._neem(actie, leden, {}, taak.result()):
+                aanpassen.onthoud_bekeken(self.bib, leden, "twijfel")  # hoes geweigerd: zelf nakijken
+            elif not uitgave.get("hoes_mislukt"):
                 aanpassen.onthoud_bekeken(self.bib, leden, "gelukt")
 
     def _rest_van_de_hoezen(self, actie, onderweg, gestopt):
@@ -532,6 +636,7 @@ class OnlineVenster(QDialog):
 
     def volgende(self):
         if self.plaats + 1 >= len(self.groepen):
+            self.helemaal_af = True
             self.accept()
             return
         self.plaats += 1

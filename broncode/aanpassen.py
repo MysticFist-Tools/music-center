@@ -31,9 +31,9 @@ from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 from mutagen.wave import WAVE
 
-from albums import map_en_schijf, verloren_bij_hernoemen
-from bibliotheek import (BEWERKBAAR, EXTENSIES, HOESNAMEN, PRULLENMAP, lees_bestand,
-                         valt_onder)
+from albums import map_en_schijf, splits_album, verloren_bij_hernoemen
+from bibliotheek import (BEWERKBAAR, EXTENSIES, HOESNAMEN, PRULLENMAP, heeft_beeld,
+                         lees_bestand, valt_onder)
 from vergelijken import ONBEKEND, ingevuld
 from vergelijken import sleutel as vergelijksleutel
 from taal import taal as _taal, tr
@@ -414,8 +414,8 @@ def plan_hoezen(bib, nummers, voortgang=lambda i: True):
 
 def _nieuwe_grootte(bib, nummer_id, pad):
     info = os.stat(pad)
-    bib.db.execute("UPDATE nummers SET gewijzigd = ?, grootte = ? WHERE id = ?",
-                   (info.st_mtime, info.st_size, nummer_id))
+    bib.db.execute("UPDATE nummers SET gewijzigd = ?, grootte = ?, beeld_in_bestand = ? "
+                   "WHERE id = ?", (info.st_mtime, info.st_size, heeft_beeld(pad), nummer_id))
     bib.db.commit()
 
 
@@ -900,7 +900,7 @@ def heeft_hoes(bib, nummers, kant):
 
 
 # 0 was 'twijfel' volgens de oude, te strenge controle: die proberen we opnieuw
-UITKOMSTEN = (None, "gelukt", "los", "twijfel")
+UITKOMSTEN = (None, "gelukt", "los", "twijfel", "bekeken")  # bekeken: door jou zelf afgehandeld
 
 
 def _afdruk(leden):
@@ -921,6 +921,14 @@ def onthoud_bekeken(bib, leden, uitkomst):
     bib.db.execute("INSERT OR REPLACE INTO online_bekeken VALUES (?, ?, ?)",
                    (_afdruk(leden), UITKOMSTEN.index(uitkomst), time.time()))
     bib.db.commit()
+
+
+def zelf_bekeken(bib, leden):
+    """Heb je dit album zelf al behandeld (Overnemen of Overslaan) in het online-venster?"""
+    _tabel_bekeken(bib)
+    rij = bib.db.execute("SELECT gelukt FROM online_bekeken WHERE afdruk = ?",
+                         (_afdruk(leden),)).fetchone()
+    return bool(rij) and UITKOMSTEN[rij[0]] == "bekeken"
 
 
 def online_gevonden(bib):
@@ -1090,10 +1098,40 @@ def _zet_rij_terug(bib, rij):
 #  4. Een gekozen hoes bewaren (in de map data van Music Center)
 # =====================================================================
 
+class HoesGeweigerd(Exception):
+    """De hoes zou bij meer dan een album terechtkomen en is daarom niet geplaatst."""
+
+
+_HOES_GEBRUIKT = {"actie": None, "afdrukken": {}}  # welke afbeelding bij welk album, per actie
+
+
+def _album_identiteit(nummer):
+    """Wat samen een album is: map (zonder 'CD 1') en albumnaam. Zonder albumnaam weten we
+    niet wat samen hoort: dan telt elk nummer apart."""
+    album, _ = splits_album(nummer["album"] or "")
+    if not ingevuld(album):
+        return ("", nummer["pad"])
+    map_, _ = map_en_schijf(nummer["pad"])
+    return (os.path.normcase(map_), vergelijksleutel("album", album))
+
+
 def zet_hoes(bib, actie, nummers, kant, data):
-    """Bewaar de afbeelding bij het album van deze nummers. Staat in het logboek."""
+    """Bewaar de afbeelding bij het album van deze nummers. Staat in het logboek.
+
+    Een hoes komt nooit bij meer dan een album terecht: niet als de nummers uit verschillende
+    albums komen, en niet als dezelfde afbeelding in deze actie al bij een ander album staat.
+    """
     if kant not in ("voor", "achter"):
         raise ValueError(kant)
+    albums = {_album_identiteit(n) for n in nummers}
+    if len(albums) > 1:
+        raise HoesGeweigerd(tr("msg_cover_refused_several_albums").format(len(albums)))
+    if _HOES_GEBRUIKT["actie"] != actie:
+        _HOES_GEBRUIKT.update(actie=actie, afdrukken={})
+    afdruk = hashlib.sha1(data).hexdigest()
+    if albums and _HOES_GEBRUIKT["afdrukken"].setdefault((kant, afdruk), next(iter(albums))) \
+            != next(iter(albums)):
+        raise HoesGeweigerd(tr("msg_cover_refused_same_cover_other_album"))
     extensie = ".png" if data[:8] == b"\x89PNG\r\n\x1a\n" else ".jpg"
     naam = f"{time.time_ns()}{extensie}"
     (bib.hoezenmap / naam).write_bytes(data)
