@@ -9,7 +9,7 @@ action <b>écoute</b> le morceau, tout comme l'application Shazam, et trouve de 
 <li>Une <b>empreinte</b> du morceau est créée : un court code qui décrit le son
 (avec le petit programme <b>fpcalc</b>).</li>
 <li>Ce code est cherché chez <b>AcoustID</b>, un service gratuit lié à
-MusicBrainz. La réponse est l'artiste, le titre et souvent un album.</li>
+MusicBrainz. La réponse est l'artiste et le titre.</li>
 <li>Le résultat va dans une liste à vérifier (action 8). Rien ne change dans vos morceaux
 tant que vous ne l'approuvez pas.</li>
 </ol>
@@ -20,6 +20,15 @@ tant que vous ne l'approuvez pas.</li>
 dans <code>---ONBEKEND---</code>. Les morceaux complets sont ignorés. Ce qui a déjà été essayé
 n'est pas refait. S'il y a eu un tour précédent où rien n'a été trouvé, Music
 Center demande si ceux-ci peuvent être réessayés.</p>
+<p><b>Aussi les morceaux qui ont déjà des informations.</b> S'il y a un artiste et un titre mais qu'ils
+sont faux (par exemple tirés de noms de dossiers ou de fichiers erronés), Music Center demande si vous
+voulez aussi faire reconnaître ces morceaux. Par défaut, c'est <b>Non</b>. Si vous choisissez <b>Oui</b>,
+rien n'est écrasé pour autant : avec <b>8</b>, vous voyez où les informations reconnues diffèrent et vous
+choisissez vous-même.</p>
+<p><b>Réinterroger les cas douteux.</b> Les morceaux reconnus avec une ancienne version de Music
+Center et qui ont donné autre chose que ce qui est présent peuvent être interrogés à nouveau. Music
+Center examine alors tous les enregistrements connus d'AcoustID et abandonne la proposition si vos
+informations en font partie.</p>
 
 <h2>Configuration unique</h2>
 <ul>
