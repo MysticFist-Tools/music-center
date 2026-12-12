@@ -20,6 +20,12 @@ echo Onderdelen installeren, dit kan enkele minuten duren...
 if errorlevel 1 goto fout
 
 :start
+rem Een snelkoppeling met het Music Center-icoontje (een .bat kan zelf geen icoon hebben).
+rem Wordt een keer gemaakt; je mag ze verplaatsen of naar je bureaublad kopieren.
+set "MC_DIR=%~dp0"
+if exist "Music Center.lnk" goto openen
+powershell -NoProfile -Command "try { $d=$env:MC_DIR; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($d+'Music Center.lnk'); $s.TargetPath=$d+'Start Music Center.bat'; $s.WorkingDirectory=$d; $s.IconLocation=$d+'hulp\Music-Center.ico'; $s.WindowStyle=7; $s.Description='Music Center'; $s.Save() } catch {}" >nul 2>nul
+:openen
 start "" ".venv\Scripts\pythonw.exe" "broncode\music_center.py"
 exit /b 0
 

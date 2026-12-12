@@ -43,7 +43,9 @@ What exactly goes online is described in the manual under "What goes online?".
 Your music files themselves are never sent, only a short sound fingerprint or search terms.
 
 At start-up the program checks GitHub at most once a day for a newer version and only shows a
-notice; nothing is installed. You can switch that off in the Help menu.
+notice. You can switch that off in the Help menu. If you click "Version x available" you get an OK/Cancel
+question; on OK the update is downloaded, checked and installed (your `data` folder is left alone) and
+Music Center restarts by itself.
 
 ## Translations
 
@@ -134,7 +136,9 @@ Je muziekbestanden zelf worden nooit verstuurd, alleen een korte klankvingerafdr
 zoektermen.
 
 Bij het opstarten kijkt het programma hooguit één keer per dag op GitHub of er een nieuwere versie is
-en toont dan alleen een melding; er wordt niets geïnstalleerd. Dat kan je uitzetten in het Help-menu.
+en toont dan alleen een melding. Dat kan je uitzetten in het Help-menu. Klik je op "Versie x beschikbaar", dan krijg je
+een vraag met OK of Annuleren; bij OK wordt de update gedownload, gecontroleerd en geïnstalleerd (je map `data`
+blijft ongemoeid) en start Music Center vanzelf opnieuw.
 
 ## Vertalingen
 

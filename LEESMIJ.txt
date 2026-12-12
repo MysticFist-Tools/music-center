@@ -1,9 +1,10 @@
-﻿MUSIC CENTER 1.3   (English: see READ-ME.txt)
+﻿MUSIC CENTER 1.4   (English: see READ-ME.txt)
 
 STARTEN
   Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te
   installeren. Heb je de versie zonder Python (of de losse bestanden):
-  dubbelklik op "Start Music Center.bat".
+  dubbelklik op "Start Music Center.bat". Daarbij wordt een snelkoppeling "Music Center"
+  met het icoontje gemaakt; die mag je naar je bureaublad kopieren.
   De eerste keer worden PySide6 (scherm en geluid) en tinytag (muziekgegevens)
   gedownload, en mutagen (gegevens schrijven). Dat duurt enkele minuten.
 
@@ -24,7 +25,7 @@ ACTIES (knop Acties, in rubrieken)
   (uitleg per stap: Help > Handleiding > Aanbevolen volgorde)
   Of klik op ✨ Opkuis-assistent: die zet de stappen onder elkaar en onthoudt
   waar je was. Na het eerste inlezen of bij nieuwe nummers biedt hij zich zelf aan.
-  Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Instellingen: 11.
+  Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Instellingen: 11. Onderhoud: 12.
   1. Albums nakijken   een album als geheel (ook 2 cd's): cd-nummer, tracknummer,
                        titel en artiest aanvullen, ook uit bestands- en
                        mapnamen. Heeft een album veel verschillende artiesten
@@ -122,6 +123,10 @@ ACTIES (knop Acties, in rubrieken)
                        Het voorbeeld toont eerst wat verandert; wat al goed
                        staat, wordt alleen geteld.
   11. Een eigen AcoustID-sleutel invoeren of wissen (optioneel, zie 7).
+  12. Eigen hoezenkopieën opruimen: een hoes die al identiek in de map van het album
+                       staat, hoeft niet nog eens in data\hoezen te blijven. Music Center
+                       wist die kopie zelf; hier doe je dat voor de oudere hoezen, met
+                       eerst een overzicht en jouw OK. Je muziek blijft onaangeroerd.
   Twee of meer nummers geselecteerd = alleen die. Anders de hele lijst
   (geldt voor 1 tot 10). Via de
   rechtermuisknop doe je altijd alleen wat je selecteerde.
@@ -147,10 +152,13 @@ TAAL
   door (GitHub Issue of pull request), dan voeg ik ze toe voor iedereen.
 
 HELP
-  Rechtsboven staat het menu Help (F1): de volledige handleiding en 'About Music Center'.
+  Rechtsboven staat het menu Help (F1): de handleiding, links naar de website, de
+  versies en het melden van een probleem, 'Controleren op updates' en 'About Music Center'.
   Daar kan je ook controleren op een nieuwe versie. Music Center kijkt hooguit een keer per
-  dag op GitHub of er een nieuwere is en toont dan enkel een melding; er wordt niets
-  geinstalleerd. Uitzetten kan in hetzelfde menu (Automatisch controleren).
+  dag op GitHub of er een nieuwere is en toont dan enkel een melding. Uitzetten kan in
+  hetzelfde menu (Automatisch controleren). Klik je op 'Versie x beschikbaar', dan krijg je
+  een vraag met OK of Annuleren; bij OK wordt de update gedownload, gecontroleerd en
+  geinstalleerd (je map 'data' blijft ongemoeid) en start Music Center vanzelf opnieuw.
 
 STEUN
   Music Center is gratis en niets is vergrendeld. Staat er in hulp\donatie.txt een
