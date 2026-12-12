@@ -15,9 +15,17 @@ happens locally.</p>
 <td>nothing of yours: only the question what the newest version is. As with any web page,
 GitHub sees your IP address and that you use Music Center.</td></tr>
 </table>
-<p>That check for a new version only shows a notice and installs nothing. You switch it
-off via <b>Help &gt; Check automatically</b>. With <b>Help &gt; Check for a new version
-now</b> you can ask for it yourself.</p>
+<p>That check for a new version only shows a notice; nothing is installed until you click. You switch it
+off via <b>Help &gt; Check automatically (once a day)</b>. With <b>Help &gt; Check for updates</b>
+you can ask for it yourself. If there is a newer version, that line reads <b>Version x.x.x available</b>,
+just like the orange button.</p>
+<p><b>Updating.</b> If you click <b>Version x.x.x available</b> (button or Help menu), you first get a question with <b>OK</b> or <b>Cancel</b>.
+On OK, Music Center downloads the right file from the GitHub release (for the .exe version or for the version with
+<code>Start Music Center.bat</code>; the program knows which one you use), checks its size and checksum, closes itself,
+replaces the program files and starts again. The <code>data</code> folder (database, covers, log, settings) and your
+own <code>fpcalc.exe</code> and AcoustID key are left untouched. If it fails, your current version stays as it was
+and the download page opens. The log of the last update is in <code>data\update.log</code>.
+If Music Center is in a protected folder (such as Program Files), it may not write there and you have to update by hand.</p>
 <p>Your music files themselves are never uploaded.</p>
-<p>The <b>Support Music Center</b> button (if there is one) only opens a web page in your browser, and
+<p>The Help lines <b>Visit website</b>, <b>Updates / Versions</b>, <b>Report a problem</b> and <b>Support Music Center</b> (if there is one) only open a web page in your browser, and
 only when you click it. Music Center sends nothing along.</p>

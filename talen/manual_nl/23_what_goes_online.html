@@ -15,9 +15,17 @@ gebeurt lokaal.</p>
 <td>niets van jou: alleen de vraag wat de nieuwste versie is. Zoals bij elke webpagina ziet
 GitHub je IP-adres en dat je Music Center gebruikt.</td></tr>
 </table>
-<p>Die controle op een nieuwe versie laat alleen een melding zien en installeert niets. Je zet ze
-uit via <b>Help &gt; Automatisch controleren</b>. Met <b>Help &gt; Nu op een nieuwe versie
-controleren</b> kan je het zelf vragen.</p>
+<p>Die controle op een nieuwe versie laat alleen een melding zien; er wordt niets geïnstalleerd zolang jij niet klikt. Je zet ze
+uit via <b>Help &gt; Automatisch controleren (1x/dag)</b>. Met <b>Help &gt; Controleren op updates</b>
+kan je het zelf vragen. Is er een nieuwere versie, dan staat op die plaats <b>Versie x.x.x beschikbaar</b>,
+net als op de oranje knop.</p>
+<p><b>Bijwerken.</b> Klik je op <b>Versie x.x.x beschikbaar</b> (knop of Help-menu), dan krijg je eerst een vraag met <b>OK</b> of <b>Annuleren</b>.
+Bij OK downloadt Music Center het juiste bestand van de GitHub-release (voor de .exe-versie of voor de versie met
+<code>Start Music Center.bat</code>, het programma weet zelf welke jij gebruikt), controleert grootte en controlecode, sluit zichzelf af,
+vervangt de programmabestanden en start opnieuw. De map <code>data</code> (database, hoezen, logboek, instellingen) en je
+eigen <code>fpcalc.exe</code> en AcoustID-sleutel blijven onaangeroerd. Lukt het niet, dan blijft je huidige versie
+zoals ze was en opent de downloadpagina. Het logboek van de laatste update staat in <code>data\update.log</code>.
+Staat Music Center in een beschermde map (zoals Program Files), dan mag het daar niet schrijven en moet je zelf bijwerken.</p>
 <p>Je muziekbestanden zelf worden nooit geüpload.</p>
-<p>De knop <b>Steun Music Center</b> (als die er is) opent alleen een webpagina in je browser, en
+<p>De Help-regels <b>Bezoek website</b>, <b>Updates / Versies</b>, <b>Meld een probleem</b> en <b>Steun Music Center</b> (als die er is) openen alleen een webpagina in je browser, en
 alleen als je erop klikt. Music Center stuurt daarbij niets door.</p>

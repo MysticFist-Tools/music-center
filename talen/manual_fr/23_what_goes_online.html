@@ -15,9 +15,17 @@ se passe en local.</p>
 <td>rien de vous : seulement la question de savoir quelle est la version la plus récente. Comme pour toute page web,
 GitHub voit votre adresse IP et que vous utilisez Music Center.</td></tr>
 </table>
-<p>Cette recherche d'une nouvelle version n'affiche qu'un avis et n'installe rien. Vous la désactivez
-via <b>Aide &gt; Vérifier automatiquement</b>. Avec <b>Aide &gt; Rechercher une nouvelle version
-maintenant</b>, vous pouvez la demander vous-même.</p>
+<p>Cette recherche d'une nouvelle version n'affiche qu'un avis ; rien n'est installé tant que vous ne cliquez pas. Vous la désactivez
+via <b>Aide &gt; Vérifier automatiquement (1x/jour)</b>. Avec <b>Aide &gt; Rechercher des mises à jour</b>,
+vous pouvez la demander vous-même. S'il existe une version plus récente, cette ligne indique <b>Version x.x.x disponible</b>,
+comme le bouton orange.</p>
+<p><b>Mise à jour.</b> Si vous cliquez sur <b>Version x.x.x disponible</b> (bouton ou menu Aide), une question avec <b>OK</b> ou <b>Annuler</b> apparaît d'abord.
+Avec OK, Music Center télécharge le bon fichier de la version GitHub (pour la version .exe ou pour celle avec
+<code>Start Music Center.bat</code> ; le programme sait lui-même laquelle vous utilisez), vérifie la taille et la somme de contrôle, se ferme,
+remplace les fichiers du programme et redémarre. Le dossier <code>data</code> (base de données, pochettes, journal, réglages) ainsi que votre
+<code>fpcalc.exe</code> et votre clé AcoustID ne sont pas touchés. En cas d'échec, votre version actuelle reste telle quelle
+et la page de téléchargement s'ouvre. Le journal de la dernière mise à jour se trouve dans <code>data\update.log</code>.
+Si Music Center se trouve dans un dossier protégé (comme Program Files), il ne peut pas y écrire et vous devez mettre à jour à la main.</p>
 <p>Vos fichiers de musique eux-mêmes ne sont jamais envoyés.</p>
-<p>Le bouton <b>Soutenir Music Center</b> (s'il y en a un) ouvre seulement une page web dans votre navigateur, et
+<p>Les lignes d'aide <b>Visiter le site web</b>, <b>Mises à jour / Versions</b>, <b>Signaler un problème</b> et <b>Soutenir Music Center</b> (s'il y en a une) ouvrent seulement une page web dans votre navigateur, et
 seulement quand vous cliquez dessus. Music Center n'envoie rien avec.</p>
