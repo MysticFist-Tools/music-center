@@ -450,6 +450,7 @@ class OnlineVenster(QDialog):
                 continue
             if map_:
                 aanpassen.bewaar_in_albummap(self.bib, actie, map_, kant, bron, True)
+                aanpassen.geef_hoes_vrij(self.bib, nu, kant, map_)
         if beelden and not map_ and gelukt:
             self.nog_niet_in_map += 1
         self.gewijzigd = True

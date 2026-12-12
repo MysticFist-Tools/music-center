@@ -588,6 +588,7 @@ def haal_beelden_uit(bib, plan, voortgang=lambda i: True):
                     bewaar_in_albummap(bib, actie, albummap, kant, bron)
                     if not _kant_in_map(albummap, kant):
                         raise OSError(tr("text_the_cover_could_not_be"))
+                    geef_hoes_vrij(bib, [nummer], kant, albummap)
                 elif not albummap and not _bewaarde_hoes(bib, nummer, kant):
                     zet_hoes(bib, actie, [nummer], kant, data)
             lijst = []
@@ -980,6 +981,153 @@ def bewaar_in_albummap(bib, actie, map_, kant, bron, vervangen=False):
         logging.warning("Hoes niet in de albummap gezet (%s): %s", map_, fout)
 
 
+# ---------------------------------------------------------------------
+#  Eigen hoezenkopieen (data\hoezen) opruimen
+#  Staat dezelfde hoes al in de albummap, dan is de kopie in Music Center overbodig: het
+#  programma haalt de hoes dan uit de albummap. Er wordt alleen in data\hoezen gewist, nooit
+#  in je muziekmappen, en alleen als de afbeelding daar byte voor byte identiek staat.
+# ---------------------------------------------------------------------
+
+def _hoes_staat_in_map(map_, kant, bron):
+    """Staat precies deze afbeelding al als hoes (folder.jpg, back.jpg, ...) in de albummap?"""
+    try:
+        for naam in os.listdir(map_):
+            stam, extensie = os.path.splitext(naam)
+            if stam.casefold() in HOESNAMEN[kant] and extensie.lower() in BEELDEXTENSIES \
+                    and filecmp.cmp(os.path.join(map_, naam), bron, shallow=False):
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def _wis_eigen_hoes(bib, sleutel, kant, naam):
+    """Haalt de koppeling weg; het bestand zelf alleen als geen enkel album het nog gebruikt."""
+    bib.db.execute(f"UPDATE hoezen SET {kant} = NULL WHERE sleutel = ? AND {kant} = ?",
+                   (sleutel, naam))
+    if not bib.db.execute("SELECT 1 FROM hoezen WHERE voor = ? OR achter = ?",
+                          (naam, naam)).fetchone():
+        try:
+            (bib.hoezenmap / naam).unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as fout:
+            logging.warning("Eigen hoes niet gewist (%s): %s", naam, fout)
+
+
+def geef_hoes_vrij(bib, nummers, kant, map_):
+    """Na het neerzetten in de albummap: is de hoes daar identiek, dan wissen we de eigen kopie.
+    Een hoes die alleen in Music Center bewaard wordt (verzamelmap) blijft gewoon staan."""
+    vrij = 0
+    for sleutel in {bib.hoes_sleutel(n) for n in nummers}:
+        rij = bib.db.execute(f"SELECT {kant} AS naam FROM hoezen WHERE sleutel = ?",
+                             (sleutel,)).fetchone()
+        naam = rij["naam"] if rij else None
+        if naam and (bib.hoezenmap / naam).is_file() \
+                and _hoes_staat_in_map(map_, kant, str(bib.hoezenmap / naam)):
+            _wis_eigen_hoes(bib, sleutel, kant, naam)
+            vrij += 1
+    if vrij:
+        bib.db.commit()
+    return vrij
+
+
+def plan_eigen_hoezen_opruimen(bib, voortgang=lambda i: True):
+    """Welke bestanden in data\\hoezen zijn overbodig? Geeft {'dubbel': [...], 'wees': [...]}.
+
+    dubbel: de hoes van een album dat op een eigen plek in je collectie staat en waarvan dezelfde
+            afbeelding al in die albummap staat (bij elke map waar het album staat).
+    wees:   bestanden waar geen enkel album nog naar verwijst."""
+    rijen = [dict(r) for r in bib.db.execute("SELECT * FROM hoezen")]
+    verwezen = {r[k] for r in rijen for k in ("voor", "achter") if r[k]}
+    per_map, per_sleutel = {}, {}
+    for n in bib.db.execute("SELECT pad, album, albumartiest FROM nummers"):
+        n = dict(n)
+        map_ = map_en_schijf(n["pad"])[0]
+        per_map[map_] = per_map.get(map_, 0) + 1
+        mappen = per_sleutel.setdefault(bib.hoes_sleutel(n), {})
+        mappen[map_] = mappen.get(map_, 0) + 1
+    boven = set()           # mappen met nog muziek in een submap zijn geen albummap
+    for map_ in per_map:
+        ouder = os.path.dirname(map_)
+        while ouder != os.path.dirname(ouder) and os.path.normcase(ouder) not in boven:
+            boven.add(os.path.normcase(ouder))
+            ouder = os.path.dirname(ouder)
+    boven.update(os.path.normcase(m) for m in bib.mappen())
+
+    def albummap_van(sleutel):
+        """Alle mappen van dit album, of None als er een twijfelgeval bij zit."""
+        mappen = per_sleutel.get(sleutel)
+        if not mappen:
+            return None
+        for map_, aantal in mappen.items():
+            if os.path.normcase(map_) in boven or os.path.basename(map_) == ONBEKEND \
+                    or not os.path.isdir(map_) or per_map.get(map_) != aantal:
+                return None     # verzamelmap of gemengde map: de hoes hoort daar niet bij
+        return list(mappen)
+
+    dubbel, gezien = [], set()
+    for i, rij in enumerate(rijen):
+        if not voortgang(i):
+            break
+        mappen = None
+        for kant in ("voor", "achter"):
+            naam = rij[kant]
+            bron = bib.hoezenmap / naam if naam else None
+            if not naam or not bron.is_file():
+                continue
+            if mappen is None:
+                mappen = albummap_van(rij["sleutel"]) or []
+            if mappen and all(_hoes_staat_in_map(m, kant, str(bron)) for m in mappen):
+                dubbel.append({"sleutel": rij["sleutel"], "kant": kant, "naam": naam,
+                               "mappen": mappen, "bytes": bron.stat().st_size})
+                gezien.add(naam)
+    wees = []
+    try:
+        for bestand in bib.hoezenmap.iterdir():
+            if bestand.is_file() and bestand.name not in verwezen \
+                    and bestand.suffix.lower() in BEELDEXTENSIES:
+                wees.append({"naam": bestand.name, "bytes": bestand.stat().st_size})
+    except OSError as fout:
+        logging.warning("Map met hoezen niet te lezen: %s", fout)
+    return {"dubbel": dubbel, "wees": wees}
+
+
+def eigen_hoezen_tellen(plan):
+    """(aantal bestanden, bytes) dat het plan vrijmaakt; een bestand dat twee keer voorkomt telt een keer."""
+    grootte = {r["naam"]: r["bytes"] for r in plan["dubbel"] + plan["wees"]}
+    return len(grootte), sum(grootte.values())
+
+
+def ruim_eigen_hoezen_op(bib, plan, voortgang=lambda i: True):
+    """Voert het plan uit. Controleert nog eens of de hoes echt in de albummap staat.
+    Geeft (aantal bestanden gewist, bytes vrijgemaakt)."""
+    gewist, bytes_ = 0, 0
+    werk = plan["dubbel"] + plan["wees"]
+    for i, regel in enumerate(werk):
+        if not voortgang(i):
+            break
+        naam = regel["naam"]
+        bron = bib.hoezenmap / naam
+        if not bron.is_file():
+            continue
+        if "sleutel" in regel:
+            if not all(_hoes_staat_in_map(m, regel["kant"], str(bron)) for m in regel["mappen"]):
+                continue                 # intussen veranderd: laten staan
+            _wis_eigen_hoes(bib, regel["sleutel"], regel["kant"], naam)
+        elif not bib.db.execute("SELECT 1 FROM hoezen WHERE voor = ? OR achter = ?",
+                                (naam, naam)).fetchone():
+            try:
+                bron.unlink()
+            except OSError as fout:
+                logging.warning("Eigen hoes niet gewist (%s): %s", naam, fout)
+        if not bron.exists():
+            gewist += 1
+            bytes_ += regel["bytes"]
+    bib.db.commit()
+    return gewist, bytes_
+
+
 def _hoezen_in_albummappen(bib, actie, ids, tik):
     """Na het ordenen: wat Music Center als hoes heeft, komt ook in de albummap."""
     bewaard = {r["sleutel"]: r for r in bib.db.execute("SELECT * FROM hoezen")}
@@ -999,6 +1147,7 @@ def _hoezen_in_albummappen(bib, actie, ids, tik):
             boven.add(os.path.normcase(ouder))
             ouder = os.path.dirname(ouder)
     boven.update(os.path.normcase(m) for m in bib.mappen())
+    klaar = []
     for map_ in verplaatst:
         tik()
         leden = per_map[map_]
@@ -1012,7 +1161,10 @@ def _hoezen_in_albummappen(bib, actie, ids, tik):
                 rij = bewaard.get(bib.hoes_sleutel(n))
                 if rij and rij[kant] and (bib.hoezenmap / rij[kant]).is_file():
                     bewaar_in_albummap(bib, actie, map_, kant, str(bib.hoezenmap / rij[kant]))
+                    klaar.append((leden, kant, map_))
                     break
+    for leden, kant, map_ in klaar:   # pas nu: elke map heeft zijn kopie al gekregen
+        geef_hoes_vrij(bib, leden, kant, map_)
 
 
 def voer_namen_uit(bib, plan, voortgang=lambda i: True):

@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -22,7 +23,7 @@ from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
     QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow,
-    QMenu, QMessageBox, QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QTableView,
+    QMenu, QMessageBox, QProgressDialog, QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QTableView,
     QTabWidget, QTextEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 import aanpassen
@@ -42,7 +43,7 @@ from vensters import NaamVenster, TagVenster, voortgangsvenster
 import taal
 from taal import tr
 
-VERSIE = "1.3"
+VERSIE = "1.4"
 if getattr(sys, "frozen", False):          # de versie met Python erin (MusicCenter.exe)
     PROGRAMMAMAP = Path(sys.executable).resolve().parent
 else:                                       # de map boven 'broncode'
@@ -414,6 +415,34 @@ class UpdateMelder(QObject):
     klaar = Signal(object, object, str)     # (versie, adres, foutmelding)
 
 
+class Bijwerker(QThread):
+    """Downloadt en controleert de update op de achtergrond; het scherm blijft bruikbaar."""
+    voortgang = Signal(int, int)           # (bytes gedaan, bytes totaal)
+    klaar = Signal(str, str, str)          # (werkmap, pakketmap, foutmelding); alles leeg = gestopt
+
+    def __init__(self, info, programmamap, ouder=None):
+        super().__init__(ouder)
+        self.info = info
+        self.programmamap = programmamap
+        self._stop = False
+
+    def stoppen(self):
+        self._stop = True
+
+    def run(self):
+        def stap(gedaan, totaal):
+            self.voortgang.emit(gedaan, totaal)
+            return not self._stop
+        try:
+            werkmap, pakketmap = bijwerken.voorbereiden(self.info, self.programmamap, stap)
+            self.klaar.emit(str(werkmap), str(pakketmap), "")
+        except bijwerken.Geannuleerd:
+            self.klaar.emit("", "", "")
+        except Exception as fout:
+            logging.getLogger(__name__).exception("Bijwerken voorbereiden mislukt")
+            self.klaar.emit("", "", str(fout) or type(fout).__name__)
+
+
 class MusicCenter(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -467,6 +496,10 @@ class MusicCenter(QMainWindow):
         if self.bib.opnieuw_te_lezen:
             QTimer.singleShot(0, self.inlezen)
         QTimer.singleShot(4000, self.automatisch_controleren)
+        vorige = str(self.instellingen.value("laatst_gestarte_versie", "") or "")
+        if vorige and vorige != VERSIE and bijwerken.is_nieuwer(VERSIE, vorige):
+            self.statusBar().showMessage(tr("status_updated_to").format(VERSIE), 20000)
+        self.instellingen.setValue("laatst_gestarte_versie", VERSIE)
 
     # ---------- opbouw van het scherm ----------
 
@@ -503,22 +536,33 @@ class MusicCenter(QMainWindow):
                                          self.herkende_nakijken)
         self.actie_sleutel = self._actie(tr("action_11_set_acoustid_key"),
                                          self.acoustid_sleutel_instellen)
+        self.actie_hoezen_opruimen = self._actie(tr("action_12_clean_up_own_cover_copies"),
+                                                 self.hoezen_opruimen)
         self.actie_ongedaan = self._actie(tr("action_undo"), self.ongedaan)
         self.actie_assistent = self._actie(tr("action_cleanup_assistant"), self.assistent_openen)
         self.actie_stop_inlezen = self._actie(tr("action_stop"), self.stop_inlezen)
         self.actie_stop_inlezen.setVisible(False)
         self.actie_handleiding = self._actie(tr("action_manual"), self.handleiding_openen, "F1")
         self.actie_over = self._actie(tr("action_about_music_center"), self.over_tonen)
-        self.actie_nieuw = self._actie(tr("action_new_version_available"), self.nieuwe_openen)
-        self.actie_nieuw.setVisible(False)
+        # eerst 'Controleren op updates'; zodra er een nieuwere versie is, wordt dit dezelfde
+        # tekst als op de oranje knop ('Versie x.x.x beschikbaar') en opent het de downloadpagina
         self.actie_controle = self._actie(tr("action_check_for_a_new_version"),
-                                          self.nu_controleren)
-        self.actie_auto = QAction(tr("action_check_automatically_at_most_once"), self)
-        self.actie_auto.setCheckable(True)
-        self.actie_auto.setChecked(
-            str(self.instellingen.value("bijwerken_automatisch", "true")).lower() != "false")
-        self.actie_auto.toggled.connect(self.auto_controle_zetten)
+                                          self.controle_of_nieuwe)
+        self.actie_website = self._actie(
+            tr("action_visit_website"), lambda: self._open_adres(bijwerken.WEBSITE))
+        self.actie_versies = self._actie(
+            tr("action_updates_versions"), lambda: self._open_adres(bijwerken.RELEASES))
+        self.actie_probleem = self._actie(
+            tr("action_report_a_problem"), lambda: self._open_adres(bijwerken.PROBLEMEN))
+        # geen echt vinkje: dat staat nooit netjes onder de icoontjes. Het icoontje zelf
+        # (aan of uit) staat vooraan de tekst, zoals bij de andere regels.
+        self.auto_aan = str(self.instellingen.value("bijwerken_automatisch", "true")).lower() != "false"
+        self.actie_auto = self._actie("", self.auto_omzetten)
+        self._auto_tekst_zetten()
         self.nieuwe_url = ""
+        self._update_info = None
+        self._bijwerker = None
+        self._bijwerk_venster = None
         self.melder = UpdateMelder(self)
         self.melder.klaar.connect(self._controle_klaar)
         self.donatie_url = donatie_adres(PROGRAMMAMAP)
@@ -554,6 +598,8 @@ class MusicCenter(QMainWindow):
         menu.addActions([self.actie_schrijven, self.actie_namen])
         menu.addSection(tr("text_settings"))
         menu.addAction(self.actie_sleutel)
+        menu.addSection(tr("text_maintenance"))
+        menu.addAction(self.actie_hoezen_opruimen)
         self.knop_acties = QToolButton()
         self.knop_acties.setText(tr("text_actions"))
         self.knop_acties.setMenu(menu)
@@ -571,20 +617,23 @@ class MusicCenter(QMainWindow):
         afstand.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         balk.addWidget(afstand)
         helpmenu = QMenu(self)
-        helpmenu.addActions([self.actie_handleiding, self.actie_over])
+        helpmenu.addAction(self.actie_handleiding)
         helpmenu.addSeparator()
-        helpmenu.addActions([self.actie_nieuw, self.actie_controle, self.actie_auto])
-        if self.donatie_url:  # zonder link in hulp\\donatie.txt is er geen knop
-            helpmenu.addSeparator()
+        helpmenu.addActions([self.actie_website, self.actie_versies, self.actie_probleem])
+        if self.donatie_url:  # zonder link in hulp\\donatie.txt is er geen 'Steun'
             helpmenu.addAction(self.actie_steun)
+        helpmenu.addSeparator()
+        helpmenu.addActions([self.actie_controle, self.actie_auto])
+        helpmenu.addSeparator()
+        helpmenu.addAction(self.actie_over)
         # opvallende knop als er een nieuwere versie is (blijft weg zolang je de nieuwste hebt)
         self.knop_nieuw = QToolButton()
         self.knop_nieuw.setStyleSheet(
             "QToolButton { background-color: #f28c28; color: white; font-weight: bold;"
             " border-radius: 4px; padding: 3px 10px; }"
             "QToolButton:hover { background-color: #d97a1c; }")
-        self.knop_nieuw.setToolTip(tr("tip_open_the_download_page"))
-        self.knop_nieuw.clicked.connect(self.nieuwe_openen)
+        self.knop_nieuw.setToolTip(tr("tip_update_now"))
+        self.knop_nieuw.clicked.connect(self.update_starten)
         self.actie_knop_nieuw = balk.addWidget(self.knop_nieuw)
         self.actie_knop_nieuw.setVisible(False)
         namen = taal.talennamen()
@@ -860,6 +909,7 @@ class MusicCenter(QMainWindow):
                 map_ = aanpassen.eigen_albummap(self.bib, album)
                 if map_:
                     aanpassen.bewaar_in_albummap(self.bib, actie, map_, kant, bron, True)
+                    aanpassen.geef_hoes_vrij(self.bib, album, kant, map_)
             except aanpassen.HoesGeweigerd as fout:
                 QMessageBox.warning(self, tr("title_cover"), str(fout))
             except OSError as fout:
@@ -1052,6 +1102,37 @@ class MusicCenter(QMainWindow):
         gelukt, fouten = aanpassen.haal_beelden_uit(self.bib, plan, stap)
         venster.close()
         self._meld(tr("text_file_s_made_without_image").format(gelukt), fouten)
+
+    def hoezen_opruimen(self):
+        """12. Eigen hoezenkopieen (data\\hoezen) wissen die al identiek in de albummap staan."""
+        if self.bezig():
+            return
+        totaal = self.bib.db.execute("SELECT COUNT(*) FROM hoezen").fetchone()[0]
+        venster, stap = voortgangsvenster(self, tr("text_checking_own_cover_copies"), max(totaal, 1))
+        plan = aanpassen.plan_eigen_hoezen_opruimen(self.bib, stap)
+        gestopt = venster.wasCanceled()
+        venster.close()
+        if gestopt:
+            return
+        aantal, bytes_ = aanpassen.eigen_hoezen_tellen(plan)
+        if not aantal:
+            QMessageBox.information(self, tr("title_clean_up_own_cover_copies"),
+                                    tr("msg_own_covers_nothing_to_clean"))
+            return
+        dubbel = len({r["naam"] for r in plan["dubbel"]})
+        antwoord = QMessageBox.question(
+            self, tr("title_clean_up_own_cover_copies"),
+            tr("msg_own_covers_clean_question").format(aantal, bytes_ / 1048576, dubbel,
+                                                       len(plan["wees"])))
+        if antwoord != QMessageBox.StandardButton.Yes:
+            return
+        venster, stap = voortgangsvenster(self, tr("text_cleaning_own_cover_copies"),
+                                          len(plan["dubbel"]) + len(plan["wees"]))
+        gewist, vrij = aanpassen.ruim_eigen_hoezen_op(self.bib, plan, stap)
+        venster.close()
+        self.toon_details()
+        QMessageBox.information(self, tr("title_clean_up_own_cover_copies"),
+                                tr("msg_own_covers_cleaned").format(gewist, vrij / 1048576))
 
     def _op_id(self, ids):
         ids = set(ids)
@@ -1359,7 +1440,7 @@ class MusicCenter(QMainWindow):
                       self.actie_schrijfwijzen, self.actie_dubbels,
                       self.actie_schrijven, self.actie_namen, self.actie_online,
                       self.actie_herkennen, self.actie_herkend, self.actie_sleutel,
-                      self.actie_uithalen, self.actie_assistent,
+                      self.actie_uithalen, self.actie_assistent, self.actie_hoezen_opruimen,
                       self.actie_ongedaan):
             actie.setEnabled(not bezig)
         self.actie_stop_inlezen.setVisible(bezig)
@@ -1609,14 +1690,16 @@ class MusicCenter(QMainWindow):
         """Vraagt op de achtergrond wat de nieuwste versie is; het antwoord komt via de melder."""
         def werk():
             try:
-                versie, adres = bijwerken.zoek_nieuwere(VERSIE)
-                self.melder.klaar.emit(versie, adres, "")
+                info = bijwerken.zoek_update(VERSIE)
+                self._update_info = info
+                self.melder.klaar.emit(info["versie"] if info else None,
+                                       info["adres"] if info else None, "")
             except Exception as fout:  # geen internet, GitHub traag, ...
                 self.melder.klaar.emit(None, None, str(fout) or type(fout).__name__)
         threading.Thread(target=werk, daemon=True).start()
 
     def automatisch_controleren(self):
-        if not self.actie_auto.isChecked():
+        if not self.auto_aan:
             return
         if bijwerken.vandaag_al_gecontroleerd(self.instellingen.value("bijwerken_laatst", "")):
             return
@@ -1641,8 +1724,7 @@ class MusicCenter(QMainWindow):
         self.instellingen.setValue("bijwerken_laatst", date.today().isoformat())
         if versie:
             self.nieuwe_url = adres
-            self.actie_nieuw.setText(tr("text_new_version_available").format(versie))
-            self.actie_nieuw.setVisible(True)
+            self.actie_controle.setText(tr("button_version_available").format(versie))
             self.knop_nieuw.setText(tr("button_version_available").format(versie))
             self.actie_knop_nieuw.setVisible(True)
             self.statusBar().showMessage(
@@ -1654,17 +1736,110 @@ class MusicCenter(QMainWindow):
                     self, tr("title_new_version"),
                     tr(("msg_there_is_a_newer_version")).format(versie))
         else:
-            self.actie_nieuw.setVisible(False)
+            self.nieuwe_url = ""
+            self.actie_controle.setText(tr("action_check_for_a_new_version"))
             self.actie_knop_nieuw.setVisible(False)
             if handmatig:
                 self.statusBar().clearMessage()
                 QMessageBox.information(self, tr("title_new_version"),
                                         tr("msg_you_have_the_latest_version").format(VERSIE))
 
+    def controle_of_nieuwe(self):
+        """Een regel voor twee dingen: controleren, of (als er al een nieuwe is) die openen."""
+        if self.nieuwe_url:
+            self.update_starten()
+        else:
+            self.nu_controleren()
+
+    def _open_adres(self, adres):
+        """Opent een webpagina in je browser. Er wordt niets verstuurd."""
+        QDesktopServices.openUrl(QUrl(adres))
+
     def nieuwe_openen(self):
-        """Opent de downloadpagina in je browser. Er wordt niets geinstalleerd."""
+        """Opent de downloadpagina in je browser (terugvaloptie als bijwerken niet kan)."""
         if self.nieuwe_url:
             QDesktopServices.openUrl(QUrl(self.nieuwe_url))
+
+    # ---- bijwerken: klik op "Versie x beschikbaar"
+    def update_starten(self):
+        """Eerst een vraag met OK/Annuleren; bij OK downloaden, sluiten, vervangen en herstarten."""
+        info = self._update_info
+        if not info or self._bijwerker:
+            self.nieuwe_openen()
+            return
+        soort = tr("text_update_kind_exe") if info["soort"] == "exe" else tr("text_update_kind_bat")
+        vraag = QMessageBox(self)
+        vraag.setIcon(QMessageBox.Icon.Question)
+        vraag.setWindowTitle(tr("title_new_version"))
+        vraag.setText(tr("msg_update_confirm").format(info["versie"], VERSIE, soort))
+        ok = vraag.addButton(tr("button_ok"), QMessageBox.ButtonRole.AcceptRole)
+        vraag.addButton(tr("button_cancel"), QMessageBox.ButtonRole.RejectRole)
+        vraag.setDefaultButton(ok)
+        vraag.exec()
+        if vraag.clickedButton() is not ok:
+            return
+        venster = QProgressDialog(tr("text_update_downloading").format(info["versie"]),
+                                  tr("button_cancel"), 0, 100, self)
+        venster.setWindowTitle(tr("title_new_version"))
+        venster.setWindowModality(Qt.WindowModality.WindowModal)
+        venster.setMinimumDuration(0)
+        venster.setAutoClose(False)
+        venster.setAutoReset(False)
+        venster.setValue(0)
+        werker = Bijwerker(info, PROGRAMMAMAP, self)
+        venster.canceled.connect(werker.stoppen)
+        werker.voortgang.connect(self._update_voortgang)
+        werker.klaar.connect(self._update_gedownload)
+        self._bijwerker, self._bijwerk_venster = werker, venster
+        venster.show()
+        werker.start()
+
+    def _update_voortgang(self, gedaan, totaal):
+        venster = self._bijwerk_venster
+        if venster is None:
+            return
+        if totaal > 0:
+            venster.setMaximum(100)
+            venster.setValue(min(99, gedaan * 100 // totaal))
+        else:
+            venster.setMaximum(0)          # onbekende grootte: draaiende balk
+
+    def _update_gedownload(self, werkmap, pakketmap, fout):
+        werker, venster = self._bijwerker, self._bijwerk_venster
+        self._bijwerker = self._bijwerk_venster = None
+        if werker is not None:
+            werker.wait()
+            werker.deleteLater()
+        if venster is not None:
+            venster.close()
+            venster.deleteLater()
+        if not werkmap:
+            if fout:                       # niet gestopt door jou: er ging iets mis
+                self._update_mislukt(fout)
+            return
+        try:
+            bijwerken.start_script(werkmap, pakketmap, PROGRAMMAMAP,
+                                   self._update_info["soort"], DATAMAP)
+        except Exception as probleem:
+            logging.getLogger(__name__).exception("Updatescript starten mislukt")
+            shutil.rmtree(werkmap, ignore_errors=True)
+            self._update_mislukt(str(probleem) or type(probleem).__name__)
+            return
+        self.close()                       # netjes afsluiten; het script wacht tot we weg zijn
+        QApplication.quit()
+
+    def _update_mislukt(self, fout):
+        QMessageBox.warning(self, tr("title_new_version"), tr("msg_update_failed").format(fout))
+        self.nieuwe_openen()
+
+    def _auto_tekst_zetten(self):
+        self.actie_auto.setText(("✅ " if self.auto_aan else "⬜ ")
+                                + tr("action_check_automatically_at_most_once"))
+
+    def auto_omzetten(self):
+        self.auto_aan = not self.auto_aan
+        self.auto_controle_zetten(self.auto_aan)
+        self._auto_tekst_zetten()
 
     def auto_controle_zetten(self, aan):
         self.instellingen.setValue("bijwerken_automatisch", "true" if aan else "false")
