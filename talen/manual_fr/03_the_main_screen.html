@@ -6,10 +6,10 @@
 <tr><th align="left">Bouton</th><th align="left">Ce qu'il fait</th></tr>
 <tr><td>📁 Fichier</td><td>Gérer vos dossiers de musique : <b>➕ Ajouter un dossier</b> (placer un dossier de musique dans Music
 Center et le lire), <b>➖ Retirer le dossier</b> (retirer un dossier de la base de données, les fichiers
-restent) et <b>🔄 Rescanner</b> (F5 ; chercher les fichiers nouveaux, modifiés et disparus).</td></tr>
+restent), <b>🔄 Rescanner</b> (F5 ; chercher les fichiers nouveaux, modifiés et disparus), <b>📤 Exporter la vue actuelle vers un fichier texte</b> (la vue exactement comme vous la voyez maintenant, avec vos filtres, votre tri et vos colonnes, pour la montrer à quelqu'un) et <b>⚙ Paramètres</b> (voir ci-dessous).</td></tr>
 <tr><td>🎵 Morceaux</td><td>Travailler avec les morceaux sélectionnés : <b>✏️ Modifier</b> (F2 ; changer les données) et
 <b>🗑 Supprimer</b> (mettre de côté, voir le chapitre Suppression).</td></tr>
-<tr><td>🧰 Actions</td><td>Toutes les actions numérotées de 1 à 12, par sections.</td></tr>
+<tr><td>🧰 Actions</td><td>Toutes les actions numérotées de 1 à 11, par sections.</td></tr>
 <tr><td>↩ Annuler</td><td>Annuler la dernière action.</td></tr>
 <tr><td>✋ Arrêter</td><td>N'apparaît que lorsque quelque chose tourne en arrière-plan (analyse ou
 reconnaissance).</td></tr>
@@ -23,14 +23,15 @@ expliquée dans le README sur GitHub.</td></tr>
 <h2>Rechercher et filtrer</h2>
 <p>Sous la barre d'outils se trouve une <b>zone de recherche</b>. Tapez une partie d'un titre, d'un artiste, d'un album, d'un genre, d'une année ou
 d'un nom de dossier. Les majuscules et les accents n'ont pas d'importance : <i>beyonce</i> trouve aussi <i>Beyoncé</i>.</p>
-<p>À côté, vous choisissez un seul <b>artiste</b>, <b>album</b>, <b>genre</b> ou <b>année</b> dans des
-listes déroulantes. Si vous choisissez d'abord un artiste, la liste des albums n'affiche que les albums de cet artiste.
+<p>À côté, vous choisissez une valeur par donnée dans des listes déroulantes ; par défaut <b>artiste</b>, <b>album</b>, <b>genre</b> et <b>année</b>.
+Les listes affichées, c'est vous qui les choisissez dans <b>Paramètres &gt; Colonnes</b> (colonne <i>Filtre</i>) : par exemple aussi l'artiste de l'album, le débit, la durée ou la pochette.
+Chaque liste n'affiche que ce qui correspond à vos choix dans les autres listes : si vous choisissez un artiste, la liste des albums n'affiche que ses albums.
 Les différentes orthographes d'un même nom (<i>AC/DC</i> et <i>ACDC</i>) comptent pour une seule. Avec
 <b>Effacer</b>, vous réinitialisez tous les filtres.</p>
 
 <h2>La liste</h2>
-<p>Chaque ligne est un morceau, avec les colonnes Titre, Artiste, Album, CD, N°, Année, Genre, Durée, Type et Pochette.
-Cliquez sur un en-tête de colonne pour trier (cliquez à nouveau = inverser). Vous pouvez faire glisser les largeurs des colonnes.</p>
+<p>Chaque ligne est un morceau. Vous choisissez les colonnes affichées (voir <b>Paramètres</b> ci-dessous) ; par défaut : Titre, Artiste, Album, CD, N°, Année, Genre, Durée, Type et Pochette.
+Cliquez sur un en-tête de colonne pour trier (cliquez à nouveau = inverser). Les colonnes avec beaucoup de texte (Titre, Artiste, Album ...) prennent automatiquement la place libre ; les colonnes étroites comme CD, N°, Année, Durée et Pochette restent étroites. Vous pouvez faire glisser les largeurs des colonnes (cette largeur reste alors celle que vous avez choisie), ainsi que l'ordre : faites glisser un en-tête de colonne ailleurs. L'ordre est retenu.</p>
 <p><b>Trier sur plusieurs colonnes :</b> maintenez <b>Maj</b> enfoncée en cliquant sur un autre en-tête. Par exemple : triez sur
 Artiste, puis dans l'artiste sur Album, puis sur CD et N°. Les en-têtes affichent alors une flèche avec un chiffre : l'ordre des critères.
 Maj+clic sur une colonne déjà présente l'inverse. Un clic normal recommence avec une seule colonne. Triez sur Album puis sur Pochette
@@ -43,6 +44,18 @@ mise à jour, les fichiers sont relus une fois). Survolez-la pour une explicatio
 plage, avec <b>Ctrl+A</b> tout ce qui se trouve dans la liste.</li>
 <li>Un <b>double-clic</b> lit le morceau, puis le reste de la liste tel que vous la voyez maintenant.</li>
 <li>Un <b>clic droit</b> donne un menu avec les actions les plus pratiques pour votre sélection.</li>
+</ul>
+
+<h2>Paramètres</h2>
+<p>Ouvrez la fenêtre des paramètres via <b>Fichier &gt; ⚙ Paramètres</b>. Elle comporte quatre onglets :</p>
+<ul>
+<li><b>Colonnes :</b> cochez les colonnes à afficher dans la liste. Outre les colonnes par défaut, vous pouvez afficher Artiste de l'album, Compositeur, Commentaire,
+Débit, Fréquence d'échantillonnage, Taille, Ajouté le et Fichier (le chemin complet). Dans la deuxième colonne, <b>Filtre</b>, vous cochez pour quelles données une liste déroulante apparaît au-dessus de la liste (inutile pour Fichier et Taille). Avec <b>Monter</b>, <b>Descendre</b> ou le glisser-déposer, vous changez l'ordre ;
+<b>Par défaut</b> rétablit le choix initial. Le <b>titre</b> reste toujours visible. Music Center retient votre choix et la largeur des colonnes que vous avez vous-même déplacées.</li>
+<li><b>Langue :</b> la langue du programme. Après l'enregistrement, Music Center demande s'il peut redémarrer.</li>
+<li><b>Mises à jour :</b> activez ou désactivez la recherche automatique d'une nouvelle version et choisissez la fréquence : à chaque démarrage, une fois par jour, par semaine ou par mois.
+Cela vérifie seulement s'il existe une nouvelle version ; rien n'est téléchargé sans votre confirmation.</li>
+<li><b>AcoustID :</b> votre propre clé AcoustID pour reconnaître les morceaux (facultatif ; une clé est fournie).</li>
 </ul>
 
 <h2>Le panneau de droite</h2>
@@ -58,6 +71,8 @@ recto ; <code>back.jpg</code>, <code>achterkant.jpg</code> ou <code>backcover.jp
 le verso (jpg, jpeg ou png). Si les morceaux se trouvent dans un dossier <i>CD 1</i> ou <i>Disc 2</i>, le
 dossier au-dessus est aussi vérifié.</li>
 </ol>
+<p><b>Cliquez sur la pochette</b> pour la voir en grand, par exemple pour lire les petits caractères. Si vous agrandissez ou réduisez cette fenêtre, l'image s'adapte. Un clic alterne entre <i>ajusté à la fenêtre</i> et <i>taille réelle</i> (vous pouvez alors faire défiler). Échap la ferme.</p>
+<p>Avec la <b>flèche</b> en haut à droite (à côté des filtres), vous masquez tout le panneau de droite pour que la liste occupe toute la largeur. Cliquez de nouveau sur la flèche pour le réafficher. Le programme retient votre choix.</p>
 <p>Le bouton <b>Choisir votre propre scan ...</b> vous permet de choisir vous-même une image (jpg ou png) pour
 l'album du morceau sélectionné. Choisissez d'abord l'onglet Recto ou Verso.</p>
 

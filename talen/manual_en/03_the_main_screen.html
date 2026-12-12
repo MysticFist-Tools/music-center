@@ -6,10 +6,10 @@
 <tr><th align="left">Button</th><th align="left">What it does</th></tr>
 <tr><td>📁 File</td><td>Manage your music folders: <b>➕ Add folder</b> (put a music folder in Music
 Center and read it), <b>➖ Remove folder</b> (remove a folder from the database, the files
-stay) and <b>🔄 Rescan</b> (F5; look for new, changed and vanished files).</td></tr>
+stay), <b>🔄 Rescan</b> (F5; look for new, changed and vanished files), <b>📤 Export current view to text file</b> (the view exactly as you see it now, with your filters, sorting and columns, to show someone) and <b>⚙ Settings</b> (see below).</td></tr>
 <tr><td>🎵 Songs</td><td>Work with the selected tracks: <b>✏️ Edit</b> (F2; change data) and
 <b>🗑 Delete</b> (set aside, see chapter Deleting).</td></tr>
-<tr><td>🧰 Actions</td><td>All numbered actions 1 to 12, in sections.</td></tr>
+<tr><td>🧰 Actions</td><td>All numbered actions 1 to 11, in sections.</td></tr>
 <tr><td>↩ Undo</td><td>Reverse the last action.</td></tr>
 <tr><td>✋ Stop</td><td>Only appears when something is running in the background (scanning or
 recognising).</td></tr>
@@ -23,14 +23,15 @@ explained in the README on GitHub.</td></tr>
 <h2>Searching and filtering</h2>
 <p>Below the toolbar is a <b>search box</b>. Type part of a title, artist, album, genre, year or
 folder name. Capitals and accents do not matter: <i>beyonce</i> also finds <i>Beyoncé</i>.</p>
-<p>Next to it you choose a single <b>artist</b>, <b>album</b>, <b>genre</b> or <b>year</b> in
-drop-down lists. If you choose an artist first, the album list only shows that artist's albums.
+<p>Next to it you choose one value per item in drop-down lists; by default <b>artist</b>, <b>album</b>, <b>genre</b> and <b>year</b>.
+Which drop-down lists appear is up to you, in <b>Settings &gt; Columns</b> (column <i>Filter</i>): for example album artist, bitrate, length or cover as well.
+Each list only shows what fits your choices in the other lists: if you choose an artist, the album list only shows that artist's albums.
 Different spellings of the same name (<i>AC/DC</i> and <i>ACDC</i>) count as one. With
 <b>Clear</b> you reset all filters.</p>
 
 <h2>The list</h2>
-<p>Every row is a track, with the columns Title, Artist, Album, CD, No., Year, Genre, Length, Type and Cover.
-Click a column header to sort (click again = reverse). You can drag the column widths.</p>
+<p>Every row is a track. You choose which columns you see (see <b>Settings</b> below); by default these are Title, Artist, Album, CD, No., Year, Genre, Length, Type and Cover.
+Click a column header to sort (click again = reverse). Columns with a lot of text (Title, Artist, Album ...) automatically take up the free space; narrow columns such as CD, No., Year, Length and Cover stay narrow. You can drag the column widths (that width then stays as you set it), and the order too: drag a column header to another place. The order is remembered.</p>
 <p><b>Sorting on several columns:</b> hold <b>Shift</b> while you click another column header. For example sort on
 Artist, then within the artist on Album, then on CD and No. The headers then show an arrow with a number: the order of the keys.
 Shift+click on a column that is already part of it reverses that one. A normal click starts again with one column. Sort on Album and then on Cover
@@ -43,6 +44,18 @@ files are read in once more). Hover over it for an explanation. Sorting is expla
 range, with <b>Ctrl+A</b> everything that is in the list.</li>
 <li><b>Double-click</b> plays the track, then the rest of the list as you see it now.</li>
 <li><b>Right-click</b> gives a menu with the handiest actions for your selection.</li>
+</ul>
+
+<h2>Settings</h2>
+<p>Open the settings window via <b>File &gt; ⚙ Settings</b>. It has four tabs:</p>
+<ul>
+<li><b>Columns:</b> tick which columns appear in the list. Besides the default columns you can also show Album artist, Composer, Comment,
+Bitrate, Sample rate, Size, Date added and File (the full path). In the second column, <b>Filter</b>, you tick for which data a drop-down list appears above the list (not useful for File and Size). Use <b>Move up</b>, <b>Move down</b> or drag to change the order,
+and <b>Default</b> to go back to the starting choice. <b>Title</b> is always visible. Music Center remembers your choice and the width of the columns you dragged yourself.</li>
+<li><b>Language:</b> the language of the program. After saving, Music Center asks whether it may restart.</li>
+<li><b>Updates:</b> switch automatic checking for a new version on or off and choose how often: at every start, once a day, once a week or once a month.
+It only looks whether a new version exists; nothing is downloaded unless you confirm.</li>
+<li><b>AcoustID:</b> your own AcoustID key for recognising tracks (optional; one is included).</li>
 </ul>
 
 <h2>The panel on the right</h2>
@@ -58,6 +71,8 @@ front; <code>back.jpg</code>, <code>achterkant.jpg</code> or <code>backcover.jpg
 the back (jpg, jpeg or png). If the tracks are in a folder <i>CD 1</i> or <i>Disc 2</i>, the
 folder above it is also checked.</li>
 </ol>
+<p><b>Click the cover</b> to view it large, for example to read small print. If you make that window larger or smaller, the picture scales along. A click switches between <i>fit to window</i> and <i>actual size</i> (then you can scroll). Esc closes it.</p>
+<p>With the <b>arrow</b> at the top right (next to the filters) you hide the whole panel on the right, so the list gets the full width. Click the arrow again to show it. The program remembers your choice.</p>
 <p>The <b>Choose your own scan ...</b> button lets you choose an image (jpg or png) yourself for the
 album of the selected track. First choose the Front or Back tab.</p>
 

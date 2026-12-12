@@ -6,10 +6,10 @@
 <tr><th align="left">Knop</th><th align="left">Wat het doet</th></tr>
 <tr><td>📁 Bestand</td><td>Je muziekmappen beheren: <b>➕ Map toevoegen</b> (een muziekmap in Music
 Center zetten en inlezen), <b>➖ Map verwijderen</b> (een map uit de database halen, de bestanden
-blijven staan) en <b>🔄 Opnieuw inlezen</b> (F5; nieuwe, gewijzigde en verdwenen bestanden zoeken).</td></tr>
+blijven staan), <b>🔄 Opnieuw inlezen</b> (F5; nieuwe, gewijzigde en verdwenen bestanden zoeken), <b>📤 Overzicht exporteren naar tekstbestand</b> (het overzicht precies zoals je het nu ziet, met je filters, sortering en kolommen, om aan iemand te tonen) en <b>⚙ Instellingen</b> (zie hieronder).</td></tr>
 <tr><td>🎵 Liedjes</td><td>Werken met de geselecteerde nummers: <b>✏️ Bewerken</b> (F2; gegevens
 aanpassen) en <b>🗑 Verwijderen</b> (opzij zetten, zie hoofdstuk Verwijderen).</td></tr>
-<tr><td>🧰 Acties</td><td>Alle genummerde acties 1 tot 12, in rubrieken.</td></tr>
+<tr><td>🧰 Acties</td><td>Alle genummerde acties 1 tot 11, in rubrieken.</td></tr>
 <tr><td>↩ Ongedaan maken</td><td>De laatste actie terugdraaien.</td></tr>
 <tr><td>✋ Stoppen</td><td>Verschijnt alleen als er iets op de achtergrond loopt (inlezen of
 herkennen).</td></tr>
@@ -24,15 +24,16 @@ staat in de README op GitHub.</td></tr>
 <p>Onder de werkbalk staat een <b>zoekvak</b>. Typ een deel van een titel, artiest, album, genre,
 jaar of mapnaam. Hoofdletters en accenten doen er niet toe: <i>beyonce</i> vindt ook
 <i>Beyoncé</i>.</p>
-<p>Daarnaast kies je in uitklaplijsten één <b>artiest</b>, <b>album</b>, <b>genre</b> of
-<b>jaar</b>. Kies je eerst een artiest, dan toont de albumlijst alleen de albums van die artiest.
+<p>Daarnaast kies je in uitklaplijsten één waarde per gegeven; standaard zijn dat <b>artiest</b>, <b>album</b>, <b>genre</b> en
+<b>jaar</b>. Welke uitklaplijsten er staan, bepaal je zelf in <b>Instellingen &gt; Kolommen</b> (kolom <i>Filter</i>): bijvoorbeeld ook albumartiest, bitrate, duur of hoes.
+Elke lijst toont alleen wat past bij je keuzes in de andere lijsten: kies je een artiest, dan toont de albumlijst alleen zijn albums.
 Verschillende schrijfwijzen van dezelfde naam (<i>AC/DC</i> en <i>ACDC</i>) tellen als één. Met
 <b>Wissen</b> zet je alle filters terug.</p>
 
 <h2>De lijst</h2>
-<p>Elke rij is een nummer, met de kolommen Titel, Artiest, Album, CD, Nr, Jaar, Genre, Duur, Type en Hoes.
-Klik op een kolomkop om te sorteren (nog eens klikken = omgekeerd). Je kan de breedte van de
-kolommen slepen.</p>
+<p>Elke rij is een nummer. Welke kolommen je ziet, kies je zelf (zie <b>Instellingen</b> hieronder); standaard zijn dat Titel, Artiest, Album, CD, Nr, Jaar, Genre, Duur, Type en Hoes.
+Klik op een kolomkop om te sorteren (nog eens klikken = omgekeerd). De kolommen met veel tekst (Titel, Artiest, Album ...) nemen automatisch de vrije ruimte; smalle kolommen als CD, Nr, Jaar, Duur en Hoes blijven smal. Je kan de breedte van de
+kolommen slepen (die breedte blijft dan zoals jij hem wilt), en ook de volgorde: sleep een kolomkop naar een andere plaats. Die volgorde wordt onthouden.</p>
 <p><b>Sorteren op meerdere kolommen:</b> houd <b>Shift</b> ingedrukt terwijl je op nog een kolomkop klikt. Zo sorteer je bijvoorbeeld op
 Artiest, dan binnen de artiest op Album, dan op CD en Nr. In de koppen staat dan een pijl met een cijfer: de volgorde van de sleutels.
 Shift+klik op een kolom die er al bij zit, draait die om. Een gewone klik begint opnieuw met één kolom. Sorteer op Album en dan op Hoes
@@ -45,6 +46,18 @@ update eenmalig opnieuw ingelezen). Hou je muis erboven voor uitleg. Sorteren st
 selecteer je een reeks, met <b>Ctrl+A</b> alles wat in de lijst staat.</li>
 <li><b>Dubbelklik</b> speelt het nummer af, daarna de rest van de lijst zoals je ze nu ziet.</li>
 <li><b>Rechtermuisknop</b> geeft een menu met de handigste acties voor je selectie.</li>
+</ul>
+
+<h2>Instellingen</h2>
+<p>Via <b>Bestand &gt; ⚙ Instellingen</b> open je het instellingenvenster met vier tabbladen:</p>
+<ul>
+<li><b>Kolommen:</b> vink aan welke kolommen in de lijst staan. Naast de standaardkolommen kan je ook Albumartiest, Componist, Opmerking,
+Bitrate, Samplerate, Grootte, Toegevoegd op en Bestand (het volledige pad) tonen. In de tweede kolom, <b>Filter</b>, vink je aan voor welke gegevens er boven de lijst een uitklaplijst komt (bij Bestand en Grootte heeft dat geen zin). Met <b>Omhoog</b>, <b>Omlaag</b> of slepen wijzig je de volgorde,
+met <b>Standaard</b> keer je terug naar de beginkeuze. <b>Titel</b> blijft altijd zichtbaar. Music Center onthoudt je keuze en de breedte van de kolommen die je zelf versleept.</li>
+<li><b>Taal:</b> de taal van het programma. Na het opslaan vraagt Music Center of het opnieuw mag opstarten.</li>
+<li><b>Updates:</b> zet het automatisch controleren op een nieuwe versie aan of uit en kies hoe vaak: bij elke start, één keer per dag, per week of per maand.
+Er wordt alleen gekeken of er een nieuwe versie is; niets wordt gedownload zonder dat jij bevestigt.</li>
+<li><b>AcoustID:</b> je eigen AcoustID-sleutel voor het herkennen van nummers (optioneel; er wordt er een meegeleverd).</li>
 </ul>
 
 <h2>Het paneel rechts</h2>
@@ -61,6 +74,8 @@ voorkant; <code>back.jpg</code>, <code>achterkant.jpg</code> of <code>backcover.
 de achterkant (jpg, jpeg of png). Staan de nummers in een map <i>CD 1</i> of <i>Disc 2</i>, dan
 wordt ook de map erboven bekeken.</li>
 </ol>
+<p><b>Klik op de hoes</b> om ze groot te bekijken, bijvoorbeeld om kleine letters te lezen. Maak je dat venster groter of kleiner, dan schaalt de tekening vanzelf mee. Een klik wisselt tussen <i>past in het venster</i> en <i>ware grootte</i> (dan kan je scrollen). Met Esc sluit je het.</p>
+<p>Met het <b>pijltje</b> rechtsboven (naast de filters) verberg je het hele paneel rechts, zodat de lijst de volle breedte krijgt. Klik opnieuw op het pijltje om het terug te tonen. Het programma onthoudt je keuze.</p>
 <p>De knop <b>Eigen scan kiezen ...</b> laat je zelf een afbeelding (jpg of png) kiezen voor het
 album van het geselecteerde nummer. Kies eerst het tabblad Voorkant of Achterkant.</p>
 
