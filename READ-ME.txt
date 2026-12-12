@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.4   (Nederlands: zie LEESMIJ.txt)
+﻿MUSIC CENTER 1.5   (Nederlands: zie LEESMIJ.txt)
 
 Music Center is a free Windows program to manage, clean up and organise a large music
 collection: read and fix tags, find duplicates, add covers, look up info online, recognise
@@ -24,13 +24,19 @@ FIRST STEPS
   File > Add folder      choose the folder with your music (subfolders count)
   ✨ Clean-up assistant  guides you through the actions in the recommended order
   Help > Manual (F1)     the full manual, with a recommended order of the actions
-  Actions                twelve numbered actions in sections: Clean up (1-4), Complete (5-8),
-                         To your files (9-10), Settings (11), Maintenance (12)
+  Actions                eleven numbered actions in sections: Clean up (1-4), Complete (5-8),
+                         To your files (9-10), Maintenance (11)
 
 GOOD TO KNOW
   - Nothing changes in your files without a preview and your confirmation.
   - Click a column header to sort; Shift+click adds a column (e.g. artist, then album,
     then CD, then No.). The Cover column shows three lights: front, back, inside the file.
+  - Drag a column header to change the column order (it is remembered).
+  - File > Settings: choose which columns you see (Title always), their order,
+    which filter lists appear above the list, the language and how often Music Center checks for updates.
+  - File > Export current view to text file: saves the list exactly as you see it now
+    (filters, sorting, columns), for example to show someone.
+  - The arrow at the top right hides or shows the side panel with the cover and details.
   - Everything is logged: "Undo" reverses the last action.
   - Deleted tracks and duplicates move to the folders "_Verwijderde nummers" and
     "_Verwijderde dubbels" (Dutch names) in your music folder; nothing is erased.
@@ -41,8 +47,9 @@ GOOD TO KNOW
 ONLINE
   Looking up albums uses MusicBrainz and the Cover Art Archive; recognising tracks uses
   AcoustID (Chromaprint). Only search terms or a short sound fingerprint go online, never
-  your music files. Once a day (at most) Music Center checks GitHub for a newer version and
-  only shows a notice. You can switch that off in the Help menu. If you click 'Version x
+  your music files. By default once a day (at most) Music Center checks GitHub for a newer
+  version and only shows a notice. You can switch that off or change how often in
+  File > Settings > Updates. If you click 'Version x
   available' you get an OK/Cancel question; on OK the update is downloaded, checked and
   installed (your 'data' folder is left alone) and Music Center restarts by itself.
 

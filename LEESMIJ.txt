@@ -1,4 +1,4 @@
-﻿MUSIC CENTER 1.4   (English: see READ-ME.txt)
+﻿MUSIC CENTER 1.5   (English: see READ-ME.txt)
 
 STARTEN
   Heb je de versie met Python erin: dubbelklik op MusicCenter.exe. Er is niets te
@@ -11,13 +11,21 @@ STARTEN
 GEBRUIK (menu's Bestand en Liedjes)
   Bestand > Map toevoegen   kies de map met je muziek (submappen tellen mee)
   Bestand > Opnieuw inlezen (F5) zoekt nieuwe, gewijzigde en verdwenen bestanden
+  Bestand > Overzicht exporteren naar tekstbestand  bewaart het overzicht zoals het nu is
+                       (filters, sortering, kolommen) om aan iemand te tonen
   Dubbelklik           speelt het nummer, daarna de rest van de lijst
   Kolomkop             sorteren; Shift+klik voegt een kolom toe (bv. artiest,
                        dan album, dan CD, dan Nr). De kolom Hoes toont 3
                        lichtjes: voorkant, achterkant, in het bestand zelf.
+  Kolomkop slepen      verandert de volgorde van de kolommen (wordt onthouden)
+  Bestand > Instellingen  kies zelf welke kolommen je ziet (Titel altijd), hun volgorde,
+                       welke keuzelijsten (filters) boven de lijst staan, de taal en
+                       hoe vaak er op updates gecontroleerd wordt
+  Pijltje rechtsboven  verbergt of toont het zijpaneel met de hoes en de gegevens
   Liedjes > Bewerken (F2)   selecteer er een of meer (Ctrl of Shift)
   Liedjes > Verwijderen (Delete) naar de map "_Verwijderde nummers"; pas weg van je schijf
                        als je die map zelf leegmaakt
+  Klik op de hoes      toont ze groot, schaalt mee met het venster (klik: ware grootte; Esc sluit)
   Eigen scan kiezen    kies eerst het tabblad Voorkant of Achterkant
 
 ACTIES (knop Acties, in rubrieken)
@@ -25,7 +33,7 @@ ACTIES (knop Acties, in rubrieken)
   (uitleg per stap: Help > Handleiding > Aanbevolen volgorde)
   Of klik op ✨ Opkuis-assistent: die zet de stappen onder elkaar en onthoudt
   waar je was. Na het eerste inlezen of bij nieuwe nummers biedt hij zich zelf aan.
-  Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Instellingen: 11. Onderhoud: 12.
+  Opkuisen: 1-4. Aanvullen: 5-8. Naar je bestanden: 9-10. Onderhoud: 11.
   1. Albums nakijken   een album als geheel (ook 2 cd's): cd-nummer, tracknummer,
                        titel en artiest aanvullen, ook uit bestands- en
                        mapnamen. Heeft een album veel verschillende artiesten
@@ -91,8 +99,8 @@ ACTIES (knop Acties, in rubrieken)
                        dus je hoeft niets in te vullen. Werkt hij niet meer ("invalid API
                        key"), of wil je een eigen sleutel, dan vraag je er gratis een aan op
                        acoustid.org/new-application. Dat is de "Application key", NIET de
-                       sleutel van "Your account". Zet hem in via Acties > 11. AcoustID-sleutel
-                       instellen; het venster legt stap voor stap uit hoe. Een eigen sleutel
+                       sleutel van "Your account". Zet hem in via Bestand > Instellingen >
+                       AcoustID; daar staat stap voor stap uitgelegd hoe. Een eigen sleutel
                        gaat altijd voor.
                        Alleen de vingerafdruk van het geluid gaat naar AcoustID.
                        Kopieerbeveiligde (DRM) .wma-bestanden, vooral oude Windows Media
@@ -122,8 +130,7 @@ ACTIES (knop Acties, in rubrieken)
                        wordt niet weggegooid (dat bestand wordt overgeslagen).
                        Het voorbeeld toont eerst wat verandert; wat al goed
                        staat, wordt alleen geteld.
-  11. Een eigen AcoustID-sleutel invoeren of wissen (optioneel, zie 7).
-  12. Eigen hoezenkopieën opruimen: een hoes die al identiek in de map van het album
+  11. Eigen hoezenkopieën opruimen: een hoes die al identiek in de map van het album
                        staat, hoeft niet nog eens in data\hoezen te blijven. Music Center
                        wist die kopie zelf; hier doe je dat voor de oudere hoezen, met
                        eerst een overzicht en jouw OK. Je muziek blijft onaangeroerd.
@@ -155,8 +162,9 @@ HELP
   Rechtsboven staat het menu Help (F1): de handleiding, links naar de website, de
   versies en het melden van een probleem, 'Controleren op updates' en 'About Music Center'.
   Daar kan je ook controleren op een nieuwe versie. Music Center kijkt hooguit een keer per
-  dag op GitHub of er een nieuwere is en toont dan enkel een melding. Uitzetten kan in
-  hetzelfde menu (Automatisch controleren). Klik je op 'Versie x beschikbaar', dan krijg je
+  dag op GitHub of er een nieuwere is en toont dan enkel een melding. Uitzetten of de
+  frequentie veranderen (bij elke start, per dag, per week of per maand) kan via
+  Bestand > Instellingen > Updates. Klik je op 'Versie x beschikbaar', dan krijg je
   een vraag met OK of Annuleren; bij OK wordt de update gedownload, gecontroleerd en
   geinstalleerd (je map 'data' blijft ongemoeid) en start Music Center vanzelf opnieuw.
 
@@ -179,9 +187,11 @@ BESTANDEN
   herkennen.py      nummers herkennen op geluid (AcoustID)
   handleiding.py    het Help-menu: About en de handleiding
   onlinevenster.py  het venster bij het online zoeken
-  bijwerken.py      controle op een nieuwe versie (alleen een melding)
+  bijwerken.py      controle op een nieuwe versie en bijwerken
+  kolommen.py       welke kolommen de lijst kan tonen (de keuze van de gebruiker)
+  instellingenvenster.py  het venster Instellingen
   taal.py           de taalkeuze; de vertalingen staan in de map talen (naast broncode):
-                    en.json / nl.json = de teksten, manual_en / manual_nl = de handleiding
+                    en.json / nl.json / fr.json = de teksten, manual_en / manual_nl / manual_fr = de handleiding
 
 LICENTIE
   Music Center is vrije software onder de GNU General Public License, versie 3

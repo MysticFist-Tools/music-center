@@ -42,8 +42,8 @@ To search for albums and recognise tracks, the program uses
 What exactly goes online is described in the manual under "What goes online?".
 Your music files themselves are never sent, only a short sound fingerprint or search terms.
 
-At start-up the program checks GitHub at most once a day for a newer version and only shows a
-notice. You can switch that off in the Help menu. If you click "Version x available" you get an OK/Cancel
+At start-up the program checks GitHub for a newer version and only shows a notice (by default at most
+once a day; you choose how often, or switch it off, in File > Settings > Updates). If you click "Version x available" you get an OK/Cancel
 question; on OK the update is downloaded, checked and installed (your `data` folder is left alone) and
 Music Center restarts by itself.
 
@@ -135,8 +135,8 @@ Wat er precies online gaat, staat in de handleiding onder "Wat gaat er online?".
 Je muziekbestanden zelf worden nooit verstuurd, alleen een korte klankvingerafdruk of
 zoektermen.
 
-Bij het opstarten kijkt het programma hooguit één keer per dag op GitHub of er een nieuwere versie is
-en toont dan alleen een melding. Dat kan je uitzetten in het Help-menu. Klik je op "Versie x beschikbaar", dan krijg je
+Bij het opstarten kijkt het programma op GitHub of er een nieuwere versie is en toont dan alleen een melding
+(standaard hooguit één keer per dag; hoe vaak, of helemaal niet, kies je in Bestand > Instellingen > Updates). Klik je op "Versie x beschikbaar", dan krijg je
 een vraag met OK of Annuleren; bij OK wordt de update gedownload, gecontroleerd en geïnstalleerd (je map `data`
 blijft ongemoeid) en start Music Center vanzelf opnieuw.
 
