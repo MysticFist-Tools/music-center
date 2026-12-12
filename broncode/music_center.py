@@ -14,47 +14,43 @@ import time
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtCore import (QAbstractTableModel, QItemSelection, QItemSelectionRange,
+from PySide6.QtCore import (QAbstractTableModel, QEvent, QItemSelection, QItemSelectionRange,
                             QLibraryInfo, QLocale, QModelIndex, QObject, QProcess,
-                            QRectF, QSettings, Qt, QThread, QTimer, QTranslator, QUrl, Signal)
+                            QPoint, QRect, QRectF, QSettings, QSize, QStandardPaths, Qt, QThread, QTimer, QTranslator, QUrl, Signal)
 from PySide6.QtGui import (QAction, QColor, QDesktopServices, QIcon, QKeySequence, QPainter,
                            QPen, QPixmap, QShortcut)
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
-    QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow,
-    QMenu, QMessageBox, QProgressDialog, QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QTableView,
-    QTabWidget, QTextEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
+    QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLayout, QLineEdit, QMainWindow,
+    QMenu, QMessageBox, QProgressDialog, QProxyStyle, QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QTableView,
+    QScrollArea, QTabWidget, QTextEdit, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 import aanpassen
 import albums
 import assistent
 import bijwerken
 import herkennen
+import kolommen
 import online
 import opkuisen
 from bibliotheek import BEWERKBAAR, VERWIJDERDMAP, Bibliotheek
 from handleiding import HandleidingVenster, OverVenster
+from instellingenvenster import InstellingenVenster
 from onlinevenster import OnlineVenster, op_achtergrond
 from opkuisvensters import (AlbumsVenster, DubbelsVenster, FoutenVenster,
                             SchrijfwijzenVenster)
-from vergelijken import sleutel as vergelijksleutel, voorkeur, zoektekst
+from vergelijken import voorkeur, zoektekst
 from vensters import NaamVenster, TagVenster, voortgangsvenster
 import taal
 from taal import tr
 
-VERSIE = "1.4"
+VERSIE = "1.5"
 if getattr(sys, "frozen", False):          # de versie met Python erin (MusicCenter.exe)
     PROGRAMMAMAP = Path(sys.executable).resolve().parent
 else:                                       # de map boven 'broncode'
     PROGRAMMAMAP = Path(__file__).resolve().parent.parent
 DATAMAP = PROGRAMMAMAP / "data"
-
-KOLOMMEN = [(tr("text_title_2"), "titel"), (tr("text_artist"), "artiest"), ("Album", "album"),
-            ("CD", "schijf"), (tr("item_no"), "nummer"), (tr("text_year"), "jaar"), (tr("text_genre"), "genre"),
-            (tr("item_length"), "duur"), (tr("item_type"), "formaat"), (tr("title_cover"), "hoes")]
-BREEDTES = [220, 160, 180, 45, 45, 55, 100, 55, 55, 50]
-NUMMERVELDEN = ("nummer", "schijf", "duur")
 
 _LICHT = {True: "#4fb26b", False: "#e36b6b", None: "#cfcfcf"}  # ja / nee / weten we niet
 _LICHTEN = {}
@@ -86,12 +82,7 @@ NAMEN = {"titel": tr("text_title_2"), "artiest": tr("text_artist"), "albumarties
          "genre": tr("text_genre"), "componist": tr("text_composer"), "opmerking": tr("text_comment")}
 
 
-def tijd(seconden):
-    if not seconden:
-        return ""
-    uren, rest = divmod(int(round(seconden)), 3600)
-    minuten, sec = divmod(rest, 60)
-    return f"{uren}:{minuten:02}:{sec:02}" if uren else f"{minuten}:{sec:02}"
+tijd = kolommen.tijd
 
 
 class NummerModel(QAbstractTableModel):
@@ -104,7 +95,8 @@ class NummerModel(QAbstractTableModel):
         self.zoek = ""
         self.filters = {}
         # op welke kolommen gesorteerd wordt: [(kolom, volgorde), ...], de eerste telt het zwaarst
-        self.sortering = [(1, Qt.SortOrder.AscendingOrder)]
+        self.kolommen = list(kolommen.STANDAARD)   # de velden die als kolom getoond worden
+        self.sortering = [("artiest", Qt.SortOrder.AscendingOrder)]
         self.bib = None  # nodig om te weten of een hoes er is
         self._hoes_cache = {}
 
@@ -130,24 +122,42 @@ class NummerModel(QAbstractTableModel):
             n["_zoek"] = zoektekst(" ".join(str(n[v] or "") for v in (
                 "titel", "artiest", "albumartiest", "album", "genre", "jaar",
                 "componist", "opmerking")) + " " + n["pad"])  # ook op mapnaam
-            # hoofdletters en leestekens tellen niet mee bij het filteren
-            n["_sleutel"] = {v: vergelijksleutel(v, n[v])
-                             for v in ("artiest", "album", "genre", "jaar")}
+            n.setdefault("_sleutel", {})   # filtersleutels, pas berekend als een filter ze nodig heeft
         self.alles = nummers
         self.ververs()
 
+    def leeg_caches(self):
+        """Na een wijziging aan hoezen: de hoes-controle opnieuw doen."""
+        self._hoes_cache = {}
+        for n in self.alles:
+            n.get("_sleutel", {}).pop("hoes", None)
+
+    def filtersleutel(self, nummer, veld):
+        """Waarmee dit nummer bij het filter op 'veld' vergeleken wordt. Hoofdletters en
+        leestekens tellen niet mee (zie kolommen.filtersleutel)."""
+        cache = nummer.setdefault("_sleutel", {})
+        if veld not in cache:
+            if veld == "hoes":
+                voor, achter, _ = self.hoes_toestand(nummer)
+                cache[veld] = ("beide" if voor and achter else "voor" if voor
+                               else "achter" if achter else "geen")
+            else:
+                cache[veld] = kolommen.filtersleutel(veld, nummer)
+        return cache[veld]
+
+    def past_filters(self, nummer, behalve=None):
+        """Past het nummer bij alle gekozen filters (behalve eventueel dat van 'behalve')?"""
+        return all(not waarde or veld == behalve or self.filtersleutel(nummer, veld) == waarde
+                   for veld, waarde in self.filters.items())
+
     def past(self, nummer):
-        if any(waarde and nummer["_sleutel"][veld] != waarde
-               for veld, waarde in self.filters.items()):
-            return False
-        return all(woord in nummer["_zoek"] for woord in zoektekst(self.zoek).split())
+        return self.past_filters(nummer) and all(
+            woord in nummer["_zoek"] for woord in zoektekst(self.zoek).split())
 
     def _waarde(self, nummer, veld):
         if veld == "hoes":
             return tuple(t is True for t in self.hoes_toestand(nummer))  # zonder hoes eerst
-        if veld in NUMMERVELDEN:
-            return nummer[veld] or 0
-        return zoektekst(nummer[veld] or "")
+        return kolommen.sorteerwaarde(veld, nummer)
 
     def ververs(self):
         self.beginResetModel()
@@ -157,11 +167,24 @@ class NummerModel(QAbstractTableModel):
                                   n["nummer"] or 0, zoektekst(n["titel"])))
         # van de minst naar de meest belangrijke kolom; sorteren is stabiel, dus de
         # belangrijkste kolom heeft het laatste woord
-        for kolom, volgorde in reversed(self.sortering):
-            veld = KOLOMMEN[kolom][1]
+        for veld, volgorde in reversed(self.sortering):
             lijst.sort(key=lambda n: self._waarde(n, veld),
                        reverse=volgorde == Qt.SortOrder.DescendingOrder)
         self.zichtbaar = lijst
+        self.endResetModel()
+
+    def set_kolommen(self, velden):
+        """Andere kolommen tonen. De sortering blijft zoals ze was, ook op een verborgen kolom."""
+        velden = kolommen.lees_keuze(",".join(velden))
+        if velden == self.kolommen:
+            return
+        if set(velden) == set(self.kolommen):   # alleen de volgorde wijzigt: selectie blijft staan
+            self.layoutAboutToBeChanged.emit()
+            self.kolommen = velden
+            self.layoutChanged.emit()
+            return
+        self.beginResetModel()
+        self.kolommen = velden
         self.endResetModel()
 
     def sorteer_op(self, kolom, extra=False):
@@ -169,28 +192,29 @@ class NummerModel(QAbstractTableModel):
         een kolom die er al bij zit draait om."""
         omgekeerd = {Qt.SortOrder.AscendingOrder: Qt.SortOrder.DescendingOrder,
                      Qt.SortOrder.DescendingOrder: Qt.SortOrder.AscendingOrder}
-        kolommen = [k for k, _ in self.sortering]
-        if extra and kolom in kolommen:
-            self.sortering = [(k, omgekeerd[o] if k == kolom else o) for k, o in self.sortering]
+        veld = self.kolommen[kolom]
+        velden = [v for v, _ in self.sortering]
+        if extra and veld in velden:
+            self.sortering = [(v, omgekeerd[o] if v == veld else o) for v, o in self.sortering]
         elif extra:
-            self.sortering = self.sortering + [(kolom, Qt.SortOrder.AscendingOrder)]
-        elif kolommen == [kolom]:
-            self.sortering = [(kolom, omgekeerd[self.sortering[0][1]])]
+            self.sortering = self.sortering + [(veld, Qt.SortOrder.AscendingOrder)]
+        elif velden == [veld]:
+            self.sortering = [(veld, omgekeerd[self.sortering[0][1]])]
         else:
-            self.sortering = [(kolom, Qt.SortOrder.AscendingOrder)]
-        self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(KOLOMMEN) - 1)
+            self.sortering = [(veld, Qt.SortOrder.AscendingOrder)]
+        self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(self.kolommen) - 1)
         self.ververs()
 
     def rowCount(self, ouder=QModelIndex()):
         return 0 if ouder.isValid() else len(self.zichtbaar)
 
     def columnCount(self, ouder=QModelIndex()):
-        return 0 if ouder.isValid() else len(KOLOMMEN)
+        return 0 if ouder.isValid() else len(self.kolommen)
 
     def data(self, index, rol=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
-        veld = KOLOMMEN[index.column()][1]
+        veld = self.kolommen[index.column()]
         if veld == "hoes":
             toestand = self.hoes_toestand(self.zichtbaar[index.row()])
             if rol == Qt.ItemDataRole.DecorationRole:
@@ -199,26 +223,26 @@ class NummerModel(QAbstractTableModel):
                 woord = {True: tr("word_yes"), False: tr("word_no"), None: tr("word_unknown")}
                 return tr("text_cover_lights_tip").format(*(woord[t] for t in toestand))
             return None
-        waarde = self.zichtbaar[index.row()][veld]
         if rol == Qt.ItemDataRole.DisplayRole:
-            return tijd(waarde) if veld == "duur" else ("" if waarde is None else str(waarde))
-        if rol == Qt.ItemDataRole.TextAlignmentRole and veld in NUMMERVELDEN:
+            return kolommen.weergave(veld, self.zichtbaar[index.row()])
+        if rol == Qt.ItemDataRole.TextAlignmentRole and veld in kolommen.RECHTS:
             return int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         return None
 
     def headerData(self, sectie, richting, rol=Qt.ItemDataRole.DisplayRole):
         if richting == Qt.Orientation.Horizontal and rol == Qt.ItemDataRole.DisplayRole:
-            naam = KOLOMMEN[sectie][0]
+            veld = self.kolommen[sectie]
+            naam = kolommen.naam(veld)
             if len(self.sortering) > 1:  # meerdere sleutels: pijl en volgorde in de kop zelf
-                for plaats, (kolom, volgorde) in enumerate(self.sortering, 1):
-                    if kolom == sectie:
+                for plaats, (sleutelveld, volgorde) in enumerate(self.sortering, 1):
+                    if sleutelveld == veld:
                         pijl = "▲" if volgorde == Qt.SortOrder.AscendingOrder else "▼"
                         return f"{naam} {pijl}{plaats}"
             return naam
         return None
 
     def sort(self, kolom, volgorde=Qt.SortOrder.AscendingOrder):
-        self.sortering = [(kolom, volgorde)]
+        self.sortering = [(self.kolommen[kolom], volgorde)]
         self.ververs()
 
 
@@ -324,12 +348,188 @@ class BewerkVenster(QDialog):
         return resultaat
 
 
-class Hoes(QLabel):
-    """Toont een afbeelding, netjes meeschalend."""
+class StroomLayout(QLayout):
+    """Zet widgets naast elkaar en gaat pas naar een nieuwe regel als de breedte op is."""
 
-    def __init__(self):
+    def __init__(self, tussen=6):
+        super().__init__()
+        self._items = []
+        self._tussen = tussen
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item):
+        self._items.append(item)
+
+    def count(self):
+        return len(self._items)
+
+    def itemAt(self, index):
+        return self._items[index] if 0 <= index < len(self._items) else None
+
+    def takeAt(self, index):
+        return self._items.pop(index) if 0 <= index < len(self._items) else None
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, breedte):
+        return self._leg_uit(QRect(0, 0, breedte, 0), alleen_meten=True)
+
+    def setGeometry(self, rechthoek):
+        super().setGeometry(rechthoek)
+        self._leg_uit(rechthoek, alleen_meten=False)
+
+    def sizeHint(self):
+        return self.minimumSize()
+
+    def minimumSize(self):
+        grootte = QSize()
+        for item in self._items:
+            grootte = grootte.expandedTo(item.minimumSize())
+        m = self.contentsMargins()
+        return grootte + QSize(m.left() + m.right(), m.top() + m.bottom())
+
+    def _leg_uit(self, rechthoek, alleen_meten):
+        m = self.contentsMargins()
+        vak = rechthoek.adjusted(m.left(), m.top(), -m.right(), -m.bottom())
+        x, y, regelhoogte = vak.x(), vak.y(), 0
+        regel = []
+
+        def regel_afwerken():
+            if alleen_meten:
+                return
+            for item, ix, breedte, hoogte in regel:      # in de hoogte gecentreerd
+                item.setGeometry(QRect(QPoint(ix, y + (regelhoogte - hoogte) // 2),
+                                       QSize(breedte, hoogte)))
+
+        for item in self._items:
+            maat = item.sizeHint()
+            if regel and x + maat.width() > vak.right() + 1:
+                regel_afwerken()
+                regel = []
+                x = vak.x()
+                y += regelhoogte + self._tussen
+                regelhoogte = 0
+            regel.append((item, x, maat.width(), maat.height()))
+            x += maat.width() + self._tussen
+            regelhoogte = max(regelhoogte, maat.height())
+        regel_afwerken()
+        return y + regelhoogte - rechthoek.y() + m.bottom()
+
+
+class Lijst(QTableView):
+    """De nummerlijst; meldt het als de zichtbare breedte verandert (venster, zijpaneel, schuifbalk)."""
+    breedte_veranderd = Signal()
+
+    def viewportEvent(self, gebeurtenis):
+        if gebeurtenis.type() == QEvent.Type.Resize:
+            self.breedte_veranderd.emit()
+        return super().viewportEvent(gebeurtenis)
+
+
+class KeuzelijstStijl(QProxyStyle):
+    """Dezelfde stijl als de rest van het programma, maar een uitklaplijst opent onder de
+    keuzelijst en toont een beperkt aantal regels (met schuifbalk), niet de hele schermhoogte."""
+
+    def styleHint(self, hint, optie=None, widget=None, gegevens=None):
+        if hint == QStyle.StyleHint.SH_ComboBox_Popup:
+            return 0
+        return super().styleHint(hint, optie, widget, gegevens)
+
+
+class KlikLabel(QLabel):
+    geklikt = Signal()
+
+    def mouseReleaseEvent(self, gebeurtenis):
+        if gebeurtenis.button() == Qt.MouseButton.LeftButton:
+            self.geklikt.emit()
+        super().mouseReleaseEvent(gebeurtenis)
+
+
+class GrootBeeld(QDialog):
+    """Een hoes groot, zodat je kleine letters kan lezen. De tekening schaalt mee als je het
+    venster groter of kleiner maakt. Een klik wisselt tussen 'past in het venster' en 'ware
+    grootte' (dan kan je scrollen); Esc sluit."""
+    RUIMTE = 0.92        # deel van het scherm dat het venster in het begin mag innemen
+    MAX_VERGROTING = 2   # in het begin wordt een klein beeld hooguit dubbel zo groot getoond
+
+    def __init__(self, beeld, titel, ouder=None):
+        super().__init__(ouder)
+        self.setWindowTitle(titel)
+        self.beeld = beeld
+        self.passend = True
+        scherm = (ouder.screen() if ouder is not None else QApplication.primaryScreen())
+        self.beschikbaar = scherm.availableGeometry()
+        self.limiet = QSize(int(self.beschikbaar.width() * self.RUIMTE),
+                            int(self.beschikbaar.height() * self.RUIMTE))
+        self.setMinimumSize(120, 120)
+        opmaak = QVBoxLayout(self)
+        opmaak.setContentsMargins(0, 0, 0, 0)
+        self.scroll = QScrollArea()
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label = KlikLabel()
+        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.label.setToolTip(tr("tip_big_cover_toggle"))
+        self.label.geklikt.connect(self._wissel)
+        self.scroll.setWidget(self.label)
+        opmaak.addWidget(self.scroll)
+        self._toon()
+
+    def _wissel(self):
+        self.passend = not self.passend
+        self._toon()
+
+    def _centreer(self, breed, hoog):
+        self.resize(breed, hoog)
+        midden = self.beschikbaar.center()
+        self.move(midden.x() - breed // 2, midden.y() - hoog // 2)
+
+    def _schaal_passend(self, grootte):
+        """De tekening zo groot als het venster toelaat, met behoud van de verhoudingen."""
+        if grootte.width() > 0 and grootte.height() > 0:
+            self.label.setPixmap(self.beeld.scaled(
+                grootte, Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation))
+
+    def _toon(self):
+        if self.passend:
+            # het label volgt de grootte van het venster, ook als het beeld groter is
+            self.label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+            self.label.setMinimumSize(1, 1)
+            self.scroll.setWidgetResizable(True)
+            self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            doel = self.limiet.boundedTo(self.beeld.size() * self.MAX_VERGROTING)
+            doel = self.beeld.size().scaled(doel, Qt.AspectRatioMode.KeepAspectRatio)
+            self._centreer(doel.width(), doel.height())
+            self._schaal_passend(self.size())
+        else:
+            self.scroll.setWidgetResizable(False)
+            self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+            self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+            self.label.setPixmap(self.beeld)
+            self.label.resize(self.beeld.size())
+            self._centreer(min(self.beeld.width(), self.limiet.width()),
+                           min(self.beeld.height(), self.limiet.height()))
+
+    def resizeEvent(self, gebeurtenis):
+        super().resizeEvent(gebeurtenis)
+        if self.passend:
+            self._schaal_passend(gebeurtenis.size())
+
+
+class Hoes(QLabel):
+    """Toont een afbeelding, netjes meeschalend. Een klik toont ze groot."""
+
+    def __init__(self, titel_sleutel="title_cover"):
         super().__init__()
         self.beeld = QPixmap()
+        self.titel_sleutel = titel_sleutel
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumSize(240, 240)
 
@@ -339,8 +539,17 @@ class Hoes(QLabel):
             self.beeld.loadFromData(data)
         if self.beeld.isNull():
             self.setText(leeg)
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            self.setToolTip("")
         else:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.setToolTip(tr("tip_click_to_enlarge"))
             self.schaal()
+
+    def mouseReleaseEvent(self, gebeurtenis):
+        if gebeurtenis.button() == Qt.MouseButton.LeftButton and not self.beeld.isNull():
+            GrootBeeld(self.beeld, tr(self.titel_sleutel), self.window()).exec()
+        super().mouseReleaseEvent(gebeurtenis)
 
     def schaal(self):
         if not self.beeld.isNull():
@@ -374,7 +583,8 @@ def donatie_adres(programmamap):
 
 
 class SleutelVenster(QDialog):
-    """Uitleg + invulveld voor de gratis AcoustID-sleutel (stap 11)."""
+    """Uitleg + invulveld voor de gratis AcoustID-sleutel. Komt vanzelf als je gaat herkennen
+    zonder sleutel; anders vul je ze in via Instellingen > AcoustID."""
 
     UITLEG = (
         tr("text_p_b_what_for_b"))
@@ -470,13 +680,21 @@ class MusicCenter(QMainWindow):
         self._maak_werkbalk()
         midden = QWidget()
         opmaak = QVBoxLayout(midden)
-        opmaak.addLayout(self._maak_filters())
-        splitter = QSplitter()
-        splitter.addWidget(self._maak_tabel())
-        splitter.addWidget(self._maak_zijpaneel())
-        splitter.setStretchFactor(0, 1)
-        splitter.setSizes([930, 320])
-        opmaak.addWidget(splitter, 1)
+        bovenrij = QHBoxLayout()
+        bovenrij.addLayout(self._maak_filters(), 1)
+        self.knop_zijpaneel = self._maak_zijpaneelknop()
+        bovenrij.addWidget(self.knop_zijpaneel, 0,
+                           Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom)
+        opmaak.addLayout(bovenrij)
+        self.splitter = QSplitter()
+        self.splitter.addWidget(self._maak_tabel())
+        self.zijpaneel = self._maak_zijpaneel()
+        self.splitter.addWidget(self.zijpaneel)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setSizes([930, 320])
+        self._zij_maten = [930, 320]      # de verdeling zoals ze was toen het paneel nog zichtbaar was
+        self.zijpaneel_aan = True
+        opmaak.addWidget(self.splitter, 1)
         opmaak.addLayout(self._maak_speelbalk())
         self.setCentralWidget(midden)
 
@@ -491,6 +709,10 @@ class MusicCenter(QMainWindow):
             self.restoreGeometry(geometrie)
         self.volume.setValue(int(self.instellingen.value("volume", 70)))
         self.geluid.setVolume(self.volume.value() / 100)
+        if str(self.instellingen.value("zijpaneel", "true")).lower() == "false":
+            self.zijpaneel_tonen(False, bewaren=False)
+        else:
+            self.zijpaneel_tonen(True, bewaren=False)   # zet de pijl en de tip goed
 
         self.herlaad()
         if self.bib.opnieuw_te_lezen:
@@ -534,9 +756,7 @@ class MusicCenter(QMainWindow):
                                            self.herkennen_starten)
         self.actie_herkend = self._actie(tr("action_8_check_recognised_tracks"),
                                          self.herkende_nakijken)
-        self.actie_sleutel = self._actie(tr("action_11_set_acoustid_key"),
-                                         self.acoustid_sleutel_instellen)
-        self.actie_hoezen_opruimen = self._actie(tr("action_12_clean_up_own_cover_copies"),
+        self.actie_hoezen_opruimen = self._actie(tr("action_11_clean_up_own_cover_copies"),
                                                  self.hoezen_opruimen)
         self.actie_ongedaan = self._actie(tr("action_undo"), self.ongedaan)
         self.actie_assistent = self._actie(tr("action_cleanup_assistant"), self.assistent_openen)
@@ -554,11 +774,10 @@ class MusicCenter(QMainWindow):
             tr("action_updates_versions"), lambda: self._open_adres(bijwerken.RELEASES))
         self.actie_probleem = self._actie(
             tr("action_report_a_problem"), lambda: self._open_adres(bijwerken.PROBLEMEN))
-        # geen echt vinkje: dat staat nooit netjes onder de icoontjes. Het icoontje zelf
-        # (aan of uit) staat vooraan de tekst, zoals bij de andere regels.
         self.auto_aan = str(self.instellingen.value("bijwerken_automatisch", "true")).lower() != "false"
-        self.actie_auto = self._actie("", self.auto_omzetten)
-        self._auto_tekst_zetten()
+        self.update_frequentie = bijwerken.lees_frequentie(self.instellingen.value("bijwerken_frequentie", ""))
+        self.actie_instellingen = self._actie(tr("action_settings"), self.instellingen_openen)
+        self.actie_exporteren = self._actie(tr("action_export_overview_to_text_file"), self.lijst_exporteren)
         self.nieuwe_url = ""
         self._update_info = None
         self._bijwerker = None
@@ -572,6 +791,10 @@ class MusicCenter(QMainWindow):
         bestandmenu.addActions([self.actie_toevoegen, self.actie_verwijderen])
         bestandmenu.addSeparator()
         bestandmenu.addAction(self.actie_inlezen)
+        bestandmenu.addSeparator()
+        bestandmenu.addAction(self.actie_exporteren)
+        bestandmenu.addSeparator()
+        bestandmenu.addAction(self.actie_instellingen)
         self.knop_bestand = QToolButton()
         self.knop_bestand.setText(tr("text_file"))
         self.knop_bestand.setMenu(bestandmenu)
@@ -596,8 +819,6 @@ class MusicCenter(QMainWindow):
                          self.actie_herkennen, self.actie_herkend])
         menu.addSection(tr("text_to_your_files"))
         menu.addActions([self.actie_schrijven, self.actie_namen])
-        menu.addSection(tr("text_settings"))
-        menu.addAction(self.actie_sleutel)
         menu.addSection(tr("text_maintenance"))
         menu.addAction(self.actie_hoezen_opruimen)
         self.knop_acties = QToolButton()
@@ -623,7 +844,7 @@ class MusicCenter(QMainWindow):
         if self.donatie_url:  # zonder link in hulp\\donatie.txt is er geen 'Steun'
             helpmenu.addAction(self.actie_steun)
         helpmenu.addSeparator()
-        helpmenu.addActions([self.actie_controle, self.actie_auto])
+        helpmenu.addAction(self.actie_controle)
         helpmenu.addSeparator()
         helpmenu.addAction(self.actie_over)
         # opvallende knop als er een nieuwere versie is (blijft weg zolang je de nieuwste hebt)
@@ -657,29 +878,66 @@ class MusicCenter(QMainWindow):
         self.knop_help.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         balk.addWidget(self.knop_help)
 
+    ZOEKVAK_BREEDTE = 260       # het zoekvak blijft op deze breedte (in beeldpunten)
+    KEUZE_BREEDTE = 12  # breedte van een keuzelijst, in tekens
+    ZICHTBARE_REGELS = 15       # regels die een uitklaplijst tegelijk toont
+    MAX_UITKLAP_BREEDTE = 340   # hoe breed een uitklaplijst hooguit wordt (in beeldpunten)
+
     def _maak_filters(self):
-        rij = QHBoxLayout()
+        self.filterbox = QVBoxLayout()
+        self.filterrij = StroomLayout()          # zoekvak, keuzelijsten en Wissen: zo veel mogelijk op één rij
         self.zoekvak = QLineEdit()
         self.zoekvak.setPlaceholderText(tr("placeholder_search_by_title_artist_album"))
         self.zoekvak.setClearButtonEnabled(True)
-        self.zoekvak.setMinimumWidth(220)
+        self.zoekvak.setFixedWidth(self.ZOEKVAK_BREEDTE)
         self.zoekvak.textChanged.connect(lambda _: self.filter_toepassen())
-        rij.addWidget(self.zoekvak, 2)
+        self.filterrij.addWidget(self.zoekvak)
+        self.wisknop = QPushButton(tr("button_clear"))
+        self.wisknop.clicked.connect(self.filters_wissen)
+        self.filterbox.addLayout(self.filterrij)
         self.keuzes = {}
-        for veld, tekst in [("artiest", tr("item_all_artists")), ("album", tr("item_all_albums")),
-                            ("genre", tr("item_all_genres")), ("jaar", tr("item_all_years"))]:
+        self.filtervelden = []
+        self._keuzestijl = KeuzelijstStijl()     # één stijl voor alle keuzelijsten (blijft bewaard)
+        self._filters_opbouwen(kolommen.lees_filters(self.instellingen.value("filters", None)))
+        return self.filterbox
+
+    def _leeg_layout(self, opmaak):
+        while opmaak.count():
+            item = opmaak.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+            elif item.layout() is not None:
+                self._leeg_layout(item.layout())
+                item.layout().deleteLater()
+
+    def _alle_tekst(self, veld):
+        oud = {"artiest": "item_all_artists", "album": "item_all_albums",
+               "genre": "item_all_genres", "jaar": "item_all_years"}
+        if veld in oud:
+            return tr(oud[veld])
+        return tr("item_filter_all").format(kolommen.naam(veld))
+
+    def _filters_opbouwen(self, velden):
+        """Maakt de keuzelijsten voor deze velden (de lijsten zelf worden gevuld door vul_keuzes)."""
+        for oud in list(self.keuzes.values()):
+            self.filterrij.removeWidget(oud)
+            oud.deleteLater()
+        self.filterrij.removeWidget(self.wisknop)
+        self.keuzes = {}
+        self.filtervelden = list(velden)
+        for veld in velden:
             keuze = QComboBox()
+            keuze.setStyle(self._keuzestijl)
+            keuze.setMaxVisibleItems(self.ZICHTBARE_REGELS)
             keuze.setSizeAdjustPolicy(
                 QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            keuze.setMinimumContentsLength(14)
-            keuze.setProperty("alle", tekst)
+            keuze.setMinimumContentsLength(self.KEUZE_BREEDTE)   # smal: elke lijst even breed
+            keuze.setProperty("alle", self._alle_tekst(veld))
             keuze.activated.connect(lambda _, v=veld: self.filter_gekozen(v))
             self.keuzes[veld] = keuze
-            rij.addWidget(keuze, 1)
-        wis = QPushButton(tr("button_clear"))
-        wis.clicked.connect(self.filters_wissen)
-        rij.addWidget(wis)
-        return rij
+            self.filterrij.addWidget(keuze)
+        self.filterrij.addWidget(self.wisknop)    # Wissen staat altijd achteraan
+        self.filterrij.invalidate()
 
     def _kop_geklikt(self, kolom):
         extra = bool(QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier)
@@ -687,14 +945,15 @@ class MusicCenter(QMainWindow):
         kop = self.tabel.horizontalHeader()
         eerste, volgorde = self.model.sortering[0]
         kop.blockSignals(True)
-        kop.setSortIndicator(eerste, volgorde)
+        if eerste in self.model.kolommen:
+            kop.setSortIndicator(self.model.kolommen.index(eerste), volgorde)
         kop.blockSignals(False)
         kop.setSortIndicatorShown(len(self.model.sortering) == 1)  # anders staat het in de koppen
 
     def _maak_tabel(self):
         self.model = NummerModel()
         self.model.bib = self.bib
-        self.tabel = QTableView()
+        self.tabel = Lijst()
         self.tabel.setModel(self.model)
         self.tabel.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.tabel.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
@@ -705,14 +964,32 @@ class MusicCenter(QMainWindow):
         self.tabel.verticalHeader().setVisible(False)
         kop = self.tabel.horizontalHeader()
         kop.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        kop.setStretchLastSection(True)
-        for i, breedte in enumerate(BREEDTES):
-            self.tabel.setColumnWidth(i, breedte)
-        kop.setSortIndicator(1, Qt.SortOrder.AscendingOrder)
+        kop.setStretchLastSection(False)      # de breedtes verdelen we zelf (kolommen.verdeel)
         # we sorteren zelf: een klik sorteert op die kolom, Shift+klik voegt een kolom toe
         self.tabel.setSortingEnabled(False)
         kop.setSectionsClickable(True)
+        kop.setSectionsMovable(True)          # kolommen versleep je in de kop zelf
         kop.setSortIndicatorShown(True)
+        self._kolommen_bezig = False
+        self._verdelen_bezig = False
+        self._verdelen_gepland = False
+        # oude, vaste kolombreedtes (uit een eerdere opzet) zijn niet meer van toepassing
+        self.instellingen.beginGroup("kolombreedte")
+        self.instellingen.remove("")
+        self.instellingen.endGroup()
+        self._eigen_breedtes = {}             # alleen kolommen die de gebruiker zelf versleepte
+        for veld in kolommen.VELDEN:
+            waarde = self.instellingen.value(f"eigenbreedte/{veld}", None)
+            try:
+                self._eigen_breedtes[veld] = int(waarde)
+            except (TypeError, ValueError):
+                pass
+        self._kolommen_toepassen()
+        kop.sectionMoved.connect(self._kolom_verplaatst)
+        kop.sectionResized.connect(self._kolom_gesleept)
+        kop.sectionHandleDoubleClicked.connect(
+            lambda i: QTimer.singleShot(0, lambda: self._eigen_breedte_vastleggen(i)))
+        self.tabel.breedte_veranderd.connect(self._kolommen_verdelen_straks)
         kop.sectionClicked.connect(self._kop_geklikt)
         self.tabel.doubleClicked.connect(lambda i: self.speel_vanaf(i.row()))
         self.tabel.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -730,8 +1007,8 @@ class MusicCenter(QMainWindow):
         opmaak = QVBoxLayout(paneel)
         opmaak.setContentsMargins(0, 0, 0, 0)
         self.tabbladen = QTabWidget()
-        self.hoes_voor = Hoes()
-        self.hoes_achter = Hoes()
+        self.hoes_voor = Hoes("tab_front")
+        self.hoes_achter = Hoes("tab_back")
         self.tabbladen.addTab(self.hoes_voor, tr("tab_front"))
         self.tabbladen.addTab(self.hoes_achter, tr("tab_back"))
         opmaak.addWidget(self.tabbladen, 1)
@@ -742,6 +1019,30 @@ class MusicCenter(QMainWindow):
         self.details.setReadOnly(True)
         opmaak.addWidget(self.details, 1)
         return paneel
+
+    def _maak_zijpaneelknop(self):
+        knop = QToolButton()
+        knop.setAutoRaise(True)
+        knop.setFixedSize(28, 28)
+        knop.setCursor(Qt.CursorShape.PointingHandCursor)
+        knop.clicked.connect(lambda _=False: self.zijpaneel_tonen(not self.zijpaneel_aan))
+        return knop
+
+    def zijpaneel_tonen(self, aan, bewaren=True):
+        """Toont of verbergt het paneel met de hoes en de details; de keuze blijft bewaard."""
+        if not aan and self.zijpaneel_aan:
+            maten = self.splitter.sizes()
+            if len(maten) == 2 and maten[1] > 0:
+                self._zij_maten = maten
+        self.zijpaneel_aan = aan
+        self.zijpaneel.setVisible(aan)
+        if aan:
+            self.splitter.setSizes(self._zij_maten)
+        self.knop_zijpaneel.setArrowType(
+            Qt.ArrowType.RightArrow if aan else Qt.ArrowType.LeftArrow)
+        self.knop_zijpaneel.setToolTip(tr("tip_hide_side_panel") if aan else tr("tip_show_side_panel"))
+        if bewaren:
+            self.instellingen.setValue("zijpaneel", "true" if aan else "false")
 
     def _maak_speelbalk(self):
         buiten = QVBoxLayout()
@@ -785,30 +1086,51 @@ class MusicCenter(QMainWindow):
     def herlaad(self):
         gekozen = {n["id"] for n in self.selectie()}
         nummers = self.bib.alle_nummers()
-        self.vul_keuzes(nummers)
+        self.model.leeg_caches()
+        for n in nummers:
+            n.setdefault("_sleutel", {})
+        self.model.alles = nummers                   # de keuzelijsten kijken naar de nieuwe nummers
+        self.vul_keuzes()
         self.model.laad(nummers)
         self.selecteer(gekozen)
         self.toon_aantal()
 
-    def vul_keuzes(self, nummers):
+    def _keuzewaarden(self, veld, bron):
+        """[(tekst, sleutel)] voor de keuzelijst van dit veld, gesorteerd."""
+        if veld == "hoes":    # vaste keuzes; niets tellen, want dat vraagt alle mappen te lezen
+            teksten = {"beide": tr("item_cover_both"), "voor": tr("item_cover_front_only"),
+                       "achter": tr("item_cover_back_only"), "geen": tr("item_cover_none")}
+            return [(teksten[k], k) for k in kolommen.HOES_SLEUTELS]
+        groepen = {}
+        for n in bron:
+            k = self.model.filtersleutel(n, veld)
+            if k:
+                teller = groepen.setdefault(k, {})
+                teller[n[veld]] = teller.get(n[veld], 0) + 1
+        waarden = []
+        for k, teller in groepen.items():
+            naam = voorkeur(teller) if veld in kolommen.TEKSTFILTERS else kolommen.filtertekst(veld, k)
+            waarden.append((naam, k))
+        return sorted(waarden, key=lambda paar: kolommen.filtervolgorde(veld, paar[1], paar[0]))
+
+    def vul_keuzes(self, nummers=None, behalve=None):
+        """Vult de keuzelijsten. Elke lijst toont alleen wat past bij de keuzes in de andere
+        lijsten; 'behalve' is de lijst waar je net in gekozen hebt."""
+        nummers = self.model.alles if nummers is None else nummers
         for veld, keuze in self.keuzes.items():
+            if veld == behalve:
+                continue
             huidige = self.model.filters.get(veld, "")
-            bron = nummers
-            artiest = self.model.filters.get("artiest")
-            if veld == "album" and artiest:
-                bron = [n for n in nummers
-                        if vergelijksleutel("artiest", n["artiest"]) == artiest]
-            groepen = {}
-            for n in bron:
-                if n[veld]:
-                    teller = groepen.setdefault(vergelijksleutel(veld, n[veld]), {})
-                    teller[n[veld]] = teller.get(n[veld], 0) + 1
-            waarden = sorted(((voorkeur(t), k) for k, t in groepen.items()),
-                             key=lambda paar: zoektekst(paar[0]))
+            bron = [n for n in nummers if self.model.past_filters(n, veld)]
             keuze.clear()
             keuze.addItem(keuze.property("alle"), "")
-            for naam, k in waarden:
+            for naam, k in self._keuzewaarden(veld, bron):
                 keuze.addItem(naam, k)
+            # de uitklaplijst is zo breed als de langste regel, maar niet breder dan een maximum
+            maat = keuze.fontMetrics()
+            langste = max((maat.horizontalAdvance(keuze.itemText(i)) for i in range(keuze.count())),
+                          default=0)
+            keuze.view().setMinimumWidth(min(langste + 40, self.MAX_UITKLAP_BREEDTE))
             plaats = keuze.findData(huidige, flags=Qt.MatchFlag.MatchExactly
                                     | Qt.MatchFlag.MatchCaseSensitive)
             keuze.setCurrentIndex(max(plaats, 0))
@@ -817,8 +1139,18 @@ class MusicCenter(QMainWindow):
 
     def filter_gekozen(self, veld):
         self.model.filters[veld] = self.keuzes[veld].currentData()
-        if veld == "artiest":
-            self.vul_keuzes(self.model.alles)
+        self.vul_keuzes(behalve=veld)
+        self.filter_toepassen()
+
+    def filters_instellen(self, velden):
+        """Andere keuzelijsten boven de lijst (uit het instellingenvenster)."""
+        velden = kolommen.lees_filters(",".join(velden))
+        self.instellingen.setValue("filters", kolommen.bewaar_filters(velden))
+        if velden == self.filtervelden:
+            return
+        self.model.filters = {v: w for v, w in self.model.filters.items() if v in velden}
+        self._filters_opbouwen(velden)
+        self.vul_keuzes()
         self.filter_toepassen()
 
     def filter_toepassen(self):
@@ -831,7 +1163,7 @@ class MusicCenter(QMainWindow):
         self.zoekvak.blockSignals(True)
         self.zoekvak.clear()
         self.zoekvak.blockSignals(False)
-        self.vul_keuzes(self.model.alles)
+        self.vul_keuzes()
         self.filter_toepassen()
 
     def toon_aantal(self):
@@ -1439,7 +1771,7 @@ class MusicCenter(QMainWindow):
                       self.actie_albums, self.actie_fouten,
                       self.actie_schrijfwijzen, self.actie_dubbels,
                       self.actie_schrijven, self.actie_namen, self.actie_online,
-                      self.actie_herkennen, self.actie_herkend, self.actie_sleutel,
+                      self.actie_herkennen, self.actie_herkend,
                       self.actie_uithalen, self.actie_assistent, self.actie_hoezen_opruimen,
                       self.actie_ongedaan):
             actie.setEnabled(not bezig)
@@ -1699,9 +2031,8 @@ class MusicCenter(QMainWindow):
         threading.Thread(target=werk, daemon=True).start()
 
     def automatisch_controleren(self):
-        if not self.auto_aan:
-            return
-        if bijwerken.vandaag_al_gecontroleerd(self.instellingen.value("bijwerken_laatst", "")):
+        if not bijwerken.moet_controleren(self.auto_aan, self.update_frequentie,
+                                          self.instellingen.value("bijwerken_laatst", "")):
             return
         self._handmatig = False
         self._vraag_github(False)
@@ -1832,17 +2163,139 @@ class MusicCenter(QMainWindow):
         QMessageBox.warning(self, tr("title_new_version"), tr("msg_update_failed").format(fout))
         self.nieuwe_openen()
 
-    def _auto_tekst_zetten(self):
-        self.actie_auto.setText(("✅ " if self.auto_aan else "⬜ ")
-                                + tr("action_check_automatically_at_most_once"))
+    def instellingen_openen(self):
+        venster = InstellingenVenster(
+            self, kolommen.lijst_voor_venster(self.model.kolommen, self.filtervelden,
+                                              str(self.instellingen.value("rijvolgorde", "") or "")),
+            taal.talennamen(), taal.taal(), self.auto_aan,
+            self.update_frequentie,
+            str(self.instellingen.value("acoustid_sleutel", "") or ""),
+            lambda: QDesktopServices.openUrl(QUrl(ACOUSTID_AANVRAAG)))
+        if venster.exec() != QDialog.DialogCode.Accepted:
+            return
+        self.auto_aan = venster.auto_aan()
+        self.update_frequentie = bijwerken.lees_frequentie(venster.frequentie())
+        self.instellingen.setValue("bijwerken_automatisch", "true" if self.auto_aan else "false")
+        self.instellingen.setValue("bijwerken_frequentie", self.update_frequentie)
+        rijen = venster.rijen()
+        self.instellingen.setValue("rijvolgorde", kolommen.volgorde_uit_venster(rijen))
+        self._kolommen_toepassen(kolommen.keuze_uit_venster(rijen))
+        self.filters_instellen(kolommen.filters_uit_venster(rijen))
+        nieuwe_sleutel = venster.acoustid_sleutel()
+        if nieuwe_sleutel != str(self.instellingen.value("acoustid_sleutel", "") or ""):
+            self.instellingen.setValue("acoustid_sleutel", nieuwe_sleutel)
+            self.statusBar().showMessage(tr("text_acoustid_key_saved") if nieuwe_sleutel
+                                         else tr("text_acoustid_key_deleted"))
+        self.instellingen.sync()
+        if venster.taalcode() != taal.taal():
+            self.taal_kiezen(venster.taalcode())   # vraagt om opnieuw te starten
 
-    def auto_omzetten(self):
-        self.auto_aan = not self.auto_aan
-        self.auto_controle_zetten(self.auto_aan)
-        self._auto_tekst_zetten()
+    def lijst_exporteren(self):
+        """Schrijft het overzicht zoals het nu is (filters, sortering, kolommen) naar een tekstbestand."""
+        nummers = list(self.model.zichtbaar)
+        if not nummers:
+            QMessageBox.information(self, tr("title_export_overview"), tr("msg_nothing_to_export"))
+            return
+        map_ = str(self.instellingen.value("export_map", "") or "")
+        if not map_ or not os.path.isdir(map_):
+            map_ = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation) \
+                or str(Path.home())
+        pad, _ = QFileDialog.getSaveFileName(
+            self, tr("title_export_overview"), os.path.join(map_, tr("text_export_file_name")),
+            tr("text_text_files_txt"))
+        if not pad:
+            return
+        if not os.path.splitext(pad)[1]:
+            pad += ".txt"
+        velden = list(self.model.kolommen)
+        hoestekst = {"beide": tr("item_cover_both"), "voor": tr("item_cover_front_only"),
+                     "achter": tr("item_cover_back_only"), "geen": tr("item_cover_none")}
+        rijen = [[hoestekst[self.model.filtersleutel(n, "hoes")] if veld == "hoes"
+                  else kolommen.weergave(veld, n) for veld in velden] for n in nummers]
+        tekst = kolommen.tabel_als_tekst(
+            [kolommen.naam(veld) for veld in velden], rijen,
+            rechts={i for i, veld in enumerate(velden) if veld in kolommen.RECHTS},
+            voet=tr("text_export_count").format(len(nummers)))
+        try:
+            with open(pad, "w", encoding="utf-8-sig", newline="\r\n") as bestand:
+                bestand.write(tekst)
+        except OSError as fout:
+            QMessageBox.warning(self, tr("title_export_overview"), tr("msg_export_failed").format(fout))
+            return
+        self.instellingen.setValue("export_map", os.path.dirname(pad))
+        self.statusBar().showMessage(
+            tr("status_exported_tracks").format(len(nummers), os.path.basename(pad)), 15000)
 
-    def auto_controle_zetten(self, aan):
-        self.instellingen.setValue("bijwerken_automatisch", "true" if aan else "false")
+    def _kolom_gesleept(self, kolom, _oud, nieuw):
+        """Een kolomrand is door de gebruiker versleept: die breedte blijft dan zoals hij het wil."""
+        if self._kolommen_bezig or self._verdelen_bezig:
+            return
+        if not (QApplication.mouseButtons() & Qt.MouseButton.LeftButton):
+            return                                  # niet door de muis: dan is het automatisch
+        self._eigen_breedte_vastleggen(kolom, nieuw)
+
+    def _eigen_breedte_vastleggen(self, kolom, breedte=None):
+        if not 0 <= kolom < len(self.model.kolommen):
+            return
+        veld = self.model.kolommen[kolom]
+        if breedte is None:
+            breedte = self.tabel.horizontalHeader().sectionSize(kolom)
+        self._eigen_breedtes[veld] = int(breedte)
+        self.instellingen.setValue(f"eigenbreedte/{veld}", int(breedte))
+
+    def _kolommen_verdelen_straks(self):
+        """Na een wijziging van de beschikbare breedte: één keer, even later."""
+        if not self._verdelen_gepland:
+            self._verdelen_gepland = True
+            QTimer.singleShot(0, self._kolommen_verdelen)
+
+    def _kolommen_verdelen(self):
+        """Tekstkolommen nemen de vrije ruimte; smalle kolommen (CD, Nr, Hoes ...) blijven smal."""
+        self._verdelen_gepland = False
+        if self._kolommen_bezig or self._verdelen_bezig:
+            return
+        breedtes = kolommen.verdeel(self.model.kolommen, self.tabel.viewport().width(),
+                                    self._eigen_breedtes)
+        kop = self.tabel.horizontalHeader()
+        self._verdelen_bezig = True
+        try:
+            for i, b in enumerate(breedtes):
+                if i < kop.count() and kop.sectionSize(i) != b:
+                    self.tabel.setColumnWidth(i, b)
+        finally:
+            self._verdelen_bezig = False
+
+    def _kolommen_toepassen(self, velden=None):
+        """Toont de gekozen kolommen en verdeelt de breedtes. Zonder velden: lees de keuze."""
+        if velden is None:
+            velden = kolommen.lees_keuze(self.instellingen.value("kolommen", ""))
+        kop = self.tabel.horizontalHeader()
+        self._kolommen_bezig = True           # de koppen staan weer in de volgorde van het model
+        for i in range(kop.count()):
+            kop.moveSection(kop.visualIndex(i), i)
+        self.model.set_kolommen(velden)
+        self.instellingen.setValue("kolommen", kolommen.bewaar_keuze(self.model.kolommen))
+        eerste, volgorde = self.model.sortering[0]
+        kop.blockSignals(True)
+        if eerste in self.model.kolommen:
+            kop.setSortIndicator(self.model.kolommen.index(eerste), volgorde)
+        kop.blockSignals(False)
+        kop.setSortIndicatorShown(len(self.model.sortering) == 1 and eerste in self.model.kolommen)
+        self._kolommen_bezig = False
+        self._kolommen_verdelen()
+
+    def _kolom_verplaatst(self, *_):
+        """Een kolomkop is versleept: bewaar de nieuwe volgorde (na het slepen, niet erdoor)."""
+        if not self._kolommen_bezig:
+            QTimer.singleShot(0, self._kolom_volgorde_overnemen)
+
+    def _kolom_volgorde_overnemen(self):
+        kop = self.tabel.horizontalHeader()
+        if self._kolommen_bezig or kop.count() != len(self.model.kolommen):
+            return
+        volgorde = [self.model.kolommen[kop.logicalIndex(v)] for v in range(kop.count())]
+        if volgorde != self.model.kolommen:
+            self._kolommen_toepassen(volgorde)
 
     def steun_openen(self):
         """Opent de pagina voor een vrijwillige gift in je browser. Er wordt niets verstuurd."""

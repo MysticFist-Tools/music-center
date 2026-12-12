@@ -122,6 +122,34 @@ def vandaag_al_gecontroleerd(laatste, vandaag=None):
     return str(laatste or "") == (vandaag or date.today()).isoformat()
 
 
+# hoe vaak er vanzelf gecontroleerd wordt: bij elke start, of na zoveel dagen
+FREQUENTIES = ("start", "dag", "week", "maand")
+STANDAARD_FREQUENTIE = "dag"
+_DAGEN = {"dag": 1, "week": 7, "maand": 30}
+
+
+def lees_frequentie(waarde):
+    """De bewaarde keuze; iets onbekends geeft de standaard (1x per dag)."""
+    waarde = str(waarde or "").strip().lower()
+    return waarde if waarde in FREQUENTIES else STANDAARD_FREQUENTIE
+
+
+def moet_controleren(aan, frequentie, laatste, vandaag=None):
+    """Moet het programma nu vanzelf op een nieuwe versie controleren?
+    'laatste' is de datum (jjjj-mm-dd) van de laatste geslaagde controle."""
+    if not aan:
+        return False
+    frequentie = lees_frequentie(frequentie)
+    if frequentie == "start":
+        return True
+    try:
+        laatst = date.fromisoformat(str(laatste or ""))
+    except ValueError:
+        return True                      # nog nooit gecontroleerd of onleesbaar
+    verschil = ((vandaag or date.today()) - laatst).days
+    return verschil < 0 or verschil >= _DAGEN[frequentie]   # negatief: de klok werd verzet
+
+
 # ---------------------------------------------------------------- bijwerken zelf
 
 def is_ontwikkelmap(programmamap):
