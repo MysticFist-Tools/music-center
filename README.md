@@ -18,20 +18,20 @@ language in the top right, next to Help; by default it follows your Windows lang
 
 ## Screenshots
 
-<p align="center"><img src="screenshots/main-window.jpg" alt="Main window: your library as a list, filters on top, cover and file info on the right" width="820"></p>
+<p align="center"><img src="screenshots/main-window.jpg" alt="Main window: your library as a list, filters on top, cover and file info on the right" width="680"></p>
 
 *The main window: your whole library in one list, with filters on top and the cover and file info on the right.*
 
-<p align="center"><img src="screenshots/look-up-online.jpg" alt="Looking up info and covers online, with a preview of what will change" width="820"></p>
+<p align="center"><img src="screenshots/look-up-online.jpg" alt="Looking up info and covers online, with a preview of what will change" width="680"></p>
 
 *Looking up info and covers online. Yellow shows what will change; nothing happens before you accept.*
 
 <p align="center">
-<img src="screenshots/clean-up-assistant.jpg" alt="The clean-up assistant: all steps from top to bottom" height="360">
+<img src="screenshots/clean-up-assistant.jpg" alt="The clean-up assistant: all steps from top to bottom" height="300">
 &nbsp;
-<img src="screenshots/actions-menu.jpg" alt="The Actions menu with all steps" height="360">
+<img src="screenshots/actions-menu.jpg" alt="The Actions menu with all steps" height="300">
 &nbsp;
-<img src="screenshots/settings.jpg" alt="Settings: choose your columns and filters" height="360">
+<img src="screenshots/settings.jpg" alt="Settings: choose your columns and filters" height="300">
 </p>
 
 *The clean-up assistant walks you through the steps, the Actions menu has them all, and in Settings you choose your own columns and filters.*
@@ -130,20 +130,20 @@ rechtsboven, naast Help; standaard volgt het de taal van Windows.
 
 ## Schermafdrukken
 
-<p align="center"><img src="screenshots/main-window.jpg" alt="Hoofdvenster: je bibliotheek als lijst, filters bovenaan, hoes en bestandsinfo rechts" width="820"></p>
+<p align="center"><img src="screenshots/main-window.jpg" alt="Hoofdvenster: je bibliotheek als lijst, filters bovenaan, hoes en bestandsinfo rechts" width="680"></p>
 
 *Het hoofdvenster: je hele bibliotheek in één lijst, met filters bovenaan en de hoes en bestandsinfo rechts.*
 
-<p align="center"><img src="screenshots/look-up-online.jpg" alt="Info en hoezen online opzoeken, met een voorbeeld van wat er verandert" width="820"></p>
+<p align="center"><img src="screenshots/look-up-online.jpg" alt="Info en hoezen online opzoeken, met een voorbeeld van wat er verandert" width="680"></p>
 
 *Info en hoezen online opzoeken. Geel toont wat er verandert; er gebeurt niets voor je het goedkeurt.*
 
 <p align="center">
-<img src="screenshots/clean-up-assistant.jpg" alt="De opkuisassistent: alle stappen van boven naar onder" height="360">
+<img src="screenshots/clean-up-assistant.jpg" alt="De opkuisassistent: alle stappen van boven naar onder" height="300">
 &nbsp;
-<img src="screenshots/actions-menu.jpg" alt="Het menu Acties met alle stappen" height="360">
+<img src="screenshots/actions-menu.jpg" alt="Het menu Acties met alle stappen" height="300">
 &nbsp;
-<img src="screenshots/settings.jpg" alt="Instellingen: kies je eigen kolommen en filters" height="360">
+<img src="screenshots/settings.jpg" alt="Instellingen: kies je eigen kolommen en filters" height="300">
 </p>
 
 *De opkuisassistent loodst je door de stappen, het menu Acties heeft ze allemaal, en in Instellingen kies je je eigen kolommen en filters. De schermafdrukken zijn in het Engels, maar het programma staat ook in het Nederlands en het Frans.*
