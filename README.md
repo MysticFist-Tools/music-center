@@ -1,6 +1,6 @@
 # Music Center
 
-[![Downloads](https://img.shields.io/github/downloads/MysticFist-Tools/music-center/total)](https://github.com/MysticFist-Tools/music-center/releases) [![Latest release](https://img.shields.io/github/v/release/MysticFist-Tools/music-center)](https://github.com/MysticFist-Tools/music-center/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MysticFist-Tools/music-center/total)](https://github.com/MysticFist-Tools/music-center/releases) [![Latest release](https://img.shields.io/github/v/release/MysticFist-Tools/music-center)](https://github.com/MysticFist-Tools/music-center/releases/latest) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) [![License](https://img.shields.io/github/license/MysticFist-Tools/music-center)](LICENSE) ![Python](https://img.shields.io/badge/python-3-3776AB) ![Languages](https://img.shields.io/badge/languages-EN%20%7C%20NL%20%7C%20FR-blue)
 
 *[Nederlandse versie hieronder](#nederlands)*
 
@@ -15,6 +15,26 @@ logged so you can undo it.
 
 The program and its manual are available in **English**, **Dutch (Nederlands)** and **French (Français)**, and you can add more languages yourself (see [Translations](#translations)). You choose the
 language in the top right, next to Help; by default it follows your Windows language if that language is available, otherwise English.
+
+## Screenshots
+
+<p align="center"><img src="screenshots/main-window.jpg" alt="Main window: your library as a list, filters on top, cover and file info on the right" width="820"></p>
+
+*The main window: your whole library in one list, with filters on top and the cover and file info on the right.*
+
+<p align="center"><img src="screenshots/look-up-online.jpg" alt="Looking up info and covers online, with a preview of what will change" width="820"></p>
+
+*Looking up info and covers online. Yellow shows what will change; nothing happens before you accept.*
+
+<p align="center">
+<img src="screenshots/clean-up-assistant.jpg" alt="The clean-up assistant: all steps from top to bottom" height="360">
+&nbsp;
+<img src="screenshots/actions-menu.jpg" alt="The Actions menu with all steps" height="360">
+&nbsp;
+<img src="screenshots/settings.jpg" alt="Settings: choose your columns and filters" height="360">
+</p>
+
+*The clean-up assistant walks you through the steps, the Actions menu has them all, and in Settings you choose your own columns and filters.*
 
 ## Download
 
@@ -107,6 +127,26 @@ wat het doet wordt bijgehouden in een logboek zodat je het ongedaan kan maken.
 
 Het programma en de handleiding zijn in het **Nederlands**, het **Engels** en het **Frans**, en je kan zelf extra talen toevoegen (zie [Vertalingen](#vertalingen)). Je kiest de taal
 rechtsboven, naast Help; standaard volgt het de taal van Windows.
+
+## Schermafdrukken
+
+<p align="center"><img src="screenshots/main-window.jpg" alt="Hoofdvenster: je bibliotheek als lijst, filters bovenaan, hoes en bestandsinfo rechts" width="820"></p>
+
+*Het hoofdvenster: je hele bibliotheek in één lijst, met filters bovenaan en de hoes en bestandsinfo rechts.*
+
+<p align="center"><img src="screenshots/look-up-online.jpg" alt="Info en hoezen online opzoeken, met een voorbeeld van wat er verandert" width="820"></p>
+
+*Info en hoezen online opzoeken. Geel toont wat er verandert; er gebeurt niets voor je het goedkeurt.*
+
+<p align="center">
+<img src="screenshots/clean-up-assistant.jpg" alt="De opkuisassistent: alle stappen van boven naar onder" height="360">
+&nbsp;
+<img src="screenshots/actions-menu.jpg" alt="Het menu Acties met alle stappen" height="360">
+&nbsp;
+<img src="screenshots/settings.jpg" alt="Instellingen: kies je eigen kolommen en filters" height="360">
+</p>
+
+*De opkuisassistent loodst je door de stappen, het menu Acties heeft ze allemaal, en in Instellingen kies je je eigen kolommen en filters. De schermafdrukken zijn in het Engels, maar het programma staat ook in het Nederlands en het Frans.*
 
 ## Downloaden
 
